@@ -7,7 +7,7 @@
     opla_dedicated_host: false
     opla_allow_management_interface: false
     opla_mode: ids
-    opla_host_name: opla-security-node
+    opla_host_name: opla
     project_root: "{{ playbook_dir }}/.."
   pre_tasks:
     - name: Require explicit deployment parameters
@@ -235,6 +235,11 @@
         dest: /etc/nginx/conf.d/opla-l7.conf
         mode: '0644'
       register: http_policy
+    - name: Install OPLA nginx identity page
+      ansible.builtin.copy:
+        content: "<!doctype html><html><head><title>OPLA nginx</title></head><body>OPLA_NGINX_HEALTH=1</body></html>\n"
+        dest: /var/www/opla-health.html
+        mode: '0644'
     - name: Check nginx
       ansible.builtin.command: nginx -t
       changed_when: false

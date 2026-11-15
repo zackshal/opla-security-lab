@@ -7,6 +7,7 @@ Type=simple
 WorkingDirectory=/opt/opla
 Environment=OPLA_INTERFACE={{ opla_interface }}
 Environment=OPLA_BPF_PIN=/sys/fs/bpf/opla-server
+Environment=OPLA_HTTP_ENDPOINT={{ opla_http_endpoint | default('http://127.0.0.1:80/') }}
 ExecStart=/usr/bin/python3 /opt/opla/monitoring/local-bridge.py --host {{ opla_host_name }} --interval 5
 Restart=on-failure
 RestartSec=5

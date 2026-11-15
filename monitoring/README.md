@@ -6,6 +6,14 @@
 
 Источники: pinned BPF maps, sysfs, nginx JSON log/probe, Suricata EVE и пассивный scan detector. Host bridge получает данные по SSH и отправляет в Zabbix trapper. Пароль API нужен provisioning, а не collector.
 
+`local-bridge.py` работает как периодический systemd collector. Он публикует
+`/var/lib/opla-telemetry/status.json` с `PASS`/`FAIL`, временем последнего
+успешного снимка и количеством последовательных ошибок. HTTP endpoint задаётся
+через `OPLA_HTTP_ENDPOINT` и по умолчанию остаётся `http://127.0.0.1:80/`;
+для отдельного nginx listener используется `http://127.0.0.1:8081/`. Endpoint
+ограничен loopback HTTP, поэтому отсутствующий или внешний адрес не превращается
+в успешную метрику.
+
 Collector адресует victim по его management IP (`state.py` разрешает data
 identity в management identity), использует отдельный per-lab `known_hosts` с
 `StrictHostKeyChecking=yes` и ограничивает SSH 10 секундами/128 KiB вывода.

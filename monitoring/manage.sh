@@ -40,6 +40,9 @@ if [[ "$ACTION" == monitoring-down ]]; then
     "${COMPOSE[@]}" down
     exit
 fi
+if [[ "$ACTION" == monitoring-configure && "${OPLA_RUNTIME:-}" == 1 ]]; then
+    exec python3 monitoring/configure-runtime.py
+fi
 LAB_DIR="${LAB_DIR:-}"
 [[ -n "$LAB_DIR" ]] || {
     echo 'BLOCKED: LAB_DIR обязателен; выберите лабораторию явно' >&2

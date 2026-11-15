@@ -1,0 +1,41 @@
+{
+  "zabbix_export": {
+    "version": "7.0",
+    "dashboards": [{
+      "name": "OPLA Security Lab",
+      "pages": [
+        {"name":"Состояние комплекса","widgets":[
+          {"type":"item","name":"XDP/eBPF attached","fields":[{"type":"ITEM","name":"item.key","value":"xdp.loaded"}]},
+          {"type":"item","name":"XDP mode","fields":[{"type":"ITEM","name":"item.key","value":"xdp.mode"}]},
+          {"type":"item","name":"Suricata available","fields":[{"type":"ITEM","name":"item.key","value":"ids.up"}]},
+          {"type":"item","name":"HTTP available","fields":[{"type":"ITEM","name":"item.key","value":"http.available"}]},
+          {"type":"item","name":"Telemetry status","fields":[{"type":"ITEM","name":"item.key","value":"http.available"}]}
+        ]},
+        {"name":"XDP eBPF","widgets":[
+          {"type":"item","name":"SYN observed","fields":[{"type":"ITEM","name":"item.key","value":"xdp.syn"}]},
+          {"type":"item","name":"SYN dropped","fields":[{"type":"ITEM","name":"item.key","value":"xdp.drop"}]},
+          {"type":"item","name":"Scan policy","fields":[{"type":"ITEM","name":"item.key","value":"xdp.scan_mode"}]},
+          {"type":"graph","name":"SYN/pass/drop rates","fields":[{"type":"ITEM","name":"item.key","value":"xdp.syn.rate"},{"type":"ITEM","name":"item.key","value":"xdp.pass.rate"},{"type":"ITEM","name":"item.key","value":"xdp.drop.rate"}]}
+        ]},
+        {"name":"Suricata IDS/IPS","widgets":[
+          {"type":"item","name":"IDS enabled","fields":[{"type":"ITEM","name":"item.key","value":"ids.enabled"}]},
+          {"type":"item","name":"Alerts","fields":[{"type":"ITEM","name":"item.key","value":"ids.alerts"}]},
+          {"type":"item","name":"Blocked","fields":[{"type":"ITEM","name":"item.key","value":"ids.blocked"}]},
+          {"type":"graph","name":"IDS alert/block rates","fields":[{"type":"ITEM","name":"item.key","value":"ids.alerts.rate"},{"type":"ITEM","name":"item.key","value":"ids.blocked.rate"}]}
+        ]},
+        {"name":"nginx и telemetry","widgets":[
+          {"type":"item","name":"HTTP status","fields":[{"type":"ITEM","name":"item.key","value":"http.status"}]},
+          {"type":"item","name":"HTTP latency","fields":[{"type":"ITEM","name":"item.key","value":"http.latency"}]},
+          {"type":"item","name":"HTTP parse errors","fields":[{"type":"ITEM","name":"item.key","value":"http.parse_errors"}]},
+          {"type":"graph","name":"HTTP requests/limits/errors","fields":[{"type":"ITEM","name":"item.key","value":"http.requests"},{"type":"ITEM","name":"item.key","value":"http.limited"},{"type":"ITEM","name":"item.key","value":"http.errors5xx"}]}
+        ]},
+        {"name":"Инциденты и ресурсы","widgets":[
+          {"type":"itemhistory","name":"Correlation events","fields":[{"type":"ITEM","name":"item.key","value":"xdp.events"}]},
+          {"type":"problems","name":"OPLA problems","fields":[]},
+          {"type":"item","name":"RX packets","fields":[{"type":"ITEM","name":"item.key","value":"net.rx_packets"}]},
+          {"type":"item","name":"Notification evidence","fields":[{"type":"ITEM","name":"item.key","value":"xdp.events"}]}
+        ]}
+      ]
+    }]
+  }
+}

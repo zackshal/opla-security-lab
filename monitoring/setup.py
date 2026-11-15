@@ -51,7 +51,13 @@ class API:
         if not isinstance(data, dict) or 'result' not in data and 'error' not in data:
             raise RuntimeError('Некорректный ответ Zabbix API')
         if 'error' in data:
-            raise RuntimeError(f'Zabbix API отклонил метод {method}')
+            error=data['error'] if isinstance(data['error'],dict) else {'message':str(data['error'])}
+            safe={k:v for k,v in error.items() if k not in {'password','passwd','token','auth'}}
+            detail=safe.get('data','')
+            if isinstance(detail,str):
+                import re
+                detail=re.sub(r'(?i)(password|passwd|token|auth)\s*[:=]\s*[^,; ]+', r'\1=<redacted>', detail)[:500]
+            raise RuntimeError(f'Zabbix API error method={method} code={safe.get("code")} message={safe.get("message")} detail={detail}')
         return data['result']
 
     def wait_ready(self, *, timeout=60, clock=time.monotonic, sleep=time.sleep):
