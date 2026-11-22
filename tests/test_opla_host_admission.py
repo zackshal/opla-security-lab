@@ -107,7 +107,7 @@ class HostAdmissionTests(unittest.TestCase):
         self.assertEqual(without["host_assessment"], "NOT TESTED")
         with_confirmation = admission.validate(data, "a" * 32, confirm_host_terminal="a" * 32,
                                                expected_collector_sha256="b" * 64)
-        self.assertEqual(with_confirmation["host_assessment"], "REJECTED")
+        self.assertEqual(with_confirmation["host_assessment"], "NOT TESTED")
         with self.assertRaisesRegex(ValueError, "confirmation differs"):
             admission.validate(data, "a" * 32, confirm_host_terminal="b" * 32,
                                expected_collector_sha256="b" * 64)
@@ -133,6 +133,32 @@ class HostAdmissionTests(unittest.TestCase):
             scope = admission.namespace_visibility()
         self.assertEqual(scope["visibility"], "PID1_NAMESPACE_MATCH")
         self.assertEqual(scope["physical_machine_type"], "NOT TESTED")
+
+    def test_matching_pid1_namespaces_cannot_admit_host(self):
+        decision = admitted(report())
+        self.assertEqual(decision["host_assessment"], "NOT TESTED")
+        self.assertTrue(any("PID 1 namespaces" in reason for reason in decision["reasons"]))
+
+    def test_host_scope_requires_independent_attestation_confirmation(self):
+        data = report()
+        data["execution_scope"]["visibility"] = "HOST_ATTESTED"
+        without = admission.validate(data, "a" * 32, confirm_host_terminal="a" * 32,
+                                      expected_collector_sha256="b" * 64)
+        self.assertEqual(without["host_assessment"], "NOT TESTED")
+        self.assertTrue(any("independent host-attestation" in reason
+                            for reason in without["reasons"]))
+        with_attestation = admission.validate(
+            data, "a" * 32, confirm_host_terminal="a" * 32,
+            expected_collector_sha256="b" * 64, confirm_host_attested="a" * 32)
+        self.assertEqual(with_attestation["host_assessment"], "CONDITIONALLY ADMITTED")
+
+    def test_docker_inventory_count_mismatch_is_unknown(self):
+        def fake_probe(argv, timeout=4):
+            if "ls" in argv:
+                return {"status": "PRESENT", "stdout": "one\ntwo\n"}
+            return {"status": "PRESENT", "stdout": "null\n"}
+        inventory = admission.docker_network_inventory(fake_probe, socket_status="PRESENT")
+        self.assertEqual(inventory["status"], "UNKNOWN")
 
     def test_import_rejects_forged_physical_machine_type(self):
         data = report()
@@ -349,7 +375,7 @@ class HostAdmissionTests(unittest.TestCase):
         data["evidence"]["docker"]["networks"]["host_inventory_complete"] = False
         result = admitted(data)
         self.assertEqual(result["sandbox_capability_assessment"], "UNKNOWN")
-        self.assertEqual(result["host_assessment"], "UNKNOWN")
+        self.assertEqual(result["host_assessment"], "NOT TESTED")
         self.assertTrue(any("all host endpoints" in reason for reason in result["reasons"]))
 
     def test_expected_host_identity_is_required(self):
@@ -406,7 +432,23 @@ class HostAdmissionTests(unittest.TestCase):
         inventory = admission.docker_network_inventory(
             lambda argv, timeout=4: {"status": "PRESENT", "stdout": "[]"},
             socket_status="PRESENT")
-        self.assertFalse(inventory["host_inventory_complete"])
+        self.assertTrue(inventory["host_inventory_complete"])
+
+    def test_docker_null_ipam_for_host_and_none_is_valid_inventory(self):
+        calls = []
+
+        def fake_probe(argv, timeout=4):
+            calls.append(argv)
+            if argv[0] == "docker" and "network" in argv:
+                if "ls" in argv:
+                    return {"status": "PRESENT", "stdout": "host\nnone\nbridge\n"}
+                return {"status": "PRESENT", "stdout": "null\nnull\n[{\"Subnet\":\"172.17.0.0/16\"}]\n"}
+            return {"status": "PRESENT", "stdout": "", "stderr": "", "exit_status": 0}
+
+        inventory = admission.docker_network_inventory(fake_probe, socket_status="PRESENT")
+        self.assertEqual(inventory["status"], "PRESENT")
+        self.assertEqual(inventory["stdout"], '[{"Subnet": "172.17.0.0/16"}]')
+        self.assertTrue(inventory["host_inventory_complete"])
 
     def test_absent_local_docker_socket_keeps_network_inventory_unknown(self):
         inventory = admission.docker_network_inventory(socket_status="ABSENT")
