@@ -6,6 +6,16 @@ LAB_DIR="${LAB_DIR:-}"
     echo "BLOCKED: LAB_DIR обязателен; выберите лабораторию явно" >&2
     return 2
 }
+LAB_ID="$(basename -- "$LAB_DIR")"
+LAB_ID="${LAB_ID//[^A-Za-z0-9_-]/_}"
+[[ -n "$LAB_ID" ]] || LAB_ID=default
+# Per-lab private staging; callers must preserve this value across lifecycle steps.
+XDP_BUILD_DIR="${XDP_BUILD_DIR:-/tmp/opla-xdp-build-$LAB_ID}"
+[[ "$XDP_BUILD_DIR" =~ ^/tmp/opla-xdp-build-[A-Za-z0-9_-]+$ ]] || {
+    echo "BLOCKED: XDP_BUILD_DIR must be a private per-lab /tmp path" >&2
+    return 2
+}
+export XDP_BUILD_DIR
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
 SSH_OPTS=(-i "$SSH_KEY" -o BatchMode=yes -o ConnectTimeout=5
     -o StrictHostKeyChecking=accept-new -o "UserKnownHostsFile=$LAB_DIR/known_hosts")

@@ -12,8 +12,8 @@ WINDOW_NS="${WINDOW_NS:-1000000000}"
     exit 2
 }
 
-scp_vm "$VICTIM_IP" /tmp/xdp-build/ "$PROJECT_DIR/xdp/fingerprint.py" "$PROJECT_DIR/xdp/runtime-guard.py"
+scp_vm "$VICTIM_IP" "$XDP_BUILD_DIR/" "$PROJECT_DIR/xdp/fingerprint.py" "$PROJECT_DIR/xdp/runtime-guard.py"
 
-ssh_vm "$VICTIM_IP" "cd /tmp/xdp-build && rm -f build-manifest.json && make clean && make THRESHOLD=$THRESHOLD MAX_SOURCES=$MAX_SOURCES WINDOW_NS=$WINDOW_NS"
+ssh_vm "$VICTIM_IP" "cd '$XDP_BUILD_DIR' && rm -f build-manifest.json && make clean && make THRESHOLD=$THRESHOLD MAX_SOURCES=$MAX_SOURCES WINDOW_NS=$WINDOW_NS"
 
-ssh_vm "$VICTIM_IP" "python3 /tmp/xdp-build/fingerprint.py build --threshold $THRESHOLD --window-ns $WINDOW_NS --max-sources $MAX_SOURCES"
+ssh_vm "$VICTIM_IP" "XDP_BUILD_DIR='$XDP_BUILD_DIR' python3 '$XDP_BUILD_DIR/fingerprint.py' build --threshold $THRESHOLD --window-ns $WINDOW_NS --max-sources $MAX_SOURCES"

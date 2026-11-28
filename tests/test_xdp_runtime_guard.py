@@ -111,13 +111,13 @@ class XDPRuntimeGuardTests(unittest.TestCase):
         observed = {name: dict(value) for name, value in receipt.items()}
         observed["xdp_policy"]["id"] += 100
         with self.assertRaisesRegex(ValueError, "identity differs"):
-            guard.validate_map_pin_identity(receipt, observed, [1, 2, 3])
+            guard.validate_map_pin_identity(receipt, observed, [1, 2, 3, 4])
 
     def test_program_map_identity_must_match_every_receipt_map(self):
         receipt = self.receipt()["maps"]
         observed = {name: dict(value) for name, value in receipt.items()}
         with self.assertRaisesRegex(ValueError, "program map IDs"):
-            guard.validate_map_pin_identity(receipt, observed, [1, 2, 8])
+            guard.validate_map_pin_identity(receipt, observed, [1, 2, 3, 8])
 
     def test_partial_pin_tree_is_not_reported_as_already_unloaded(self):
         with tempfile.TemporaryDirectory() as tmp:

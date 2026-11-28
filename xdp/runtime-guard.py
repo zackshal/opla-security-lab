@@ -12,7 +12,7 @@ import sys
 
 PIN_ROOT = Path("/sys/fs/bpf/opla")
 PROGRAM_PIN = PIN_ROOT / "program"
-RECEIPT = Path("/tmp/xdp-build/load-receipt.json")
+RECEIPT = Path(os.environ.get("XDP_BUILD_DIR", "/tmp/xdp-build")) / "load-receipt.json"
 SUPPORTED_MODES = {"drv", "native", "skb", "generic", "hw", "offload"}
 EXPECTED_MAP_PINS = {"syn_windows", "xdp_stats", "xdp_policy"}
 LOAD_RECEIPT_SCHEMA = 2

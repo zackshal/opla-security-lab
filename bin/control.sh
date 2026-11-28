@@ -21,7 +21,7 @@ case "$ACTION" in
         echo 'BLOCKED: direct control.sh down is disabled; use the verified lab-stop/lab-delete workflow.' >&2
         exit 2 ;;
     dashboard) exec python3 "$PROJECT_DIR/xdp/dashboard.py" "$VICTIM_IP" ;;
-    collect) ssh_vm "$VICTIM_IP" 'sudo python3 /tmp/xdp-build/collect.py' ;;
+    collect) ssh_vm "$VICTIM_IP" 'sudo python3 /usr/local/lib/opla/collect.py' ;;
     test) ATTACKER_IP="$(python3 "$PROJECT_DIR/bin/state.py" "$LAB_DIR" ATTACKER_IP)"
         exec "$PROJECT_DIR/xdp/test.sh" "$ATTACKER_IP" "$VICTIM_IP" ;;
     deploy|build|load|unload) exec "$PROJECT_DIR/xdp/$ACTION.sh" "$VICTIM_IP" ;;
