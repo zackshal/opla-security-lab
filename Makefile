@@ -6,13 +6,42 @@ export MAX_SOURCES
 export THRESHOLD
 THRESHOLD ?= 100
 VM ?= victim
-.PHONY: help bootstrap image images image-resume up down ready ssh console xdp-deploy xdp-build xdp-load xdp-unload xdp-all xdp-test xdp-dashboard xdp-stats check monitoring-up monitoring-down monitoring-configure monitoring-start monitoring-stop versions
+.PHONY: help bootstrap image images image-resume up down ready ssh console xdp-deploy xdp-build xdp-load xdp-unload xdp-all xdp-test xdp-dashboard xdp-stats defensive-status check monitoring-up monitoring-down monitoring-configure monitoring-start monitoring-stop notifications-configure notifications-test notifications-status notifications-acceptance relay-install relay-status relay-test relay-uninstall zabbix-acceptance versions start stop status health dashboard test evidence report deploy-runtime export acceptance
 help:
 	@python3 bin/opla-help.py help
 
 .PHONY: services-status
 services-status:
 	@python3 bin/opla-services.py
+
+# Unified, idempotent operator surface. Destructive/global actions remain
+# guarded by their existing explicit confirmations.
+start:
+	@python3 bin/opla-runtime.py start
+stop:
+	@python3 bin/opla-runtime.py stop
+status:
+	@python3 bin/opla-runtime.py status
+health:
+	@python3 bin/opla-runtime.py health
+dashboard:
+	@python3 bin/opla-runtime.py dashboard
+test:
+	@$(MAKE) --no-print-directory check
+evidence:
+	@python3 bin/opla-evidence.py
+report:
+	@python3 bin/opla-evidence.py --report
+deploy-runtime:
+	@python3 bin/deploy-runtime.py
+export:
+	@python3 bin/export-runtime-measurements.py
+acceptance:
+	@case "$(or $(PROFILE),offline)" in offline) $(MAKE) --no-print-directory acceptance-offline ;; component) python3 -m unittest -q tests.test_operations.MailTests tests.test_operations.SuricataTransactionTests tests.test_existing_runtime tests.test_relay tests.test_defensive_status tests.test_provisioning tests.test_incident_pipeline tests.test_eve_correlator && $(MAKE) --no-print-directory defensive-status ;; existing-runtime) python3 bin/opla-existing-runtime-acceptance.py ;; full-live) $(MAKE) --no-print-directory acceptance-check ;; *) echo 'PROFILE must be offline|component|existing-runtime|full-live'; exit 2 ;; esac
+zabbix-acceptance:
+	@python3 bin/opla-zabbix-acceptance.py
+defensive-status:
+	@python3 bin/opla-defensive-status.py
 
 .PHONY: manual help-full help-xdp help-vm labs lab-select lab-status nodes doctor runtime-audit host-admission-export host-admission-import
 manual help-full help-xdp help-vm:
@@ -112,8 +141,26 @@ check:
 engineering-check:
 	@python3 -m unittest discover -s tests -p 'test_engineering_ledger.py' -v
 	@python3 bin/opla-engineering-ledger.py evaluate
-monitoring-up monitoring-configure monitoring-start monitoring-stop:
+monitoring-up monitoring-start monitoring-stop:
 	@./monitoring/manage.sh "$@"
+monitoring-configure:
+	@OPLA_RUNTIME=1 ./monitoring/manage.sh monitoring-configure
+notifications-configure:
+	@python3 monitoring/notifications-runtime.py configure
+notifications-test:
+	@python3 monitoring/notifications-runtime.py test $(NOTIFICATIONS_ARGS)
+notifications-status:
+	@python3 monitoring/notifications-runtime.py status
+notifications-acceptance:
+	@python3 bin/opla-zabbix-notifications-acceptance.py
+relay-install:
+	@echo 'Операторская установка relay: cd deploy/relay && sudo ./install-relay.sh'
+relay-status:
+	@python3 bin/opla-relay.py status
+relay-test:
+	@python3 bin/opla-relay.py test $(RELAY_TEST_ARGS)
+relay-uninstall:
+	@echo 'Операторский откат: sudo systemctl disable --now opla-smtp-relay.service && sudo rm -f /etc/systemd/system/opla-smtp-relay.service /usr/local/lib/opla/opla-smtp-relay.py'
 monitoring-down:
 	@CONFIRM_GLOBAL="$(CONFIRM_GLOBAL)" ./monitoring/manage.sh "$@"
 versions:
@@ -158,7 +205,7 @@ DOCS_PYTHON ?= .venv-docs/bin/python
 DOCS_PUBLIC_DIR ?= release-artifacts/public
 DOCS_PRIVATE_DIR ?= $(HOME)/Documents/OPLA-private
 
-.PHONY: docs-deps docs docs-teacher
+.PHONY: docs-deps docs docs-teacher docs-offline-report
 docs-deps:
 	@python3 -m venv .venv-docs
 	@.venv-docs/bin/python -m pip install -r tools/requirements-docs.txt
@@ -172,6 +219,12 @@ docs-teacher:
 	@chmod 700 "$(DOCS_PRIVATE_DIR)"
 	@$(DOCS_PYTHON) tools/export-pdf.py --only teacher --out "$(DOCS_PRIVATE_DIR)"
 	@echo "Private teacher key: $(DOCS_PRIVATE_DIR)/OPLA_Teacher_Key.pdf"
+
+# Offline factual report only; no VM, host, network or live acceptance actions.
+docs-offline-report:
+	@python3 tools/export-offline-report-docx.py
+	@MPLCONFIGDIR="$$(mktemp -d /tmp/opla-mpl-export-XXXX)" python3 tools/export-offline-report-pdf.py
+	@echo "Offline DOCX/PDF report: release-artifacts/offline/"
 
 # V5 Phase 1: inventory and secure-prune preview are strictly read-only.
 .PHONY: resources prune
