@@ -14,14 +14,22 @@
 #ifndef MAX_SOURCES
 #define MAX_SOURCES 4096
 #endif
+#ifndef LOCK_SLOTS
+#define LOCK_SLOTS 256
+#endif
 #if MAX_SOURCES < 1 || MAX_SOURCES > 65536
 #error "MAX_SOURCES must be 1..65536"
+#endif
+#if (MAX_SOURCES & (MAX_SOURCES - 1)) != 0
+#error "MAX_SOURCES must be a power of two"
 #endif
 #if THRESHOLD < 1 || WINDOW_NS < 1
 #error "THRESHOLD and WINDOW_NS must be positive"
 #endif
+#if LOCK_SLOTS < 1 || LOCK_SLOTS > 65536 || (LOCK_SLOTS & (LOCK_SLOTS - 1)) != 0
+#error "LOCK_SLOTS must be a positive power of two"
+#endif
 struct window {
-    struct bpf_spin_lock lock;
     __u32 count;
     __u64 start_ns;
     __u64 scan_start_ns;
@@ -29,6 +37,11 @@ struct window {
     __u16 ports[8];
     __u32 port_count;
     __u32 scan_reported;
+};
+struct state_slot {
+    struct bpf_spin_lock lock;
+    __u32 source;
+    struct window state;
 };
 struct scan_policy { __u32 mode; __u32 trusted[2]; };
 struct {
@@ -40,12 +53,12 @@ struct {
 #define SCAN_WINDOW_NS 60000000000ULL
 #define SCAN_BLOCK_NS 30000000000ULL
 struct {
-    // Bound source state with kernel-managed eviction so a new client does
-    // not inherit a permanent drop after MAX_SOURCES is reached.
-    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    // Fixed slots keep memory bounded and make eviction verifier-safe:
+    // a source collision replaces the previous slot state.
+    __uint(type, BPF_MAP_TYPE_ARRAY);
     __uint(max_entries, MAX_SOURCES);
     __type(key, __u32);
-    __type(value, struct window);
+    __type(value, struct state_slot);
 } syn_windows SEC(".maps");
 // Накопительные счётчики нужны для графиков: оконный count для этого не подходит.
 struct {
@@ -102,17 +115,18 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     struct scan_policy *policy = bpf_map_lookup_elem(&xdp_policy, &zero);
     if (policy && src != policy->trusted[0] && src != policy->trusted[1])
         scan_mode = policy->mode;
+    __u32 slot_key = src & (MAX_SOURCES - 1);
     __u64 now = bpf_ktime_get_ns();
-    struct window *w = bpf_map_lookup_elem(&syn_windows, &src);
-    if (!w) {
-        struct window fresh = { .start_ns = now };
-        // Другой CPU мог добавить адрес между lookup и update.
-        bpf_map_update_elem(&syn_windows, &src, &fresh, BPF_NOEXIST);
-        w = bpf_map_lookup_elem(&syn_windows, &src);
-        if (!w) { inc(3); inc(2); return XDP_DROP; }
+    struct state_slot *slot = bpf_map_lookup_elem(&syn_windows, &slot_key);
+    if (!slot) return XDP_DROP;
+    bpf_spin_lock(&slot->lock);
+    if (slot->source != src) {
+        slot->source = src;
+        slot->state = (struct window){};
     }
+    struct window *w = &slot->state;
+    if (!w->start_ns) w->start_ns = now;
     int drop, scan_drop = 0, scan_event = 0;
-    bpf_spin_lock(&w->lock);
     if (scan_mode == 1 || scan_mode == 2) {
         if (w->blocked_until_ns && now >= w->blocked_until_ns) {
             w->blocked_until_ns = 0;
@@ -151,7 +165,7 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     // Насыщение предотвращает переполнение при очень длинном окне.
     if (w->count < 0xffffffffU) w->count++;
     drop = w->count > THRESHOLD;
-    bpf_spin_unlock(&w->lock);
+    bpf_spin_unlock(&slot->lock);
     if (scan_event) inc(5);
     if (scan_drop) { inc(6); inc(2); return XDP_DROP; }
     if (drop) { inc(2); return XDP_DROP; }

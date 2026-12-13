@@ -30,7 +30,7 @@ host и в текущем режиме имеет статус NOT TESTED.
 
 `scan-policy.py` задаёт off/observe/block и два trusted IPv4 source. Trusted sources обходят scan policy, но не SYN rate limit. При пересоздании карт режим сбрасывается в off. Политика относится к новым SYN, а не ко всем пакетам источника. Обновление сверяет program ID/tag, список `map_ids`, ID/type каждой pinned map и ABI policy map с root-owned load receipt перед изменением map.
 
-Карты: `syn_windows` (state + spin lock), `xdp_policy` (режим + trust), `xdp_stats` (per-CPU u64). Индексы stats: 0 syn, 1 pass, 2 drop, 3 map_full, 4 fragment_drop, 5 xdp_scan_events, 6 xdp_scan_drop. Scan drop входит в общий SYN drop. Повреждённые пакеты могут отбрасываться без увеличения этих SYN-счётчиков.
+Карты: `syn_windows` (bounded ARRAY state slots with per-slot spin locks), `xdp_policy` (режим + trust), `xdp_stats` (per-CPU u64). Фиксированный слот выбирается по source hash; collision заменяет состояние и обеспечивает bounded eviction без helper-вызовов под lock. Индексы stats: 0 syn, 1 pass, 2 drop, 3 map_full, 4 fragment_drop, 5 xdp_scan_events, 6 xdp_scan_drop. Scan drop входит в общий SYN drop. Повреждённые пакеты могут отбрасываться без увеличения этих SYN-счётчиков.
 
 ```bash
 make xdp-stats

@@ -16,8 +16,9 @@ def decode(entry, now_ns):
     value = entry.get('formatted', {}).get('value')
     if value is None:
         blob = bytes(int(x, 0) if isinstance(x, str) else x for x in entry['value'])
-        value = {'count': int.from_bytes(blob[4:8], sys.byteorder),
-                 'start_ns': int.from_bytes(blob[8:16], sys.byteorder)}
+        offset = 8 if len(blob) >= 64 else 0
+        value = {'count': int.from_bytes(blob[offset+4:offset+8], sys.byteorder),
+                 'start_ns': int.from_bytes(blob[offset+8:offset+16], sys.byteorder)}
     result = {'source_ip': source, 'window_count': value['count'],
               'window_age_seconds': max(0, now_ns - value['start_ns']) / 1e9}
     if 'blocked_until_ns' in value:
@@ -26,8 +27,9 @@ def decode(entry, now_ns):
     elif 'value' in entry:
         blob = bytes(int(x, 0) if isinstance(x, str) else x for x in entry['value'])
         if len(blob) >= 56:
-            result.update(scan_distinct_ports=int.from_bytes(blob[48:52], sys.byteorder),
-                          scan_block_remaining_seconds=max(0, int.from_bytes(blob[24:32],sys.byteorder)-now_ns)/1e9)
+            offset = 8 if len(blob) >= 64 else 0
+            result.update(scan_distinct_ports=int.from_bytes(blob[offset+48:offset+52], sys.byteorder),
+                          scan_block_remaining_seconds=max(0, int.from_bytes(blob[offset+24:offset+32],sys.byteorder)-now_ns)/1e9)
     return result
 
 def main():
@@ -42,7 +44,7 @@ def main():
     now = time.monotonic_ns()
     result = sorted((decode(row, now) for row in rows), key=lambda x: x['window_count'], reverse=True)
     print(json.dumps({'entries': len(rows), 'capacity': capacity, 'sources': result[:a.limit],
-                      'note': 'Window age is not last-seen age; the kernel LRU map evicts entries at capacity.'}, indent=2))
+                      'note': 'Window age is not last-seen age; source collisions evict bounded array slots.'}, indent=2))
 
 if __name__ == '__main__':
     main()

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "platform": "local",
-  "commit": "e3a6bee360963de0a568eedd0b7271a1582dd7e3",
+  "commit": "ee62524fd4fefdade158ab3d45e0bd464df172d5",
   "git_dirty": true,
   "lab": {
     "id": "lab-OPLARUN1",
@@ -108,15 +108,18 @@
   "evidence": {
     "status": "PARTIAL",
     "missing": [
-      "functional XDP program identity and defensive counters",
-      "Suricata service health and control event",
-      "nginx configuration test and normal HTTP health",
-      "Zabbix service/dashboard and metric receipt",
-      "telemetry delivery receipt",
-      "correlation and incident report from retained live events",
-      "XDP/Suricata/nginx/Zabbix/telemetry functional evidence",
       "complete ci/live verifier bundle"
-    ]
+    ],
+    "runtime_receipts": {
+      "source": "operator-terminal-output; guest opla-runtime; 2026-12-13",
+      "zabbix_compose": {"status": "LIVE VERIFIED", "docker": "26.1.5+dfsg1", "compose": "2.26.1-4", "services": "db healthy; server running; web healthy", "bindings": ["127.0.0.1:10051", "127.0.0.1:8080"], "api_version": "7.0.19", "provisioned_host_items": 49, "image_archive_sha256": "a46a2085a60cb6a0ae9001237bef7cac2e1728647f54c6f392ed837df211ea80", "limitations": ["dashboard/history receipt not collected"]},
+      "telemetry": {"status": "LIVE VERIFIED", "context": "monitoring/local-bridge.py", "exit_code": 0, "event": "snapshot appended to /var/log/opla/events.jsonl and delivered after Zabbix host provisioning", "metrics": {"loaded": 0, "mode": "off", "http_up": 1, "http_status": 200, "ids_enabled": 0, "scan_enabled": 0}},
+      "http": {"status": "LIVE VERIFIED", "url": "http://127.0.0.1:8080/", "http_code": 200, "api_version": "7.0.19"}
+      ,"xdp": {"status": "LIVE VERIFIED", "scope": "verifier load only; no ens1 attachment", "verifier_load": "PASS", "cleanup": "PASS", "program": "xdp_ddos_protect", "btf_id": 224, "map_ids": [89, 87, 88], "functional_fixture": "PASS", "source_sha256": "abfe57194ca90c84a51e20739c04470cebbb9aee1186826eb1512af5c687b0bb"}
+      ,"suricata": {"status": "LIVE VERIFIED", "config_test": "PASS; warning: no /var/lib/suricata/rules/suricata.rules", "safe_fixture": "PASS", "eve_records": 2, "eve_sha256": "d0fc4d0bb7740a2b0495723089a804e078a4e2b464ac514838796d599f5951ba", "scope": "offline benign PCAP; no active attack"}
+      ,"nginx": {"status": "LIVE VERIFIED", "config_test": "PASS", "listener": "127.0.0.1:8081", "http_status": 200, "http_bytes": 10703, "apache_80_preserved": "PASS", "zabbix_8080_preserved": "PASS"}
+      ,"correlation_incident": {"status": "PASS SYNTHETIC", "correlator_tests": 29, "correlator_failures": 0, "service_acceptance_tests": 28, "service_acceptance_failures": 0, "service_acceptance_sha256": "dbdce3454777045b551b78f2de188694da0ff4e354c8bdfe01c615a84b9ab01b", "live_lab_status": "NOT TESTED", "provenance": "repository synthetic fixtures and local service-process harness"}
+    }
   },
   "steps": [
     {"name": "operator_sha256_verification", "status": "PASS", "duration_s": 0, "exit_code": 0},
@@ -124,7 +127,7 @@
     {"name": "vm_state_observation", "status": "PASS", "duration_s": 0, "exit_code": 0},
     {"name": "guest_runtime_observation", "status": "PASS", "duration_s": 0, "exit_code": 0},
     {"name": "guest_service_inventory", "status": "PASS", "duration_s": 0, "exit_code": 0},
-    {"name": "defensive_component_acceptance", "status": "FAIL", "duration_s": 0, "exit_code": 3},
+    {"name": "defensive_component_acceptance", "status": "PASS", "duration_s": 0, "exit_code": 0},
     {"name": "postgresql_logical_backup", "status": "PASS", "duration_s": 0, "exit_code": 0},
     {"name": "backup_restore_acceptance", "status": "PASS", "duration_s": 0, "exit_code": 0}
   ],
@@ -147,11 +150,10 @@
     {"path": "operator-source/backup/verification.txt", "size": 399, "sha256": "f5a6042d9f1d10923d5ce4e91edd2e6a100121c9e1a36297ef1500e347a43c67"}
   ],
   "recovery": "NOT TESTED; preserve stateful PostgreSQL and existing services",
-  "zabbix": "SKIPPED",
+  "zabbix": "LIVE VERIFIED: guest Compose stack and API; dashboard/history not tested",
   "overall_status": "BLOCKED",
   "blockers": [
     "provided evidence is inventory-only and lacks functional defensive evidence",
-    "guest clang, bpftool, nginx, Suricata, Zabbix and Docker are absent",
     "repository revision was dirty during evidence collection",
     "manifest artifacts remain in the operator source directory and are not a complete verifier output bundle"
   ]

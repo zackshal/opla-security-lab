@@ -7,19 +7,18 @@
 struct test_ctx { unsigned long data; unsigned long data_end; };
 #define xdp_md test_ctx
 #include "../xdp/xdp_ddos_protect.c"
-static struct window state;
+static struct state_slot slots[MAX_SOURCES];
 static int exists, full;
 static __u64 counters[7], clock_ns;
 static struct scan_policy policy;
 void *bpf_map_lookup_elem(void *map,const void *key) {
     if (map==&xdp_stats) return &counters[*(const __u32 *)key];
     if (map==&xdp_policy) return &policy;
-    return exists ? &state : NULL;
+    if (map==&syn_windows) return &slots[*(const __u32 *)key & (MAX_SOURCES - 1)];
+    return NULL;
 }
 long bpf_map_update_elem(void *map,const void *key,const void *value,unsigned long long flags) {
-    (void)map;(void)key;(void)flags;
-    if (full || exists) return -1;
-    memcpy(&state,value,sizeof(state));exists=1;return 0;
+    (void)map;(void)key;(void)value;(void)flags; return 0;
 }
 unsigned long long bpf_ktime_get_ns(void) { return clock_ns; }
 void bpf_spin_lock(struct bpf_spin_lock *lock) { (void)lock; }
@@ -29,7 +28,7 @@ static struct test_ctx ctx;
 static struct iphdr *ip;
 static struct tcphdr *tcp;
 static void reset(void) {
-    memset(frame,0,sizeof(frame)); memset(&state,0,sizeof(state));
+    memset(frame,0,sizeof(frame)); memset(slots,0,sizeof(slots));
     memset(counters,0,sizeof(counters));exists=full=0;clock_ns=1;
     memset(&policy,0,sizeof(policy));
     struct ethhdr *eth=(void *)frame;eth->h_proto=bpf_htons(ETH_P_IP);
@@ -44,11 +43,12 @@ int main(void) {
     assert(xdp_ddos_protect(&ctx)==XDP_DROP);
     assert(counters[0]==101 && counters[1]==100 && counters[2]==1);
     clock_ns+=WINDOW_NS;
-    assert(xdp_ddos_protect(&ctx)==XDP_PASS && state.count==1);
+    assert(xdp_ddos_protect(&ctx)==XDP_PASS && slots[100].state.count==1);
     for (int i=1;i<100;i++) assert(xdp_ddos_protect(&ctx)==XDP_PASS);
     assert(xdp_ddos_protect(&ctx)==XDP_DROP);
     reset();tcp->ack=1;assert(xdp_ddos_protect(&ctx)==XDP_PASS && counters[0]==0);
-    reset();full=1;assert(xdp_ddos_protect(&ctx)==XDP_DROP && counters[3]==1);
+    reset();assert(xdp_ddos_protect(&ctx)==XDP_PASS);ip->saddr=bpf_htonl(0x64401002);
+    assert(xdp_ddos_protect(&ctx)==XDP_PASS && slots[100].state.count==1);
     reset();ctx.data_end-=1;assert(xdp_ddos_protect(&ctx)==XDP_DROP);
     reset();ip->tot_len=bpf_htons(65535);assert(xdp_ddos_protect(&ctx)==XDP_DROP);
     reset();ip->tot_len=bpf_htons(41);assert(xdp_ddos_protect(&ctx)==XDP_DROP);
@@ -81,13 +81,13 @@ int main(void) {
     tcp->ack=1;assert(xdp_ddos_protect(&ctx)==XDP_PASS);tcp->ack=0;
     clock_ns+=SCAN_BLOCK_NS-1;assert(xdp_ddos_protect(&ctx)==XDP_DROP);
     clock_ns++;assert(xdp_ddos_protect(&ctx)==XDP_PASS);
-    assert(state.port_count==1 && state.blocked_until_ns==0);
+    assert(slots[100].state.port_count==1 && slots[100].state.blocked_until_ns==0);
     reset();policy.mode=2;ip->saddr=bpf_htonl(0x64400001);policy.trusted[0]=ip->saddr;
     for (int i=1;i<=16;i++) { tcp->dest=bpf_htons(i); assert(xdp_ddos_protect(&ctx)==XDP_PASS); }
     assert(counters[5]==0 && counters[6]==0);
     reset();policy.mode=1;
     for (int i=1;i<=7;i++) { tcp->dest=bpf_htons(i); assert(xdp_ddos_protect(&ctx)==XDP_PASS); }
     clock_ns+=SCAN_WINDOW_NS;tcp->dest=bpf_htons(8);
-    assert(xdp_ddos_protect(&ctx)==XDP_PASS && counters[5]==0 && state.port_count==1);
+    assert(xdp_ddos_protect(&ctx)==XDP_PASS && counters[5]==0 && slots[100].state.port_count==1);
     puts("PASS: XDP scan observe/block, retransmits, eighth port, TTL boundary, ACK bypass, trusted source, fixed window");
 }

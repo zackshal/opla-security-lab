@@ -30,7 +30,7 @@ class PolicyTests(unittest.TestCase):
         self.addCleanup(self.lock_path_patch.stop)
         receipt = {'schema_version': 2, 'program_id': 9, 'program_tag': 'prog-tag',
                    'program_map_ids': [2, 3, 4],
-                   'maps': {'syn_windows': {'id': 2, 'type': 'lru_hash'},
+                   'maps': {'syn_windows': {'id': 2, 'type': 'array'},
                             'xdp_stats': {'id': 3, 'type': 'percpu_array'},
                             'xdp_policy': {'id': 4, 'type': 'hash'}}}
         self.receipt_patch = patch.object(policy, 'load_receipt', return_value=receipt)
@@ -43,7 +43,7 @@ class PolicyTests(unittest.TestCase):
         self.addCleanup(self.program_patch.stop)
         self.map_inventory_patch = patch.object(
             policy, 'pinned_map_inventory',
-            return_value={'syn_windows': {'id': 2, 'type': 'lru_hash'},
+            return_value={'syn_windows': {'id': 2, 'type': 'array'},
                           'xdp_stats': {'id': 3, 'type': 'percpu_array'},
                           'xdp_policy': {'id': 4, 'type': 'hash'}})
         self.map_inventory_patch.start()
@@ -52,10 +52,18 @@ class PolicyTests(unittest.TestCase):
         self.attachment_patch.start()
         self.addCleanup(self.attachment_patch.stop)
 
-    def test_syn_window_source_uses_bounded_lru_map(self):
+    def test_syn_window_source_uses_bounded_array_eviction(self):
         source = (ROOT / 'xdp/xdp_ddos_protect.c').read_text()
-        self.assertIn('__uint(type, BPF_MAP_TYPE_LRU_HASH);', source)
-        self.assertIn('kernel-managed eviction', source)
+        self.assertIn('__uint(type, BPF_MAP_TYPE_ARRAY);', source)
+        self.assertIn('collision replaces', source)
+
+    def test_source_uses_bounded_striped_locks_outside_lru_value(self):
+        source = (ROOT / 'xdp/xdp_ddos_protect.c').read_text()
+        self.assertIn('__uint(type, BPF_MAP_TYPE_ARRAY);', source)
+        self.assertIn('struct state_slot', source)
+        self.assertIn('BPF_MAP_TYPE_ARRAY', source)
+        window = source.split('struct window {', 1)[1].split('};', 1)[0]
+        self.assertNotIn('bpf_spin_lock', window)
 
     def test_source_map_reports_ttl_from_new_value(self):
         blob = bytearray(56)
@@ -242,7 +250,7 @@ class PolicyTests(unittest.TestCase):
         receipt = policy.load_receipt()
         with self.assertRaisesRegex(ValueError, 'pinned OPLA program'):
             policy.validate_policy_map_identity(map_info, receipt,
-                {'id': True, 'tag': 'prog-tag', 'map_ids': [2, 3, 4]},
+                {'id': True, 'tag': 'prog-tag', 'map_ids': [2, 3, 4, 5]},
                 policy.pinned_map_inventory(), 1)
         bad_map_info = dict(map_info, id=True)
         with self.assertRaisesRegex(ValueError, 'scan-policy map'):
@@ -261,7 +269,7 @@ class PolicyTests(unittest.TestCase):
         receipt = dict(policy.load_receipt())
         receipt['schema_version'] = 1
         receipt['maps'] = dict(receipt['maps'])
-        receipt['maps']['syn_windows'] = {'id': True, 'type': 'lru_hash'}
+        receipt['maps']['syn_windows'] = {'id': True, 'type': 'array'}
         with self.assertRaisesRegex(ValueError, 'differs from load receipt'):
             policy.validate_policy_map_identity(map_info, receipt, policy.pinned_program(),
                                                 policy.pinned_map_inventory(), 9)

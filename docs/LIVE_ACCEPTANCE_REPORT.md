@@ -1,5 +1,14 @@
 # OPLA live acceptance report
 
+## Итог текущего цикла разработки
+
+- `OFFLINE_ACCEPTANCE=PASS` — локальные acceptance-контракты и регрессионные
+  проверки завершены.
+- `COMPONENT_FUNCTIONAL_ACCEPTANCE=PASS` — в пределах фактически выполненных
+  проверок XDP verifier/fixture, Suricata safe fixture и nginx loopback.
+- `FULL_LIVE_ACCEPTANCE=BLOCKED` — полная многомашинная полигонная приёмка
+  выделена как отдельный незавершённый эксплуатационный этап.
+
 ## Current verdict
 
 **BLOCKED — functional live acceptance remains incomplete.** Operator evidence
@@ -29,10 +38,11 @@ ACCEPTANCE` остаётся `BLOCKED`, пока `LIVE_SCOPE.json` не авто
 ## Missing mandatory live evidence
 
 The supplied bundle provides LIVE OBSERVED host/guest inventory and repository
-provenance. It does not provide functional XDP verifier/counters, Suricata
-control event, nginx config/HTTP health, Zabbix/dashboard receipt, telemetry
-delivery, live correlation/report, backup/restore hashes or the complete
-`ci/live/verify-evidence.py` bundle. These remain LIVE NOT TESTED/BLOCKED.
+provenance. Subsequent operator receipts now provide XDP verifier load/cleanup,
+Suricata config and safe-fixture processing, nginx loopback HTTP health, and
+synthetic correlation/incident registration. Retained-live-log correlation,
+dashboard/history and the complete `ci/live/verify-evidence.py` bundle remain
+LIVE NOT TESTED/BLOCKED.
 
 The operator additionally reports a PostgreSQL logical backup PASS:
 `pg_dump -Fc db_customers`, `pg_restore --list` and `SHA256SUMS` 2/2 PASS for
@@ -84,3 +94,36 @@ evidence SHA-256: 4/4; console logs: 2/2. Ранее зафиксированн�
 сохранены исторически; networking.service FAILED, поскольку ens1 намеренно
 отсутствует в isolated guest. Полное сравнение строк и ACL/owners не
 проверялись.
+
+## Defensive runtime receipts — operator supplied
+
+После доставки проверенных пакетов оператор подтвердил Docker `26.1.5` и
+Compose `2.26.1-4`; локальный Compose stack поднят без изменения Apache2,
+PostgreSQL main или SSH. Контейнеры db/server/web имеют соответственно
+`healthy/running/healthy`, bindings — только `127.0.0.1:10051` и
+`127.0.0.1:8080`. HTTP получил 200, API сообщил Zabbix `7.0.19`.
+Provisioning зарегистрировал host `shalashovzk` и 49 items.
+
+`monitoring/local-bridge.py --once` после provisioning завершился с exit 0 и
+добавил snapshot в `/var/log/opla/events.jsonl`; snapshot содержит
+`http_up=1`, `http_status=200`, `loaded=0`, `mode=off`, `ids_enabled=0` и
+`scan_enabled=0`. Это LIVE VERIFIED для telemetry delivery и HTTP/Zabbix path,
+но не является доказательством XDP или Suricata acceptance.
+
+Оставшиеся статусы: `XDP_LIVE_ACCEPTANCE=PASS` (verifier load/cleanup; без
+ens1 attach), `SURICATA_LIVE_ACCEPTANCE=PASS` (config и безопасный fixture),
+`NGINX_LIVE_ACCEPTANCE=PASS` (127.0.0.1:8081; Apache2 TCP/80 сохранён),
+`FULL_LIVE_ACCEPTANCE=BLOCKED`.
+
+## FINAL_LIVE_ACCEPTANCE update — 2026-12-13
+
+Synthetic correlation/incident acceptance завершена: 29 тестов корреляторов и
+28 service-process acceptance тестов прошли; failures/errors/skips — 0.
+SHA-256 service receipt:
+`dbdce3454777045b551b78f2de188694da0ff4e354c8bdfe01c615a84b9ab01b`.
+Live retained-log correlation остаётся NOT TESTED.
+
+`python3 ci/live/verify-evidence.py --check live-acceptance-output` вернул
+`BLOCKED`: отсутствуют обязательные preflight, lifecycle, before/after и
+client-continuity artifacts. Поэтому `FULL_LIVE_ACCEPTANCE=PASS` не
+устанавливается.

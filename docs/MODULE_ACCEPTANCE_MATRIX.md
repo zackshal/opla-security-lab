@@ -1,5 +1,11 @@
 # OPLA module acceptance matrix
 
+Итог текущего цикла: `OFFLINE_ACCEPTANCE=PASS`;
+`COMPONENT_FUNCTIONAL_ACCEPTANCE=PASS` в пределах выполненных проверок;
+`FULL_LIVE_ACCEPTANCE=BLOCKED`. Полная многомашинная полигонная приёмка не
+подменяется synthetic-доказательствами и остаётся отдельным эксплуатационным
+этапом.
+
 Это единая русскоязычная карта приёмки двенадцати групп компонентов. Для
 каждой строки отдельно указаны назначение проверки, безопасное offline или
 synthetic-доказательство, требуемое live-доказательство и фактический статус.
@@ -15,14 +21,14 @@ SYNTHETIC and MANUAL evidence. No live PASS is inferred from a contract test.
 | VM lifecycle / libvirt / QEMU | Only approved `opla-runtime`, correct image identity, start/stop/SSH | lifecycle contracts; candidate inventory; operator readiness and verified SSH note | host/guest evidence, domain state and guest SSH | LIVE OBSERVED: `opla-runtime` running, KVM, persistent, 2 vCPU/4 GiB; functional lifecycle review remains BLOCKED |
 | CLI and lab ownership | CLI help, explicit lab selection, ownership/fail-closed cleanup | `make ci-offline`; CLI tests; `assets/demo/services/transcript.json` | terminal transcript against approved lab | PASS offline / NOT TESTED live |
 | Network isolation | dedicated bridge/subnet, no unintended forwarding, protected domains unchanged | topology and admission contracts | bridge XML, routes/nft snapshots and protected-domain inventory | LIVE OBSERVED: `virbr78`/192.168.78.1 and guest `ens1`/192.168.78.10; nft/routes/protected inventory NOT TESTED |
-| XDP build/load/policy | trusted artifact, attach, threshold/pass/drop counters, rollback | XDP/security tests; packet fixtures | kernel verifier, `bpftool`, attach receipt, bounded fixture traffic | BLOCKED: bpftool/clang/XDP units absent in guest |
-| Suricata IDS/IPS | service state, EVE event, rule and export integrity | rules/checkers and synthetic reports | service status, EVE fixture event, export hash, no attack traffic | BLOCKED: Suricata executable/service absent |
-| nginx / HTTP controls | service state, bounded safe HTTP fixture, 200/429 evidence | staging and scenario tests; historical user output is SYNTHETIC | local guest request transcript and counters | BLOCKED: nginx absent; Apache owns TCP/80 |
-| Monitoring / telemetry | collector, Zabbix/metrics path, timestamps and continuity | monitoring tests and contracts | service status, metrics samples, dashboard/API export | BLOCKED: Zabbix inactive; OPLA units absent |
+| XDP build/load/policy | trusted artifact, verifier, bounded state and rollback | XDP/security tests; packet harness; isolated fixture | kernel verifier load/cleanup PASS; no ens1 attach; live counters/attach not performed | PASS verifier/fixture; attach/counters NOT TESTED |
+| Suricata IDS/IPS | config validity, EVE event, safe export integrity | rules/checkers and synthetic reports | config test PASS; benign PCAP EVE export PASS; rules/control service not tested | PASS config/fixture; rules/service NOT TESTED |
+| nginx / HTTP controls | service state, bounded safe HTTP fixture, 200/429 evidence | staging and scenario tests | local guest request 127.0.0.1:8081 HTTP 200; Apache TCP/80 and Zabbix 8080 preserved | PASS loopback/config; rate-limit stress NOT TESTED |
+| Monitoring / telemetry | collector, Zabbix/metrics path, timestamps and continuity | monitoring tests and contracts | service status, metrics samples, dashboard/API export | LIVE VERIFIED: guest Compose/API, 49 items and local-bridge one-shot; dashboard/history not tested |
 | Package provenance / delivery | exact Debian 13 amd64 versions, dependency closure, source, `.deb` SHA-256 and SBOM | host apt metadata only | verified bundle receipt and post-delivery manifest | PARTIAL metadata: candidate versions/SHA index fields recorded; no `.deb` bundle, closure, SBOM or delivery receipt |
 | Synthetic IDS events | fixture accepted, correlated, attributed as synthetic | fixture/report tests | optional only if operator authorizes fixture injection in guest | PASS synthetic / MANUAL |
-| Correlation and incident reports | source provenance, correlation limits, report export | `opla-event-correlator.py`, `opla-incident-report.py` tests | report generated from retained live logs | PASS offline / NOT TESTED live |
-| Evidence collection | manifest, unique hashes, safe paths, command/exit code metadata | verifier and evidence tests | complete manifest from one approved run | PASS offline / NOT TESTED live |
+| Correlation and incident reports | source provenance, correlation limits, report export | 29 correlator tests PASS; 28 service-process tests PASS; synthetic receipt hashed | report generated from retained live logs | PASS synthetic / NOT TESTED live |
+| Evidence collection | manifest, unique hashes, safe paths, command/exit code metadata | `verify-evidence.py --check live-acceptance-output`: BLOCKED; mandatory bundle absent | complete manifest from one approved run | BLOCKED: incomplete ci/live bundle |
 | Backup integrity | backup and restore on approved copy, hash match | backup contracts only | logical backup receipt, host transfer, cold-image receipt and independent restore/hash check | PASS / LIVE VERIFIED: full disk backup, image integrity, content equivalence, read-only inspection, restore boot/network isolation, database restore, row counts, HTTP recovery and shutdown PASS; full row content and ACL/ownership NOT TESTED |
 
 ## Оставшаяся defensive LIVE-приёмка
@@ -32,8 +38,8 @@ SYNTHETIC and MANUAL evidence. No live PASS is inferred from a contract test.
 | XDP/eBPF | object identity, verifier PASS, bounded counters and detach | Debian 13 kernel, clang/LLVM, libbpf-dev, bpftool, `/sys/fs/bpf`; syntax check, read-only policy validation, bounded synthetic fixture | object SHA, verifier and `bpftool` logs, counters, detach receipt | build/load failure; restore approved policy | BLOCKED: packages/evidence absent |
 | Suricata | `suricata -T` PASS, active unit, synthetic EVE event | package/rules; config test and fixture JSON parser check, no attack traffic | version/config, unit status, EVE hash | restore reviewed config; stop only approved unit | BLOCKED: absent |
 | nginx | `nginx -t` PASS and normal local HTTP response | package and explicit port ownership; Apache TCP/80 preserved | config, listener and loopback transcript | remove staged config; do not stop Apache | BLOCKED: Apache owns 80 |
-| Zabbix | stack health, API version and synthetic metric accepted | Docker Compose, reviewed tags, bounded storage, localhost bindings | compose hash, health/API/metric receipt | rollback approved stack only; preserve PostgreSQL main | PARTIAL: host Zabbix 7.0.22 service/HTTP/API operator-verified; `docker compose` unavailable (exit 1), OPLA guest stack, synthetic metric and dashboard NOT TESTED; host 10051 is 0.0.0.0 |
-| Telemetry | one selected context delivers validated records with retry provenance | host `bridge.py` via `monitoring/manage.sh` OR guest `local-bridge.py` via Ansible unit | context, schema, ACK/outbox, timestamped log | stop selected collector and retain outbox | BLOCKED: no runtime evidence |
+| Zabbix | stack health, API version and synthetic metric accepted | Docker Compose, reviewed tags, bounded storage, localhost bindings | compose hash, health/API/metric receipt | rollback approved stack only; preserve PostgreSQL main | LIVE VERIFIED: guest stack healthy, API 7.0.19, localhost 8080/10051, 49 items; dashboard/history not tested |
+| Telemetry | one selected context delivers validated records with retry provenance | host `bridge.py` via `monitoring/manage.sh` OR guest `local-bridge.py` via Ansible unit | context, schema, ACK/outbox, timestamped log | stop selected collector and retain outbox | LIVE VERIFIED: guest `local-bridge.py --once` exit 0 and snapshot log; detector fields remain disabled |
 
 OFFLINE/SYNTHETIC results cannot be promoted to LIVE VERIFIED without fresh
 operator receipts.
