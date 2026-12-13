@@ -273,3 +273,39 @@ Current HEAD `7a8baa7e59764a90ddddc1da923a954d37b14061` verified on the publishe
 branch. External REC-01 terminal log/MKV were found and SHA-256 verified; they
 remain outside Git. No additional component PASS was inferred. Package manifest,
 REC-02…REC-06 and defensive LIVE receipts remain blocked.
+
+## Owner-approved Wave 1 — 2026-12-14
+
+Four real read-only agents completed Wave 1. DevOps rejected a verified package
+manifest claim; Security recorded unpinned HTTP backports and live isolation/
+port ownership blockers; Architect confirmed Compose internal PostgreSQL and
+distinct telemetry contexts; QA identified safe scenario/fixture checks and did
+not run live actions. No package was downloaded or installed.
+
+## Host Zabbix observation — 2026-12-14
+
+Operator terminal evidence reports Docker/containerd/Apache2/PostgreSQL active,
+33 GiB host storage available, Zabbix server/sender 7.0.22, local HTTP 200 and
+API 7.0.22. Running containers are Greenbone, not OPLA Compose; host 10051 is
+bound to all addresses. Recorded as HOST OBSERVED/OPERATOR VERIFIED only; guest
+Zabbix, synthetic metric, dashboard/history and container provenance remain
+NOT TESTED.
+
+## Wave 2 evidence reconciliation — 2026-12-14
+
+Read-only reconciliation confirmed branch/origin HEAD `a636624`. Existing
+staging and untracked evidence were preserved. Docker CLI is available, but
+`docker compose version` exits 1; no image pull or deployment was attempted.
+Greenbone containers are separate from OPLA Compose. Host Zabbix 7.0.22 HTTP/API
+results remain HOST OBSERVED/OPERATOR VERIFIED; OPLA Compose storage, provenance,
+isolation and target guest receipts remain NOT TESTED/BLOCKED.
+
+## Wave 3 offline provisioning readiness — 2026-12-14
+
+Four real agents completed read-only review. DevOps: package and image acceptance
+criteria recorded; Compose runtime remains unavailable. Security: mutable image
+tags, unpinned HTTP backports, all-address 10051 and unresolved ownership are
+blockers. Architect: preserve PostgreSQL/Apache2/Exim4/Greenbone and choose one
+telemetry context; separate monitoring host/volume is the non-disruptive option.
+QA: structural/docs/fixture checks PASS; evidence verifier correctly BLOCKED.
+No live operation or package/image transfer occurred.

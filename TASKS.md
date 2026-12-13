@@ -15,6 +15,29 @@ are permitted.
   monitoring/Suricata contracts: 32 tests, 2 environment skips, exit 0.
   Runtime installation and LIVE receipts remain blocked.
 
+- PACKAGE-PROVENANCE-2026-12-14: host apt metadata manifest created at
+  `docs/evidence/package-readiness-manifest-20261214.json`. Candidate metadata
+  is PARTIAL only; `.deb` artifacts, dependency closure, SBOM and delivery are
+  not verified. Docker Compose plugin has no candidate.
+
+- HOST-ZABBIX-OBSERVATION-2026-12-14: operator verified host Zabbix 7.0.22
+  service, local HTTP 200 and API 7.0.22; Docker storage has 33 GiB available.
+  Greenbone containers are not OPLA Compose. Guest Zabbix, synthetic metric,
+  dashboard/history and container image provenance remain NOT TESTED; port 10051
+  exposure on 0.0.0.0 requires isolation review.
+
+- WAVE-2-EVIDENCE-RECONCILIATION-2026-12-14: current HEAD, staging and
+  operator host evidence reconciled. Docker CLI is present but Compose runtime
+  fails exit 1; Greenbone containers are not OPLA Compose. Status: PARTIAL;
+  package/image provenance, Compose storage, isolation and target component
+  receipts remain blocked.
+
+- WAVE-3-OFFLINE-PROVISIONING-2026-12-14: four real agents completed read-only
+  provisioning review. Compose YAML PASS, Compose runtime BLOCKED (exit 1),
+  package metadata PARTIAL, image tags mutable, storage/image overhead unknown,
+  and host/guest service ownership preserved. QA checks PASS; no installation,
+  pull, restart or live test performed.
+
 - FINAL-RELEASE-ORCHESTRATION-2026-12-14: current published HEAD verified as
   `7a8baa7e59764a90ddddc1da923a954d37b14061`. REC-01 external terminal log/MKV
   are available and hashed; no raw recording is staged. Status: PARTIAL/BLOCKED
@@ -26,7 +49,8 @@ are permitted.
   are recorded in `docs/deployment.md`.
 
 - RELEASE-CHECKPOINT-2026-12-14: published commits `d24468c`, `a8dac16`,
-  `e6866b0`; current HEAD is `e6866b0e64ac60183c95dafd9db826af230f51f0`.
+  `e6866b0`, `7a8baa7`; current checkout HEAD is
+  `a636624ac009a549f9b4a24638e16ee607a5fe42`.
   Compose-inclusive estimate is 134 packages, 239.12 MiB download, 1266.36
   MiB installed and 1505.48 MiB combined. `PACKAGE_SIZE_ESTIMATION=PASS`;
   container image footprint is excluded. Delivery NOT TESTED; installation

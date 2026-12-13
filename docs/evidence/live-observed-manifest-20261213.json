@@ -43,7 +43,16 @@
       "host_vm_storage_use_percent": 97,
       "apt_simulation": {"new_packages": 133, "upgraded": 0, "removed": 0},
       "package_delivery": "NOT VERIFIED",
-      "backup_restore": "PASS"
+      "backup_restore": "PASS",
+      "host_zabbix_observation": {
+        "status": "OPERATOR VERIFIED / HOST ONLY",
+        "version": "7.0.22",
+        "http": "PASS; 200",
+        "api": "PASS; 7.0.22",
+        "port_10051": "0.0.0.0 and ::",
+        "opla_guest_stack": "NOT TESTED",
+        "source_receipt": "docs/evidence/host-zabbix-observation-20261214.json"
+      }
     },
     "backup_update": {
       "status": "OPERATOR VERIFIED / SOURCE NOT ACCESSIBLE IN THIS SANDBOX",

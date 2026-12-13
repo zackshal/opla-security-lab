@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "evidence_type": "PACKAGE_READINESS_METADATA",
+  "observed_at": "2026-12-14",
+  "platform": "host apt metadata; target Debian 13 amd64 guest",
+  "source": "local apt-cache metadata; no package download or installation",
+  "artifact_verified": false,
+  "status": "PARTIAL",
+  "packages": [
+    {"name":"clang","version":"1:19.0-63","architecture":"amd64","download_bytes":6244,"installed_kib":20,"index_sha256":"5cf22fc7e42face0071b0e83d012dfc675b947a138acfe23a92d0bb39e5b1cdb"},
+    {"name":"llvm","version":"1:19.0-63","architecture":"amd64","download_bytes":8328,"installed_kib":110,"index_sha256":"116f3b5edcedc1ea890c172f7893f3b3ebf2f5e38e3b12faa3101cb37209156"},
+    {"name":"libbpf-dev","version":"1:1.5.0-3","architecture":"amd64","download_bytes":258100,"installed_kib":1105,"index_sha256":"87d241407b5bef18e367dbd13e8d0302b865a489ee0cf3d88eae55332ec5b9a1"},
+    {"name":"bpftool","version":"7.5.0+6.12.121-1","architecture":"amd64","download_bytes":1278800,"installed_kib":2312,"index_sha256":"418b90bba3720378e235003ef513cd221bdfbc6b37501fb953b81412366aad86"},
+    {"name":"nginx","version":"1.26.3-3+deb13u12","architecture":"amd64","download_bytes":614256,"installed_kib":1556,"index_sha256":"d35f63f6c1ab7fc6a5f0cae08fa9b3af00820d46cfb6f1ca7cc6b6e8c2d85695"},
+    {"name":"suricata","version":"1:7.0.10-1+deb13u4","architecture":"amd64","download_bytes":2987312,"installed_kib":9771,"index_sha256":"25917d6784aa5c4150361c96b108b2b71ecf714bd14a908d98df45554e8acad6"},
+    {"name":"docker.io","version":"26.1.5+dfsg1-9+deb13u1+b1","architecture":"amd64","download_bytes":23036836,"installed_kib":94955,"index_sha256":"53ae1a99f15113f0a0d2226808ec0d24ee31b3b87b87ab8ec35be09a1a2ee13b"},
+    {"name":"docker-compose-plugin","version":null,"architecture":null,"download_bytes":null,"installed_kib":null,"index_sha256":null,"status":"NO_CANDIDATE"},
+    {"name":"zabbix-agent","version":"1:7.0.22+dfsg-1~deb13u1","architecture":"amd64","download_bytes":799232,"installed_kib":1365,"index_sha256":"70cd2253a70c27e9f2091b669b7594a256e532f28eb596a4b1b1887d0c1ab192"}
+  ],
+  "limitations": [
+    "index_sha256 values are repository metadata hashes, not hashes of downloaded .deb files",
+    "dependency closure and package transfer are not verified",
+    "Docker Compose plugin has no local candidate",
+    "Zabbix container image provenance and storage are not included",
+    "APT source configuration emitted duplicate Steam target warnings"
+  ],
+  "acceptance": {"PACKAGE_PROVENANCE":"PARTIAL", "PACKAGE_DELIVERY":"NOT TESTED", "PACKAGE_INSTALLATION":"NOT STARTED", "CONTAINER_STORAGE_READINESS":"NOT TESTED"}
+}

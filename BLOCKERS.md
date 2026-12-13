@@ -10,6 +10,32 @@
   `monitoring/compose.yaml` parses successfully, but image pulls/storage/API
   health are NOT TESTED. The live manifest remains BLOCKED with zero artifacts.
 
+- Host APT metadata exposes candidate versions and repository-index SHA values,
+  but no downloaded `.deb` files, dependency-complete closure or SBOM. These
+  SHA values are not delivery verification. `docker-compose-plugin` has no
+  candidate; Compose/Zabbix image provenance and storage remain BLOCKED.
+- Security review found the Debian 12 image path writes an unpinned HTTP
+  backports source; this is a reproducibility/provenance risk for image
+  preparation. It is not changed during feature freeze and remains outside the
+  current Debian 13 guest acceptance.
+
+- Host Zabbix observation is not OPLA guest acceptance: the running containers
+  are Greenbone, while host Zabbix 7.0.22 exposes TCP/10051 on `0.0.0.0` and
+  `::`. Preserve the existing host services, but require owner/network review
+  before using this host monitoring endpoint for OPLA evidence.
+
+- Wave 2 reconciliation confirms no Compose runtime/version/provenance receipt:
+  Docker CLI exists, but `docker compose version` exits 1. Existing Greenbone
+  containers must not be repurposed. OPLA image/volume requirements and
+  non-disruptive monitoring placement remain unresolved.
+
+- Wave 3 confirms OPLA Compose uses mutable tags (`postgres:16.10-alpine`,
+  Zabbix `alpine-7.0.19`) without digests. Image layers, volumes, database,
+  logs and temporary overhead are not measured; `CONTAINER_STORAGE_READINESS`
+  remains BLOCKED despite 5.3 GiB guest free space and the proposed 2 GiB reserve.
+- The package source risk remains unresolved: Debian 12 image preparation writes
+  an unpinned HTTP backports source. No change is made during feature freeze.
+
 - External demo directory contains only REC-01 infrastructure terminal log/MKV;
   REC-02…REC-06 have no verified recording artifacts. The available recording
   is retained outside Git and does not prove component functionality.

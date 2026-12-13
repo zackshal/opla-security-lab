@@ -1,0 +1,36 @@
+{
+  "evidence_type": "OPERATOR_HOST_OBSERVATION",
+  "observed_at": "2026-12-14T18:39:32+03:00",
+  "provenance": "operator terminal output supplied for this acceptance run",
+  "host_services": {"docker":"active","containerd":"active","apache2":"active","exim4":"active"},
+  "docker_storage": {"filesystem":"root host filesystem","available":"33 GiB","usage":"93%"},
+  "containers": {"status":"running containers observed; Greenbone project only","opla_stack":"NOT TESTED"},
+  "compose_runtime": {
+    "docker_cli":"PRESENT",
+    "docker_compose_version":"FAIL; exit 1; compose plugin unavailable",
+    "image_provenance":"NOT VERIFIED",
+    "image_pull":"NOT PERFORMED"
+  },
+  "zabbix_host": {
+    "service":"active",
+    "server_version":"7.0.22",
+    "sender_version":"7.0.22",
+    "http_health":"PASS; HTTP 200 at local /zabbix/",
+    "api_health":"PASS; apiinfo.version returned 7.0.22",
+    "port_10051":"LISTEN on 0.0.0.0 and ::"
+  },
+  "acceptance": {
+    "HOST_ZABBIX_SERVICE":"OPERATOR VERIFIED",
+    "HOST_ZABBIX_HTTP_API":"OPERATOR VERIFIED",
+    "OPLA_GUEST_ZABBIX":"NOT TESTED",
+    "ZABBIX_SYNTHETIC_METRIC":"NOT TESTED",
+    "CONTAINER_STORAGE_READINESS":"PARTIAL; host space observed, image footprint not verified"
+  },
+  "limitations": [
+    "running containers are Greenbone, not the OPLA monitoring compose stack",
+    "port 10051 is not localhost-only and requires isolation/ownership review",
+    "no dashboard/history or synthetic metric receipt was supplied",
+    "raw terminal output is retained outside the repository"
+  ],
+  "overall_status":"PARTIAL"
+}

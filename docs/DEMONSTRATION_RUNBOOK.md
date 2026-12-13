@@ -239,6 +239,11 @@ receipt должен содержать запуск кластера, успе�
 No screenshot or recording is fabricated by this runbook; absent files remain
 NOT RECORDED.
 
+Host Zabbix observation is available as a terminal result, but it is not an
+OPLA guest demonstration: the observed containers are Greenbone and host
+10051 is globally bound. It may be used only as HOST OBSERVED evidence after
+network ownership review.
+
 ## Execution checkpoint
 
 Local checks recorded on 2026-12-14: Compose YAML parse PASS (exit 0), Docker

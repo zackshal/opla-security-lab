@@ -75,6 +75,14 @@ Container image footprint, unpacked database storage, logs и temporary overhead
 в эти значения не входят. Минимальный reserve 2 GiB — предлагаемый критерий,
 требующий подтверждения владельца.
 
+Wave 3 reconciles the apparent Compose contradiction: the host Docker daemon and
+existing containers are active, but the `docker compose` subcommand is unavailable
+(exit 1). Existing containers are Greenbone and are not OPLA evidence. The OPLA
+Compose file uses mutable tags and has no image digests; before deployment record
+pinned OCI digests, compressed/unpacked layer sizes, volume/database/log overhead,
+SBOM and SHA-256 receipts. No image pull or container deployment is authorized by
+this readiness record.
+
 Минимальные deployment gates: Debian 13 amd64, KVM, 2 vCPU, 4 GiB RAM,
 отдельный data interface, не совпадающий с SSH `ens1`, не менее 2 GiB free
 после package staging, verified package hashes, external backup checkpoint и
@@ -120,6 +128,12 @@ bundle или approved apt path, проверить SHA256, simulation и сво
 Compose к PostgreSQL 5432 или считать `ens1` data interface. Rollback — только
 для согласованного runtime: вернуть package/config state, проверить SSH,
 Apache2 и PostgreSQL, сохранить partial evidence.
+
+Non-disruptive alternative: keep existing host PostgreSQL, Apache2, Exim4 and
+Greenbone untouched and place the OPLA monitoring Compose stack on a separate
+approved monitoring host/volume. If in-place deployment is chosen, use a
+container-local database volume, localhost-only Zabbix bindings, an explicitly
+approved nginx local port, and exactly one telemetry context.
 
 `ansible/playbooks/preflight.yml` и `ansible/playbooks/provision.yml` относятся
 к host lifecycle; `ansible/site.yml` — к dedicated security node. Они не

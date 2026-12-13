@@ -505,3 +505,30 @@ BLOCKED with 0 artifacts. Synthetic monitoring and Suricata contract tests:
 External demo bundle contains REC-01 terminal log and MKV, SHA-256 verified
 locally; raw media is not copied to Git. REC-02…REC-06, package provenance and
 defensive component receipts remain unavailable.
+
+2026-12-14 WAVE-1: four configured read-only agents completed bounded reviews.
+DevOps: verified package manifest cannot be claimed; delivery/install blocked.
+Security: package source is unpinned HTTP in the Debian 12 image path; network
+isolation and Apache/nginx ownership remain live-unverified. Architect: Compose
+keeps PostgreSQL internal and telemetry contexts are distinct. QA: safe scenario
+and fixture checks are available; no live actions. Current HEAD is
+`a636624ac009a549f9b4a24638e16ee607a5fe42`; no infrastructure was changed.
+
+2026-12-14 HOST-ZABBIX-OBSERVATION: operator supplied host results show Docker,
+containerd, Apache2 and PostgreSQL active; 33 GiB host storage available;
+Zabbix 7.0.22 service/API/local HTTP health PASS. Containers are Greenbone, not
+OPLA Compose. Host 10051 listens on all addresses; guest Zabbix, dashboard,
+synthetic metric and image provenance remain NOT TESTED. No host state changed.
+
+2026-12-14 WAVE-2: current checkout HEAD is `a636624ac009a549f9b4a24638e16ee607a5fe42`,
+branch/origin agree, and existing staged state was preserved. Docker CLI is
+present but Compose runtime/version check exits 1; Greenbone containers are
+observed and not treated as OPLA. Host Zabbix HTTP/API evidence remains
+operator-verified only; target Compose, image provenance, storage volumes,
+isolation and guest component receipts remain blocked.
+
+2026-12-14 WAVE-3: four real agents completed read-only offline provisioning
+review. Compose syntax is PASS but runtime is BLOCKED (exit 1); mutable image
+tags lack digests, package metadata is not delivery verification, and image/
+volume/log overhead is unknown. Host/guest preservation and rollback decisions
+are documented; no installation, pull, restart or live test occurred.
