@@ -257,3 +257,19 @@ rollback. Реальные defensive receipts отсутствуют; FULL LIVE 
 ## Next action / approval needed
 
 - Review the offline patch, then explicitly approve a dedicated-host live acceptance run with preflight and evidence retention policy.
+
+## Acceptance execution — 2026-12-14
+
+Безопасные gates: `monitoring/compose.yaml` YAML parse PASS, exit 0;
+`docker compose version` FAIL, exit 1 (Compose plugin отсутствует); package
+provenance manifest отсутствует; live manifest BLOCKED, 0 artifacts.
+`python3 -m unittest -v tests.test_monitoring tests.test_suricata_launcher` —
+32 tests, 2 environment skips, exit 0. Это synthetic/offline evidence, не LIVE
+acceptance; package delivery/install и component receipts не подтверждены.
+
+## Final release orchestration — 2026-12-14
+
+Current HEAD `7a8baa7e59764a90ddddc1da923a954d37b14061` verified on the published
+branch. External REC-01 terminal log/MKV were found and SHA-256 verified; they
+remain outside Git. No additional component PASS was inferred. Package manifest,
+REC-02…REC-06 and defensive LIVE receipts remain blocked.

@@ -4,6 +4,16 @@
 
 ### ACTIVE
 
+- Acceptance execution found no dependency-complete Debian package manifest with
+  versions, provenance, SBOM and SHA-256. Docker CLI is present but
+  `docker compose version` exits 1 because the Compose plugin is unavailable.
+  `monitoring/compose.yaml` parses successfully, but image pulls/storage/API
+  health are NOT TESTED. The live manifest remains BLOCKED with zero artifacts.
+
+- External demo directory contains only REC-01 infrastructure terminal log/MKV;
+  REC-02…REC-06 have no verified recording artifacts. The available recording
+  is retained outside Git and does not prove component functionality.
+
 - Package delivery remains NOT TESTED and installation NOT STARTED. APT
   dependency resolution is PASS for 133 new/0 upgraded/0 removed packages;
   `iproute2` and `nftables` are already present. Docker Compose was not part of

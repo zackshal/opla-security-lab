@@ -6,7 +6,7 @@ synthetic-доказательство, требуемое live-доказате
 `PASS offline` не означает работоспособность службы на гостевой VM; статусы
 `NOT TESTED`, `BLOCKED` и `MANUAL` требуют отдельной ручной приёмки.
 
-Revision under review: `development/autonomous-offline`, `e3a6bee360963de0a568eedd0b7271a1582dd7e3`.
+Revision under review: `development/autonomous-offline`, `7a8baa7e59764a90ddddc1da923a954d37b14061`.
 The working tree was already dirty. Statuses below distinguish OFFLINE, LIVE,
 SYNTHETIC and MANUAL evidence. No live PASS is inferred from a contract test.
 

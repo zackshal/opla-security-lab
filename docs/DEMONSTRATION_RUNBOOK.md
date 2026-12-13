@@ -229,7 +229,7 @@ receipt должен содержать запуск кластера, успе�
 
 | ID | Segment | Safe action / expected output | Screenshot | Evidence source | Status |
 |---|---|---|---|---|---|
-| REC-01 | Architecture | показать AS-IS/TO-BE Mermaid; pending services явно отмечены | `assets/demo/recording/REC-01-architecture.png` | `docs/architecture.md` | NOT RECORDED |
+| REC-01 | Infrastructure | operator terminal capture of branch, revision and host/runtime probe commands | external `opla-final-demo/20261213T152121Z/recordings/REC-01-infrastructure.{log,mkv}` | operator-supplied; log SHA256 `d07d80e382bf15974c78152531862c9c4f01d499aafe911491e1a2a0cb30b524`, MKV SHA256 `86479eba245336741f9a91ab38f73eb0ed6e662ab1b697b7e0e4c648a15a35bd` | AVAILABLE EXTERNAL; not published |
 | REC-02 | CLI/lifecycle | локальный `--help` и ownership contract | `assets/demo/recording/REC-02-cli.png` | offline artifacts | OFFLINE |
 | REC-03 | Backup/restore | показать существующие sanitized receipts, без повторного restore | `assets/demo/recording/REC-03-backup-restore.png` | `docs/evidence/*receipt*.json` | LIVE VERIFIED |
 | REC-04 | Synthetic defense | fixture parsing, correlation and report generation | `assets/demo/recording/REC-04-synthetic.png` | tests/assets, SYNTHETIC logs | SYNTHETIC |
@@ -238,3 +238,10 @@ receipt должен содержать запуск кластера, успе�
 
 No screenshot or recording is fabricated by this runbook; absent files remain
 NOT RECORDED.
+
+## Execution checkpoint
+
+Local checks recorded on 2026-12-14: Compose YAML parse PASS (exit 0), Docker
+Compose unavailable (exit 1), synthetic monitoring/Suricata contracts 32 run / 2
+environment skips / exit 0. No package install, image pull, service start or
+LIVE component evidence was produced.

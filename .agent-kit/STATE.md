@@ -493,3 +493,15 @@ guest remaining space is 3.83 GiB including archives or 4.06 GiB excluding
 archives; retain 2 GiB operational reserve subject to owner confirmation.
 `PACKAGE_SIZE_ESTIMATION=PASS`. Container image footprint remains outside the estimate. No installation or
 infrastructure mutation performed.
+
+2026-12-14 ACCEPTANCE-EXECUTION: safe local checks only. `monitoring/compose.yaml`
+parsed PASS (exit 0); Docker Compose unavailable (exit 1). No package manifest
+with provenance/SHA/SBOM was found. `live-acceptance-output/manifest.json` remains
+BLOCKED with 0 artifacts. Synthetic monitoring and Suricata contract tests:
+32 run, 2 environment skips, exit 0. No live service or infrastructure changed.
+
+2026-12-14 FINAL-RELEASE-ORCHESTRATION: published/current HEAD is
+`7a8baa7e59764a90ddddc1da923a954d37b14061`; branch and origin reference agree.
+External demo bundle contains REC-01 terminal log and MKV, SHA-256 verified
+locally; raw media is not copied to Git. REC-02…REC-06, package provenance and
+defensive component receipts remain unavailable.

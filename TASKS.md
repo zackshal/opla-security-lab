@@ -9,6 +9,17 @@ are permitted.
 
 ## Active
 
+- ACCEPTANCE-EXECUTION-2026-12-14: local safe checks completed. Compose YAML
+  parse PASS (exit 0); Docker Compose command unavailable (exit 1); package
+  provenance manifest absent; live manifest BLOCKED with 0 artifacts. Synthetic
+  monitoring/Suricata contracts: 32 tests, 2 environment skips, exit 0.
+  Runtime installation and LIVE receipts remain blocked.
+
+- FINAL-RELEASE-ORCHESTRATION-2026-12-14: current published HEAD verified as
+  `7a8baa7e59764a90ddddc1da923a954d37b14061`. REC-01 external terminal log/MKV
+  are available and hashed; no raw recording is staged. Status: PARTIAL/BLOCKED
+  pending package manifest and defensive LIVE receipts.
+
 - PACKAGE-READINESS-CHECKPOINT-2026-12-14: publication and APT dependency
   resolution are PASS; package delivery is NOT TESTED and installation is NOT
   STARTED. Host/guest capacity and the missing Compose/Zabbix image estimate
