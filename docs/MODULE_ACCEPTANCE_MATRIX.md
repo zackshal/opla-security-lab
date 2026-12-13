@@ -23,6 +23,19 @@ SYNTHETIC and MANUAL evidence. No live PASS is inferred from a contract test.
 | Correlation and incident reports | source provenance, correlation limits, report export | `opla-event-correlator.py`, `opla-incident-report.py` tests | report generated from retained live logs | PASS offline / NOT TESTED live |
 | Evidence collection | manifest, unique hashes, safe paths, command/exit code metadata | verifier and evidence tests | complete manifest from one approved run | PASS offline / NOT TESTED live |
 | Backup integrity | backup and restore on approved copy, hash match | backup contracts only | logical backup receipt, host transfer, cold-image receipt and independent restore/hash check | PASS / LIVE VERIFIED: full disk backup, image integrity, content equivalence, read-only inspection, restore boot/network isolation, database restore, row counts, HTTP recovery and shutdown PASS; full row content and ACL/ownership NOT TESTED |
+
+## Оставшаяся defensive LIVE-приёмка
+
+| Компонент | Критерий PASS | Зависимости и безопасная проверка | Evidence | Failure / rollback | Текущий статус |
+|---|---|---|---|---|---|
+| XDP/eBPF | object identity, verifier PASS, bounded counters and detach | Debian 13 kernel, clang/LLVM, libbpf-dev, bpftool, `/sys/fs/bpf`; syntax check, read-only policy validation, bounded synthetic fixture | object SHA, verifier and `bpftool` logs, counters, detach receipt | build/load failure; restore approved policy | BLOCKED: packages/evidence absent |
+| Suricata | `suricata -T` PASS, active unit, synthetic EVE event | package/rules; config test and fixture JSON parser check, no attack traffic | version/config, unit status, EVE hash | restore reviewed config; stop only approved unit | BLOCKED: absent |
+| nginx | `nginx -t` PASS and normal local HTTP response | package and explicit port ownership; Apache TCP/80 preserved | config, listener and loopback transcript | remove staged config; do not stop Apache | BLOCKED: Apache owns 80 |
+| Zabbix | stack health, API version and synthetic metric accepted | Docker Compose, reviewed tags, bounded storage, localhost bindings | compose hash, health/API/metric receipt | rollback approved stack only; preserve PostgreSQL main | BLOCKED: Docker/Zabbix absent |
+| Telemetry | one selected context delivers validated records with retry provenance | host `bridge.py` via `monitoring/manage.sh` OR guest `local-bridge.py` via Ansible unit | context, schema, ACK/outbox, timestamped log | stop selected collector and retain outbox | BLOCKED: no runtime evidence |
+
+OFFLINE/SYNTHETIC results cannot be promoted to LIVE VERIFIED without fresh
+operator receipts.
 | Release artifacts | reproducible bundle, approved digest, report artifacts | offline DOCX/PDF and release tests | operator sign-off against live manifest | PASS offline / MANUAL |
 
 ## Practical-work mapping

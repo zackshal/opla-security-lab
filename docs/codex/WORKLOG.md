@@ -227,4 +227,13 @@ ACL/owners остаются NOT TESTED. Исходная VM RUNNING, restore VM 
 
 ## Next action / approval needed
 
+## Defensive LIVE readiness — 2026-12-14
+
+Статически сопоставлены `ansible/site.yml`, image preparation, Compose и оба
+telemetry context. Подготовлен единый безопасный handoff: package delivery,
+data-interface ownership, Apache/nginx port decision, bounded fixtures и
+rollback. Реальные defensive receipts отсутствуют; FULL LIVE остаётся BLOCKED.
+
+## Next action / approval needed
+
 - Review the offline patch, then explicitly approve a dedicated-host live acceptance run with preflight and evidence retention policy.

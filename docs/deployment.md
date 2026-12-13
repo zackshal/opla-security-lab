@@ -79,6 +79,21 @@ APT candidates.
    test, Suricata EVE evidence, XDP verifier/attach evidence, monitoring health
    и hashed manifest.
 
+### Defensive dependency readiness
+
+Статический inventory deployment path: Debian 12 `bin/prepare-image.sh` —
+только подготовка role-image; Debian 13 `ansible/site.yml` — dedicated-node
+runtime. Минимальный dependency set для runtime: `clang`, `llvm`, `libbpf-dev`,
+`bpftool`, `iproute2`, `nftables`, `nginx`, `suricata`, Docker Compose и
+Zabbix images. Перед доставкой пакетов оператор должен получить полный `.deb`
+bundle или approved apt path, проверить SHA256, simulation и свободное место.
+Текущий guest package delivery не подтверждён.
+
+Установка не должна занимать TCP/80 без решения владельца Apache2, подключать
+Compose к PostgreSQL 5432 или считать `ens1` data interface. Rollback — только
+для согласованного runtime: вернуть package/config state, проверить SSH,
+Apache2 и PostgreSQL, сохранить partial evidence.
+
 `ansible/playbooks/preflight.yml` и `ansible/playbooks/provision.yml` относятся
 к host lifecycle; `ansible/site.yml` — к dedicated security node. Они не
 взаимозаменяемы. В Ansible guest service используется

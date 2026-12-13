@@ -193,3 +193,30 @@ receipt должен содержать запуск кластера, успе�
 и строк, а также SHA256. Финальный операторский bundle подтверждает
 `DATABASE_RESTORE=PASS`, row counts 2/2/11 и loopback HTTP 200 (10703 bytes).
 Полное сравнение содержимого строк и ACL/ownership не выполнялось.
+
+## Defensive runtime handoff
+
+Последовательность предназначена для явно согласованного dedicated guest и не
+выполняется автоматически. Она не включает атакующий трафик.
+
+1. Подтвердить cold-backup receipt, ресурсы, `opla-runtime`, `ens1` как
+   management interface и отдельный разрешённый data interface. SSH-интерфейс
+   не считать data interface.
+2. Доставить проверенный `.deb` bundle через verified SSH/SCP или согласованный
+   apt path; проверить SHA256, `apt-get --simulate` и свободное место.
+3. Выполнить `ansible-playbook ansible/site.yml --check` с Debian 13,
+   `opla_dedicated_host=true`, явным `opla_interface` и reviewed BPF object.
+4. До nginx определить владельца TCP/80; выполнить `nginx -t`, Apache не
+   останавливать автоматически.
+5. Проверить XDP syntax/verifier/object SHA и counters на bounded synthetic
+   fixture; attach/detach выполнять только после отдельного разрешения.
+6. Выполнить `suricata -T`, service health и один synthetic EVE event без
+   attack traffic.
+7. Проверить `docker compose config`, localhost-only Zabbix bindings, API
+   health и synthetic metric; не подключать stack к PostgreSQL 5432.
+8. Выбрать ровно один context: host `bridge.py` через `monitoring/manage.sh`
+   или guest `local-bridge.py` через `opla-telemetry.service`. Зафиксировать
+   schema, ACK/retry/outbox; не запускать оба для одной лаборатории.
+9. При ошибке остановить только согласованный компонент, сохранить журнал и
+   outbox, вернуть staged configuration/package state и проверить SSH, Apache2
+   и PostgreSQL.

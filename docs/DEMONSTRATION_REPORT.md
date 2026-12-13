@@ -78,3 +78,17 @@ comparison PASS, но его console log фиксирует неуспешный
 rows, row-count comparison PASS, and loopback HTTP 200 (10703 bytes). Console
 logs are 2/2 and final evidence is 4/4. Full row-content and ACL/ownership
 comparison remain NOT TESTED; earlier failures remain historical.
+
+## Defensive LIVE readiness
+
+Текущий гостевой inventory подтверждает только базовую VM readiness. `ansible/site.yml`
+явно требует Debian 13, dedicated host, отдельный `opla_interface`, compiled BPF
+object, Docker Compose и секреты через vault. `bin/prepare-image.sh` относится к
+Debian 12 role-image и не должен запускаться поверх stateful VM.
+
+Required runtime packages: clang/LLVM, libbpf-dev, bpftool, iproute2, nftables,
+nginx, Suricata, Docker Compose and Zabbix stack. Они отсутствуют в guest;
+поэтому XDP, Suricata, nginx, Zabbix и telemetry имеют статус LIVE NOT TESTED.
+Безопасный handoff и критерии receipts находятся в
+[`MODULE_ACCEPTANCE_MATRIX.md`](MODULE_ACCEPTANCE_MATRIX.md) и
+[`DEMONSTRATION_RUNBOOK.md`](DEMONSTRATION_RUNBOOK.md).

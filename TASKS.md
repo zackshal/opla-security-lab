@@ -2,6 +2,11 @@
 
 ## Active
 
+- DEFENSIVE-LIVE-ACCEPTANCE: prepare operator-controlled Debian 13 provisioning
+  and collect XDP, Suricata, nginx, Zabbix and selected telemetry receipts.
+  Status: BLOCKED pending authorization and package delivery; no live component
+  PASS is claimed.
+
 - LIVE-EVIDENCE-INGEST-2026-12-13: operator host/guest bundle checksum-verified
   16/16 and represented by the intentionally BLOCKED
   `docs/evidence/live-observed-manifest-20261213.json`. Functional defensive

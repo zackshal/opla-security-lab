@@ -4,6 +4,12 @@
 
 ### ACTIVE
 
+- Defensive LIVE acceptance remains blocked: the runtime lacks clang, bpftool,
+  nginx, Suricata, Docker and Zabbix. XDP verifier/counter, Suricata EVE, nginx
+  health, Zabbix metric and telemetry delivery receipts are absent. Provisioning
+  requires approved package delivery, explicit data-interface ownership, a
+  port-80 decision and bounded rollback.
+
 - 2026-12-13 operator evidence bundle `operator-supplied/live-evidence/20261213T134136Z`
   was ingested; all 16 listed
   SHA-256 checks passed. It is LIVE OBSERVED inventory, not functional

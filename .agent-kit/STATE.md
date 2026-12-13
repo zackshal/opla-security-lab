@@ -470,3 +470,9 @@ restore VM is shut off with no interfaces. Full row-content equality and
 ACL/ownership restoration remain NOT TESTED. Earlier cluster/socket and HTTP
 failures are historical and preserved; networking.service failure is explained
 by intentional absence of ens1.
+
+2026-12-14 DEFENSIVE-READINESS: backup/restore acceptance is closed PASS, while
+XDP, Suricata, nginx, Zabbix and telemetry remain LIVE NOT TESTED/BLOCKED. The
+guest is Debian 13.5 with required executables absent. Deployment handoff is
+documented in the existing matrix and runbook; no VM or service mutation was
+performed.
