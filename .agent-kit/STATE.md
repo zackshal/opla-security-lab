@@ -476,3 +476,20 @@ XDP, Suricata, nginx, Zabbix and telemetry remain LIVE NOT TESTED/BLOCKED. The
 guest is Debian 13.5 with required executables absent. Deployment handoff is
 documented in the existing matrix and runbook; no VM or service mutation was
 performed.
+
+2026-12-14 PACKAGE-READINESS: operator reports published branch
+`development/autonomous-offline`, HEAD `a8dac168dc218bd12fd035a7153bb2e2baba48e2`,
+and commits `d24468c`/`a8dac16` published. APT simulation is PASS (133 new,
+0 upgraded, 0 removed; iproute2/nftables already installed). Docker Compose was
+outside the simulation. Host root/VM storage availability is 34/32 GiB; guest
+root has 5.3 GiB free and 3.5 GiB RAM available. Delivery is NOT TESTED,
+installation NOT STARTED, and FULL LIVE remains BLOCKED.
+
+2026-12-14 RELEASE_ACCEPTANCE_MODE: FEATURE FREEZE active. Current HEAD is
+`e6866b0e64ac60183c95dafd9db826af230f51f0`; published commits are `d24468c`,
+`a8dac16`, `e6866b0`. Compose-inclusive package estimate is 134 packages,
+239.12 MiB download, 1266.36 MiB installed and 1505.48 MiB combined. Estimated
+guest remaining space is 3.83 GiB including archives or 4.06 GiB excluding
+archives; retain 2 GiB operational reserve subject to owner confirmation.
+`PACKAGE_SIZE_ESTIMATION=PASS`. Container image footprint remains outside the estimate. No installation or
+infrastructure mutation performed.

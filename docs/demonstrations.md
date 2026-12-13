@@ -23,10 +23,10 @@
 | Correlation | [requirements traceability](requirements-traceability.md) | [bin/opla-event-correlator.py](../bin/opla-event-correlator.py) | correlation tests | OFFLINE/SYNTHETIC |
 | Incident reports | [service transcript](../assets/demo/services/README.md) | [bin/opla-incident-report.py](../bin/opla-incident-report.py) | report exporter tests | SYNTHETIC/OFFLINE |
 | Evidence manifest | [evidence index](evidence/README.md) | [security/evidence/](../security/evidence/) | evidence verifier tests | OFFLINE |
-| Backup/restore | [acceptance matrix](MODULE_ACCEPTANCE_MATRIX.md) | [tools/verify-db-backup.sh](../tools/verify-db-backup.sh) | backup contract tests | LIVE NOT TESTED |
+| Backup/restore | [acceptance matrix](MODULE_ACCEPTANCE_MATRIX.md) | [tools/verify-db-backup.sh](../tools/verify-db-backup.sh) | backup contract tests | LIVE VERIFIED: backup/restore PASS; row-content and ACL/ownership NOT TESTED |
 | GitHub/GitLab CI | [CI contracts](../.github/workflows/) | [ci/](../ci/) | CI contract tests | OFFLINE |
 | Hooks/skills/agents | [agent-kit state](../.agent-kit/STATE.md) | [.codex/](../.codex/), [.agents/](../.agents/) | structural check | OFFLINE |
-| Automated testing | [final report](FINAL_ACCEPTANCE_REPORT.md) | [Makefile](../Makefile) | `make ci-offline` | OFFLINE: 1067/15 |
+| Automated testing | [final report](FINAL_ACCEPTANCE_REPORT.md) | [Makefile](../Makefile) | `make ci-offline` | OFFLINE: 1068 PASS, 0 SKIP (operator baseline) |
 | Release acceptance | [matrix](MODULE_ACCEPTANCE_MATRIX.md), [runbook](DEMONSTRATION_RUNBOOK.md) | [release artifacts](../release-artifacts/) | documentation/evidence checks | PARTIAL; LIVE NOT TESTED |
 
 `OFFLINE` означает проверку контракта или локального кода; `SYNTHETIC` —

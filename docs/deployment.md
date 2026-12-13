@@ -46,7 +46,34 @@ rollback и удалением proxy configuration после установки
 
 APT simulation оператора разрешила зависимости: 133 новых packages, 0 upgrades,
 0 removals. Это только dependency-resolution evidence; фактическая доставка и
-установка остаются `NOT VERIFIED`.
+доставка остаётся `NOT TESTED`, установка — `NOT STARTED`.
+
+### Package readiness checkpoint — 2026-12-14
+
+`APT_DEPENDENCY_RESOLUTION=PASS`: simulation завершена как 133 new, 0 upgraded,
+0 removed; `iproute2` и `nftables` уже установлены. Реальной установки не было.
+Docker Compose не входил в эту симуляцию, а размеры/происхождение Zabbix images
+нужно оценить отдельно.
+
+| Объект | Доступно | Безопасный вывод |
+|---|---:|---|
+| Host root | 34 GiB | достаточно для staging bundle, но сохранять запас и учитывать 32 GiB VM storage |
+| Host VM storage | 32 GiB | не использовать для лишней копии QCOW2 без отдельной оценки |
+| Guest root | 5.3 GiB | при требовании сохранить 2 GiB свободными доступно около 3.3 GiB для staging/пакетов |
+| Guest RAM | 3.5 GiB available | Docker/Zabbix запускать поэтапно; container image footprint не входит в APT simulation |
+
+Точная оценка package download/install size невозможна без `apt-get --print-uris`
+или фактического `.deb` manifest. Поэтому 3.3 GiB — верхняя operational envelope,
+а не разрешение на установку. Для bundle требуется суммарно проверить download
+size, installed size, dependency closure, SHA-256 и SBOM; Zabbix image layers
+добавляются отдельным manifest.
+
+Дополнительная operator estimate с Compose: 134 packages, download 239.12 MiB,
+installed 1266.36 MiB, combined 1505.48 MiB. При guest root 5.3 GiB это даёт
+примерно 3.83 GiB remaining space с archives или 4.06 GiB без archives.
+Container image footprint, unpacked database storage, logs и temporary overhead
+в эти значения не входят. Минимальный reserve 2 GiB — предлагаемый критерий,
+требующий подтверждения владельца.
 
 Минимальные deployment gates: Debian 13 amd64, KVM, 2 vCPU, 4 GiB RAM,
 отдельный data interface, не совпадающий с SSH `ens1`, не менее 2 GiB free

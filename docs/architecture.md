@@ -206,6 +206,60 @@ flowchart LR
 
 ## Платформы и качество
 
+## AS-IS и TO-BE deployment views
+
+AS-IS: host/libvirt and `opla-runtime` are observed, with management SSH on
+`ens1`, existing Apache2 on TCP/80 and PostgreSQL 17 containing `db_customers`.
+Defensive packages and units are not installed; this is not represented as an
+operational security stack.
+
+```mermaid
+flowchart LR
+  Host[HOST / libvirt] --> VM[opla-runtime Debian 13.5]
+  VM --> SSH[ens1 management SSH]
+  VM --> Apache[Apache2 TCP/80]
+  VM --> PG[PostgreSQL 17 / db_customers]
+  VM -. pending .-> XDP[XDP]
+  VM -. pending .-> IDS[Suricata]
+  VM -. pending .-> Nginx[nginx]
+  VM -. pending .-> Zabbix[Zabbix/Compose]
+  Host -. host context .-> HB[monitoring/bridge.py]
+  VM -. guest context .-> LB[monitoring/local-bridge.py]
+```
+
+TO-BE is conditional on owner-approved package delivery, a distinct data
+interface, explicit TCP/80 ownership and bounded rollback. It must not be read
+as evidence that pending components are running.
+
+```mermaid
+flowchart TB
+  Data[Approved data interface] --> XDP[eBPF/XDP policy]
+  Data --> IDS[Suricata EVE]
+  Apache[Existing Apache2] -. preserved or explicitly transitioned .-> HTTP[HTTP evidence]
+  XDP --> Telemetry[One selected telemetry context]
+  IDS --> Telemetry
+  Zabbix[Local Zabbix stack] --> Evidence[Hashed evidence manifest]
+  Telemetry --> Zabbix
+  Backup[Verified backup/restore receipts] --> Evidence
+```
+
+## Backup and restore evidence flow
+
+```mermaid
+flowchart LR
+  Source[Stateful opla-runtime] -->|cold QCOW2 + metadata| Backup[Protected backup store]
+  Source -->|logical pg_dump| DBBackup[Database backup receipt]
+  Backup -->|working copy only| Restore[Isolated restore VM]
+  DBBackup -->|test cluster| Verify[Read-only checks and row counts]
+  Restore --> Verify
+  Verify --> Manifest[SHA-256 evidence manifest]
+  Source -. remains untouched .-> Source
+```
+
+The backup/restore acceptance is LIVE VERIFIED from existing receipts; the
+diagram does not authorize another restore or imply full row-content/ACL
+comparison.
+
 Подробная матрица находится в [совместимости платформ](platform-compatibility.md).
 Встроенный host/VM путь рассчитан на Debian 12/13 x86_64 с Linux, systemd,
 QEMU/KVM и APT-based provisioning. Ubuntu, Kali и прочие APT-дистрибутивы не

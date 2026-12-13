@@ -220,3 +220,21 @@ receipt должен содержать запуск кластера, успе�
 9. При ошибке остановить только согласованный компонент, сохранить журнал и
    outbox, вернуть staged configuration/package state и проверить SSH, Apache2
    и PostgreSQL.
+
+## Recording and screenshot checklist
+
+Запись итоговой демонстрации рассчитана на 10–15 минут. Номера сегментов и
+имена файлов ниже являются checklist, а не утверждением о существующих
+скриншотах.
+
+| ID | Segment | Safe action / expected output | Screenshot | Evidence source | Status |
+|---|---|---|---|---|---|
+| REC-01 | Architecture | показать AS-IS/TO-BE Mermaid; pending services явно отмечены | `assets/demo/recording/REC-01-architecture.png` | `docs/architecture.md` | NOT RECORDED |
+| REC-02 | CLI/lifecycle | локальный `--help` и ownership contract | `assets/demo/recording/REC-02-cli.png` | offline artifacts | OFFLINE |
+| REC-03 | Backup/restore | показать существующие sanitized receipts, без повторного restore | `assets/demo/recording/REC-03-backup-restore.png` | `docs/evidence/*receipt*.json` | LIVE VERIFIED |
+| REC-04 | Synthetic defense | fixture parsing, correlation and report generation | `assets/demo/recording/REC-04-synthetic.png` | tests/assets, SYNTHETIC logs | SYNTHETIC |
+| REC-05 | Runtime inventory | operator-provided service/package state | `assets/demo/recording/REC-05-runtime.png` | live manifest | LIVE OBSERVED |
+| REC-06 | Defensive components | only after provisioning: XDP/Suricata/nginx/Zabbix/telemetry receipts | `assets/demo/recording/REC-06-defensive.png` | operator LIVE bundle | NOT TESTED |
+
+No screenshot or recording is fabricated by this runbook; absent files remain
+NOT RECORDED.

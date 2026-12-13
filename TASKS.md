@@ -1,6 +1,25 @@
 # OPLA tasks
 
+## RELEASE_ACCEPTANCE_MODE
+
+FEATURE FREEZE active for the current release: no new modules, CLI commands,
+architecture entities, skills, hooks, subagents or optional refactors. Only
+confirmed defect fixes, evidence collection, testing and documentation updates
+are permitted.
+
 ## Active
+
+- PACKAGE-READINESS-CHECKPOINT-2026-12-14: publication and APT dependency
+  resolution are PASS; package delivery is NOT TESTED and installation is NOT
+  STARTED. Host/guest capacity and the missing Compose/Zabbix image estimate
+  are recorded in `docs/deployment.md`.
+
+- RELEASE-CHECKPOINT-2026-12-14: published commits `d24468c`, `a8dac16`,
+  `e6866b0`; current HEAD is `e6866b0e64ac60183c95dafd9db826af230f51f0`.
+  Compose-inclusive estimate is 134 packages, 239.12 MiB download, 1266.36
+  MiB installed and 1505.48 MiB combined. `PACKAGE_SIZE_ESTIMATION=PASS`;
+  container image footprint is excluded. Delivery NOT TESTED; installation
+  NOT STARTED.
 
 - DEFENSIVE-LIVE-ACCEPTANCE: prepare operator-controlled Debian 13 provisioning
   and collect XDP, Suricata, nginx, Zabbix and selected telemetry receipts.

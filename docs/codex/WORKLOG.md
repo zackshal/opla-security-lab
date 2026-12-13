@@ -7,9 +7,9 @@
   writable adapter code. Production validation was unchanged. Tests now copy
   the fixture into the temporary owner-controlled workspace with mode `0600`;
   regression covers umasks `002` and `022`. Source fixture is `0644`.
-- Final `make ci-offline`: exit 0, **1067 tests, 15 skips**. Documentation:
-  **74 Markdown, 294 local links, 29 CLI examples, 0 errors** (including
-  `RELEASE_NOTES.md`).
+- Historical fixture gate recorded 1067 tests/15 skips. The authoritative
+  operator baseline is **1068 tests PASS, 0 SKIP**; documentation is checked
+  separately in the current working tree.
 - Demonstration catalog now maps 20 modules to source, tests, safe material and
   OFFLINE/SYNTHETIC/LIVE NOT TESTED status. PostgreSQL operator evidence is
   stateful (`db_customers`, `online,recovery`, ~156 MiB data directory) and is
@@ -224,6 +224,26 @@ final evidence 4/4, console logs 2/2, cold backup 12/12. Подтвержден�
 boot/isolation, PostgreSQL restore, row counts 2/2/11, loopback HTTP 200/10703,
 cluster stop и shutdown. Направление закрыто PASS; полное сравнение строк и
 ACL/owners остаются NOT TESTED. Исходная VM RUNNING, restore VM SHUT_OFF.
+
+## Next action / approval needed
+
+## Package readiness checkpoint — 2026-12-14
+
+Оператор подтвердил `GITHUB_PUBLICATION=PASS` для ветки
+`development/autonomous-offline`, HEAD `a8dac168dc218bd12fd035a7153bb2e2baba48e2`.
+APT simulation: 133 new, 0 upgraded, 0 removed; iproute2/nftables уже
+установлены. Docker Compose в simulation не входил. Capacity recorded as host
+34 GiB/root, VM storage 32 GiB, guest root free 5.3 GiB and RAM 3.5 GiB.
+Package delivery is NOT TESTED; installation NOT STARTED.
+
+## Feature freeze / release acceptance — 2026-12-14
+
+Feature freeze enabled: only confirmed defect fixes, testing, evidence and
+documentation updates are allowed. Current HEAD is `e6866b0`; published commits
+are `d24468c`, `a8dac16`, `e6866b0`. Compose-inclusive estimate is 134 packages,
+239.12 MiB download, 1266.36 MiB installed and 1505.48 MiB combined. Container
+images are excluded. Guest reserve estimate is 3.83 GiB with archives or 4.06
+GiB without archives; 2 GiB minimum reserve remains owner-confirmed criterion.
 
 ## Next action / approval needed
 

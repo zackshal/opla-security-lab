@@ -4,6 +4,13 @@
 
 ### ACTIVE
 
+- Package delivery remains NOT TESTED and installation NOT STARTED. APT
+  dependency resolution is PASS for 133 new/0 upgraded/0 removed packages;
+  `iproute2` and `nftables` are already present. Docker Compose was not part of
+  that simulation, and Zabbix image sizes/provenance require a separate
+  manifest. Guest has about 3.3 GiB usable deployment envelope if 2 GiB free
+  must be retained; this is not installation authorization.
+
 - Defensive LIVE acceptance remains blocked: the runtime lacks clang, bpftool,
   nginx, Suricata, Docker and Zabbix. XDP verifier/counter, Suricata EVE, nginx
   health, Zabbix metric and telemetry delivery receipts are absent. Provisioning
