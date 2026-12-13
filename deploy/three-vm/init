@@ -1,0 +1,37 @@
+#!/bin/busybox sh
+export PATH=/bin:/usr/bin
+/bin/busybox --install -s /bin
+trap 'poweroff -f' EXIT
+set -e
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+insmod /e1000.ko
+r=$(cat /role)
+echo BOOT "$r" "$(uname -r)" "$(cat /proc/sys/kernel/random/boot_id)"
+test "$(cat /sys/class/net/eth0/address)" = 52:54:00:6f:70:0$r
+if test "$r" = 1; then
+  ip link set eth0 name enp5s0
+  /usr/bin/ip netns add opla-measure
+  /usr/bin/ip link set enp5s0 netns opla-measure
+  /usr/bin/ip netns exec opla-measure /bin/sh /service
+else
+  ip link set eth0 up
+  ip addr add 192.168.249.$r/29 dev eth0
+  ip route
+  test "$(ip route | wc -l)" = 1
+  sleep 2
+  set +x
+  for i in 1 2 3 4 5; do
+    path=/
+    if test "$r" = 2; then
+      test "$i" = 1 || path="/__opla_block_test__?run=$(cat /tag)"
+    fi
+    timeout 4 wget -q -O /reply "http://192.168.249.1:8080$path"
+    test "$(cat /reply)" = OPLA_OK
+    echo REPLY "$r" "$i" "$path" "$(cut -d' ' -f1 /proc/uptime)"
+    if test "$r" = 2 && test "$i" = 2; then break; fi
+    sleep 1
+  done
+fi
+echo FINISHED "$r"

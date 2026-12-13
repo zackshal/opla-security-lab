@@ -1,0 +1,24 @@
+%YAML 1.1
+---
+vars:
+  address-groups:
+    HOME_NET: "[192.168.249.0/29]"
+af-packet:
+  - interface: enp5s0
+    threads: 1
+    cluster-id: 88
+    cluster-type: cluster_flow
+    defrag: yes
+    tpacket-v3: yes
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - http
+stats:
+  enabled: no
+unix-command:
+  enabled: no

@@ -1,0 +1,18 @@
+set -e
+ip link set lo up
+ip link set enp5s0 up
+ip addr add 192.168.249.1/29 dev enp5s0
+ip route
+test "$(ip route | wc -l)" = 1
+httpd -p 192.168.249.1:8080 -h /www
+suricata -V
+suricata -c /sensor.yaml -S /marker.rules --af-packet=enp5s0 --runmode=workers -l /tmp &
+pid=$!
+sleep 3
+kill -0 "$pid"
+ulimit -l unlimited
+/window /target.o
+kill -INT "$pid"
+wait "$pid"
+set +x
+cat /tmp/eve.json
