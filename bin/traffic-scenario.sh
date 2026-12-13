@@ -24,10 +24,8 @@ output_dir="$(mktemp -d "reports/scenario-$scenario-XXXXXXXX")"
     echo 'Порог берите из команды последней сборки; изменение THRESHOLD без сборки его не меняет.'
     sha256sum xdp/xdp_ddos_protect.c
 } > "$output_dir/context.txt"
-scp_vm "$victim_ip" /tmp/xdp-build/ "$PROJECT_DIR/xdp/fingerprint.py"
-
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/fingerprint.py inspect' > "$output_dir/fingerprint-before.json"
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/collect.py' > "$output_dir/before.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/fingerprint.py inspect' > "$output_dir/fingerprint-before.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/collect.py' > "$output_dir/before.json"
 # Use the victim clock for the experiment interval.
 started_at="$(ssh_vm "$victim_ip" 'date -u +%Y-%m-%dT%H:%M:%S.%NZ')"
 
@@ -67,20 +65,18 @@ with open(path, "x", encoding="utf-8") as stream:
     print(file=stream)
 INTERVAL
 
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/collect.py' > "$output_dir/after.json"
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/fingerprint.py inspect' > "$output_dir/fingerprint-after.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/collect.py' > "$output_dir/after.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/fingerprint.py inspect' > "$output_dir/fingerprint-after.json"
 printf '%s\n' "$result" > "$output_dir/generator-exit.txt"
 
 # Export bounded IDS evidence from the existing victim VM.
 # This does not start or modify any service.
-scp_vm "$victim_ip" /tmp/ "$PROJECT_DIR/security/evidence/export.py"
-
 for kind in suricata scan; do
     export_file="$output_dir/${kind}-export.json"
     export_error="$output_dir/${kind}-export-error.txt"
 
     if ssh_vm "$victim_ip" \
-        "sudo python3 /tmp/export.py --kind $kind" \
+        "sudo test -f /usr/local/lib/opla/evidence/export.py && sudo test ! -L /usr/local/lib/opla/evidence/export.py && sudo python3 /usr/local/lib/opla/evidence/export.py --kind $kind" \
         > "$export_file" 2> "$export_error"; then
 
         if ! python3 bin/opla-evidence-unpack.py \

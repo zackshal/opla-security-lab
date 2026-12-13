@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "kind": "historical_readme_tz_audit",
+  "date": "2026-10-30",
+  "scope": "documentation and source structure",
+  "live_acceptance": "NOT TESTED",
+  "note": "Presence of this record does not prove runtime readiness."
+}

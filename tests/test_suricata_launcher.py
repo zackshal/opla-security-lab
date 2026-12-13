@@ -10,7 +10,7 @@ class SuricataLauncherTests(unittest.TestCase):
         source = (ROOT / "bin/suricata.sh").read_text(encoding="utf-8")
         suricata_check = source.index("command -v suricata")
         yaml_check = source.index("import yaml")
-        staging = source.index('mkdir -p /tmp/opla-suricata')
+        staging = source.index('scp_vm "$ip" /tmp/opla-suricata/')
         logrotate_install = source.index("/etc/logrotate.d/opla-suricata")
         manager_call = source.index("manage.py '$mode'")
 
@@ -20,6 +20,12 @@ class SuricataLauncherTests(unittest.TestCase):
         self.assertLess(yaml_check, staging)
         self.assertLess(staging, logrotate_install)
         self.assertLess(logrotate_install, manager_call)
+
+    def test_logrotate_staging_rejects_symlinks_and_multiple_links(self):
+        source = (ROOT / "bin/suricata.sh").read_text(encoding="utf-8")
+        self.assertIn('test ! -L "$file"', source)
+        self.assertIn('test "$links" = 1', source)
+        self.assertIn('*[2367][0-7]|*[0-7][2367]', source)
 
 
 if __name__ == "__main__":

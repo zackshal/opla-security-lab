@@ -1,10 +1,63 @@
 # Соответствие техническому заданию ОПЛКА
 
-Основание: «Техническое задание на разработку задания ОПЛКА», предоставленный
-PDF, 6 страниц. SHA-256 исходного документа:
+## Актуализация operator acceptance 2026-12-13
+
+Последний операторский запуск `make ci-offline` завершился с exit 0:
+1068 тестов, 0 skips; service process runtime — 28/28 PASS. Documentation
+checker сообщил 74 Markdown-файла, 294 локальных ссылки, 29 CLI-примеров и
+0 ошибок. Более ранние значения сохраняются только в исторических отчётах.
+
+| Требование | Реализация | Offline-проверка | Live-проверка | Доказательство | Раздел отчёта |
+|---|---|---|---|---|---|
+| CLI, lifecycle и evidence contracts | `bin/`, lifecycle verifier, tests | PASS: `make ci-offline`, 1068/0; service runtime 28/28 | BLOCKED: functional guest components absent | текущий операторский вывод; `docs/evidence/` | offline verification / lifecycle |
+| XDP build/load/policy/fingerprint | `xdp/`, trusted handoff и receipts | PASS: включено в 1068 тестов; shell/Python syntax PASS | LIVE OBSERVED inventory, functional verifier/attach NOT TESTED | `tests/test_xdp_staging_security.py`, `docs/evidence/live-observed-manifest-20261213.json` | XDP/security limitations |
+| Архитектура и документация | C4/ADR, deployment docs | PASS: 0 broken local links | NOT TESTED: production deployment | `tools/check-documentation.py` output | architecture |
+| Изоляция VM/data network | dual-NIC contracts, lifecycle guards | PARTIAL: static/fault-case contracts | BLOCKED: QEMU/KVM, bridge/TAP/nft/routes | `docs/task-dual-nic-topology.md`, acceptance tests | platform/live acceptance |
+| Suricata/nginx/Zabbix integrations | service contracts and monitoring code | PARTIAL: mocks/contracts only | NOT TESTED: real IDS/HTTP/Zabbix runtime | `docs/practical-work-registry.md` | integrations |
+| Исходное ТЗ и паспорт | source materials absent | BLOCKED: cannot revalidate wording/hash | BLOCKED | `BLOCKERS.md` | requirements limitations |
+
+## Детализированная матрица текущего scope
+
+### Backup & Restore LIVE acceptance — закрыто
+
+Финальные operator bundles подтверждают full-disk QCOW2 backup, integrity и
+compare, read-only inspection, restore boot/isolation, PostgreSQL restore на
+17/restorecheck:55432, 3 таблицы и 15 записей с совпадением row counts, HTTP
+200/10703 bytes, остановку кластера и graceful shutdown. SHA256: cold backup
+12/12, console logs 2/2, final evidence 4/4. Полное сравнение значений строк и
+восстановление исходных ACL/owners не проверялись; это направление закрыто с
+этими ограничениями.
+
+| Требование | Реализация | Offline-проверка | Live-проверка | Доказательство | Раздел отчёта |
+|---|---|---|---|---|---|
+| Допуск dedicated host и границы сети | host-admission/preflight contracts, `LIVE_SCOPE.json` declaration | PASS/fixture; отсутствие допуска корректно блокирует | BLOCKED: нет владельца, scope и rollback approval | `BLOCKERS.md`, live handoff | basis and limitations |
+| Bootstrap и подготовка образов | `Makefile`, `images/`, Ansible recipes | PARTIAL: source/contract tests; downloads не выполнялись | NOT TESTED: APT/image build | `docs/deployment.md`, CI definitions | tested object / required live inputs |
+| Установка snapshot и CLI | `bin/opla-system-install.py`, installer contracts | PASS: installer/security tests | NOT TESTED: clean host install | installer tests and manifests | offline contracts |
+| Create/ready/activate lifecycle | `bin/opla-lab-orchestrator.py`, lifecycle adapters | PASS: 118 lifecycle tests; 31 platform/readiness tests | BLOCKED: QEMU/KVM and guest runtime absent | current command output | offline contracts / lifecycle |
+| Scenario, client continuity и HTTP evidence | scenario runner, client probe, evidence verifier | PASS: synthetic fixtures and lifecycle artifact tests | NOT TESTED: real client, nginx and traffic | `docs/practical-work-registry.md` | integrations / limitations |
+
+The offline scenario simulator writes reports to
+`~/.local/state/opla-scenarios` by default. In CI or a read-only home, set
+`OPLA_SCENARIO_REPORT_DIR` to an explicit writable directory. This changes
+only report placement; it does not enable VM, network, eBPF or Suricata
+actions.
+| Recovery и controlled cleanup | cleanup coordinator, receipts, locks | PASS: fault-injection and cleanup tests | NOT TESTED: interrupted VM/service recovery | lifecycle acceptance evidence | lifecycle / limitations |
+| XDP build/load/policy/fingerprint | `xdp/` trusted handoff and receipts | PASS: XDP tests, shell/Python syntax | NOT TESTED: clang BPF, verifier, attach, crash/race | `offline-session-2026-12-10-xdp-atomic.json` | XDP/security limitations |
+| Suricata/nginx/Zabbix runtime | monitoring and service contracts | PARTIAL: mocked/contract coverage only | NOT TESTED: real services/API/dashboard | `docs/practical-work-registry.md` | integrations |
+| Evidence integrity and provenance | manifests, hashes, bounded readers, fingerprint checks | PASS for structural checks; provenance limitation remains | NOT TESTED: independent archive signing/transfer | evidence manifests; `BLOCKERS.md` | analysis/conclusion |
+| Reproducibility and exact versions | `docs/versions.md`, CI and image manifests | PARTIAL: no clean rebuild or external package resolution | NOT TESTED: clean host, RepoDigests, APT versions | versions docs; blocker on floating inputs | required live inputs |
+| Open-source licensing | license files and software inventory | PARTIAL: inventory exists; exact built dependency set not confirmed | NOT TESTED: package/license audit on target host | `docs/software.md`, `docs/versions.md` | materials required |
+| Five local practical works | `docs/practical-work-registry.md`, FOS/methodology | PARTIAL: offline contracts and source mapping | NOT TESTED: measured experiments | practical-work registry | practical work reports |
+| Final report package and acceptance | Markdown/DOCX/PDF exporters, template | PASS: exporter regression; PDF visual/teacher review absent | BLOCKED: original assignment/passport and live evidence absent | `release-artifacts/`, report template | materials required for later submission |
+
+Историческая редакция этой карты ссылается на «Техническое задание на
+разработку задания ОПЛКА», PDF из 6 страниц, и приводит SHA-256
 `9ca3dd2589a2934904dcb1cd65ef9edf5734672f8882e42d4fae0a05d9a39b55`.
-Редакция комплекта: 30.10.2026. Это карта требований и свидетельств, а не акт
-приёмки. Условия ТЗ не подменяются наличием исходного кода.
+Оригинальный PDF в текущем checkout отсутствует, поэтому хэш и точные формулировки
+нельзя независимо перепроверить здесь. Таблицы ниже сохраняют ранее
+зафиксированную сверку от 30.10.2026 и не являются новой проверкой исходного ТЗ
+или актом приёмки. При получении оригинала нужно сверить каждый пункт и
+обновить эту карту.
 
 ## 1 Структура учебного комплекта
 
@@ -59,11 +112,11 @@ make docs-teacher DOCS_PRIVATE_DIR=/tmp/opla-teacher
 ```
 
 Нужны уже установленные локальные reportlab/Pillow из tools/requirements-docs.txt.
-`make docs-deps` требует отдельного сетевого доступа. Студенческий PDF находится
+`make docs-deps` требует отдельного сетевого доступа. Публичный PDF экспортируется
 в release-artifacts/public/OPLA_Lab_Manual.pdf. Локальный docs/teacher-key.md
 исключён из Git и system snapshot; его нужно передать преподавателю отдельно
 или восстановить из приватного backup перед сборкой ключа. Проверяйте отсутствие
-ключа в передаваемом участникам архиве. Старые PDF/DOCX в каталоге docs являются
+ключа в распространяемом архиве. Старые PDF/DOCX в каталоге docs являются
 историческими файлами и не заменяют свежий экспорт этой редакции.
 
 ## 5 Последовательная проверка критериев приёмки

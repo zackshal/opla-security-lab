@@ -1,0 +1,23 @@
+# Generated Python/runtime files
+__pycache__/
+*.py[cod]
+*.pyo
+*.swp
+*.tmp
+*.log
+
+# Local runtime state and host-specific manifests
+.env
+.env.*
+!.env.example
+reports/versions-host.txt
+*.qcow2.part
+live-acceptance-output/
+
+# Duplicate local Agent Kit distributions; canonical project configuration is
+# kept in .agent-kit/, .agents/ and .codex/.
+/agent-kit/
+/agent-kit-v2/
+/agent-kit-opla/
+/agent-kit*.zip
+/codex-agent-kit.zip

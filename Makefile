@@ -158,7 +158,7 @@ DOCS_PYTHON ?= .venv-docs/bin/python
 DOCS_PUBLIC_DIR ?= release-artifacts/public
 DOCS_PRIVATE_DIR ?= $(HOME)/Documents/OPLA-private
 
-.PHONY: docs-deps docs docs-teacher
+.PHONY: docs-deps docs docs-teacher docs-offline-report
 docs-deps:
 	@python3 -m venv .venv-docs
 	@.venv-docs/bin/python -m pip install -r tools/requirements-docs.txt
@@ -172,6 +172,12 @@ docs-teacher:
 	@chmod 700 "$(DOCS_PRIVATE_DIR)"
 	@$(DOCS_PYTHON) tools/export-pdf.py --only teacher --out "$(DOCS_PRIVATE_DIR)"
 	@echo "Private teacher key: $(DOCS_PRIVATE_DIR)/OPLA_Teacher_Key.pdf"
+
+# Offline factual report only; no VM, host, network or live acceptance actions.
+docs-offline-report:
+	@python3 tools/export-offline-report-docx.py
+	@MPLCONFIGDIR="$$(mktemp -d /tmp/opla-mpl-export-XXXX)" python3 tools/export-offline-report-pdf.py
+	@echo "Offline DOCX/PDF report: release-artifacts/offline/"
 
 # V5 Phase 1: inventory and secure-prune preview are strictly read-only.
 .PHONY: resources prune

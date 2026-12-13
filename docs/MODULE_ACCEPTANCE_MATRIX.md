@@ -1,0 +1,100 @@
+# OPLA module acceptance matrix
+
+Это единая русскоязычная карта приёмки двенадцати групп компонентов. Для
+каждой строки отдельно указаны назначение проверки, безопасное offline или
+synthetic-доказательство, требуемое live-доказательство и фактический статус.
+`PASS offline` не означает работоспособность службы на гостевой VM; статусы
+`NOT TESTED`, `BLOCKED` и `MANUAL` требуют отдельной ручной приёмки.
+
+Revision under review: `development/autonomous-offline`, `e3a6bee360963de0a568eedd0b7271a1582dd7e3`.
+The working tree was already dirty. Statuses below distinguish OFFLINE, LIVE,
+SYNTHETIC and MANUAL evidence. No live PASS is inferred from a contract test.
+
+| Module / dependency | Acceptance criterion | OFFLINE evidence | LIVE evidence required | Status |
+|---|---|---|---|---|
+| VM lifecycle / libvirt / QEMU | Only approved `opla-runtime`, correct image identity, start/stop/SSH | lifecycle contracts; candidate inventory; operator readiness and verified SSH note | host/guest evidence, domain state and guest SSH | LIVE OBSERVED: `opla-runtime` running, KVM, persistent, 2 vCPU/4 GiB; functional lifecycle review remains BLOCKED |
+| CLI and lab ownership | CLI help, explicit lab selection, ownership/fail-closed cleanup | `make ci-offline`; CLI tests; `assets/demo/services/transcript.json` | terminal transcript against approved lab | PASS offline / NOT TESTED live |
+| Network isolation | dedicated bridge/subnet, no unintended forwarding, protected domains unchanged | topology and admission contracts | bridge XML, routes/nft snapshots and protected-domain inventory | LIVE OBSERVED: `virbr78`/192.168.78.1 and guest `ens1`/192.168.78.10; nft/routes/protected inventory NOT TESTED |
+| XDP build/load/policy | trusted artifact, attach, threshold/pass/drop counters, rollback | XDP/security tests; packet fixtures | kernel verifier, `bpftool`, attach receipt, bounded fixture traffic | BLOCKED: bpftool/clang/XDP units absent in guest |
+| Suricata IDS/IPS | service state, EVE event, rule and export integrity | rules/checkers and synthetic reports | service status, EVE fixture event, export hash, no attack traffic | BLOCKED: Suricata executable/service absent |
+| nginx / HTTP controls | service state, bounded safe HTTP fixture, 200/429 evidence | staging and scenario tests; historical user output is SYNTHETIC | local guest request transcript and counters | BLOCKED: nginx absent; Apache owns TCP/80 |
+| Monitoring / telemetry | collector, Zabbix/metrics path, timestamps and continuity | monitoring tests and contracts | service status, metrics samples, dashboard/API export | BLOCKED: Zabbix inactive; OPLA units absent |
+| Synthetic IDS events | fixture accepted, correlated, attributed as synthetic | fixture/report tests | optional only if operator authorizes fixture injection in guest | PASS synthetic / MANUAL |
+| Correlation and incident reports | source provenance, correlation limits, report export | `opla-event-correlator.py`, `opla-incident-report.py` tests | report generated from retained live logs | PASS offline / NOT TESTED live |
+| Evidence collection | manifest, unique hashes, safe paths, command/exit code metadata | verifier and evidence tests | complete manifest from one approved run | PASS offline / NOT TESTED live |
+| Backup integrity | backup and restore on approved copy, hash match | backup contracts only | logical backup receipt, host transfer, cold-image receipt and independent restore/hash check | PASS / LIVE VERIFIED: full disk backup, image integrity, content equivalence, read-only inspection, restore boot/network isolation, database restore, row counts, HTTP recovery and shutdown PASS; full row content and ACL/ownership NOT TESTED |
+| Release artifacts | reproducible bundle, approved digest, report artifacts | offline DOCX/PDF and release tests | operator sign-off against live manifest | PASS offline / MANUAL |
+
+## Practical-work mapping
+
+PW-01 (stand/isolation/HTTP/XDP), PW-02 (threshold comparison), PW-03
+(collector recovery), PW-04 (TCP/80 policy), and PW-05 (HTTP keepalive and
+429) are represented in `docs/practical-work-registry.md`. They remain PARTIAL
+until the original assignment/passport and corresponding manual/live evidence
+are supplied. `assets/demo/observed-results.json` is user-supplied historical
+output, not a rerun.
+
+## Current guest provisioning evidence — operator report
+
+## Deployment consistency and canonical path
+
+The canonical deployment contract is `ansible/site.yml` for the dedicated
+Debian 13 security node, with an explicit, separately supplied data interface;
+the operator-confirmed `ens1` is management/SSH and must not be inferred as
+data. The Debian 12
+path in `bin/prepare-image.sh` remains the role-image/fixture preparation path;
+it is not run over the existing VM. `ansible/playbooks/preflight.yml` and
+`provision.yml` remain host lifecycle helpers.
+
+Telemetry has two explicit deployment modes. The Ansible guest unit
+`opla-telemetry.service.j2` runs `monitoring/local-bridge.py` inside the guest.
+The host-side/CLI mode runs `monitoring/bridge.py` through `monitoring/manage.sh`;
+it resolves the guest management address and sends bounded Zabbix records.
+`tests/test_monitoring.py` covers the latter mode. They must not both be
+enabled as collectors for the same deployment.
+
+The ingested operator bundle reports a Debian 13 partially configured guest, not an empty or
+disposable image: kernel `6.12.90`, KVM, hostname `shalashovzk`,
+`ens1`/`192.168.78.10/24`, networking and SSH active, zero failed units, SSH
+host-key verification, Apache2 on TCP/80 and PostgreSQL 17 on TCP/5432. The
+PostgreSQL cluster is reported `online,recovery`, contains `db_customers`, its
+data directory is 156 MiB, and `/var/www` is 20 KiB. nginx,
+Suricata and Zabbix are inactive; no OPLA/XDP/BPF units or `bpftool`, `clang`,
+`suricata`, `nginx`, `zabbix` commands were found. This is LIVE OBSERVED from
+the checksum-verified operator bundle, not functional component acceptance.
+
+| Provisioning area | Repository contract | Guest result | Consequence |
+|---|---|---|---|
+| Platform | Debian 12/13 amd64, apt, QEMU/KVM (`ansible/platforms/debian-amd64.yml`) | Debian 13/KVM reported | PARTIAL; host/arch transcript required |
+| Dependencies | `bin/prepare-image.sh` declares clang/LLVM/libbpf/bpftool/PyYAML/nginx/Suricata/nftables | OPLA commands absent | XDP/IDS/HTTP BLOCKED |
+| Runtime deployment | `ansible/site.yml` installs `/opt/opla`, packages, units and monitoring | No OPLA/XDP/BPF units | Not provisioned |
+| HTTP ownership | `ansible/site.yml` starts nginx with `security/nginx/opla-l7.conf` | Apache2 owns TCP/80 | Resolve port conflict before nginx |
+| Monitoring | `monitoring/compose.yaml` binds localhost 8080/10051 and uses container PostgreSQL | Zabbix inactive; host PostgreSQL 17 contains operator data | No host 5432 mapping is declared for the compose DB; preserve `db_customers`, confirm owner and backup before any action |
+| Services | `ansible/templates/opla-xdp.service.j2`, `opla-telemetry.service.j2`, `deploy/systemd/opla-service@.service` | No matching units | NOT TESTED |
+
+[`live-observed-manifest-20261213.json`](evidence/live-observed-manifest-20261213.json)
+records the source bundle, 16/16 SHA-256 checks and its intentionally BLOCKED
+status. `bin/prepare-image.sh` builds Debian 12 role images; `ansible/site.yml` deploys
+the stack to an explicitly dedicated Debian 13 node. Neither path was executed.
+
+The operator-reported `ens1` is the current guest management/SSH interface; it
+is not evidence that `ens1` is a valid protected data interface. A live run must
+provide separate management and data interface identities and pass the
+`opla_allow_management_interface: false` preflight check.
+
+The guest is stateful and must be treated as non-disposable. Before provisioning,
+record PostgreSQL owner/cluster state, Apache2 owner, `/var/www` and database
+backup hashes. Restore testing must use an approved separate destination and
+must not alter the source cluster or recovery state.
+
+Remaining runtime decisions are operational, not competing repository
+architectures: approve the existing Apache2-to-nginx TCP/80 transition,
+confirm PostgreSQL/backup ownership, approve the BPF object digest and build
+manifest, and authorize execution of `ansible/site.yml` on the named guest.
+
+## Acceptance vocabulary
+
+`PASS` means the stated evidence exists and matches the criterion. `PARTIAL`
+means only some layers are evidenced. `SYNTHETIC` means fixture or local mock
+execution. `MANUAL` means an operator must execute and attest it. `BLOCKED` and
+`NOT TESTED` are not release approval.

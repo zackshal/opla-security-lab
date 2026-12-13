@@ -1,0 +1,53 @@
+{
+  "evidence_type": "LIVE_COLD_BACKUP_RECEIPT",
+  "source_label": "operator-supplied/opla-backups/cold-20261213T141157Z",
+  "observed_at": "2026-12-13T14:11:57Z",
+  "provenance": "operator evidence; source retained outside the repository",
+  "integrity": {
+    "sha256sums": "12/12 PASS",
+    "backup_image_integrity": "PASS",
+    "backup_content_equivalence": "PASS"
+  },
+  "backup": {
+    "graceful_vm_shutdown": "PASS",
+    "qcow2_backing_chain_metadata": "COLLECTED",
+    "standalone_qcow2_conversion": "PASS",
+    "full_disk_backup": "PASS",
+    "virtual_capacity": "24 GiB",
+    "backup_image_size": "2.56 GiB",
+    "backup_image_file_length": 2753888256,
+    "backing_file": "absent",
+    "qcow2_corrupt": false,
+    "qemu_img_check_exit": 0,
+    "qemu_img_compare_exit": 0
+  },
+  "read_only_inspection": {
+    "status": "PASS",
+    "debian": "13.5",
+    "postgresql_data_directory": "PRESENT",
+    "apache_index": "PRESENT",
+    "user_home": "PRESENT"
+  },
+  "lifecycle": {
+    "original_vm_restart": "PASS",
+    "post_restart_health": "PASS",
+    "post_restart_receipt": "evidence/post-restart-recheck.txt",
+    "post_restart_receipt_sha256": "b821a41bdc454200b3a19c80f7deaa3d1a54c80c423872d1e4308a3963710540",
+    "ssh_strict_host_key_verification": "PASS",
+    "guest_hostname": "shalashovzk",
+    "guest_interface": "ens1",
+    "guest_address": "192.168.78.10/24",
+    "failed_systemd_units": 0,
+    "postgresql": "17 online,recovery; pg_is_in_recovery=true; db_customers public has 3 tables",
+    "restored_vm_boot": "NOT TESTED",
+    "database_restore": "NOT TESTED"
+  },
+  "publication": {
+    "qcow2_published": false,
+    "raw_xml_published": false,
+    "database_dump_published": false,
+    "sensitive_data_published": false
+  },
+  "overall_status": "PARTIAL",
+  "live_acceptance": "BLOCKED"
+}

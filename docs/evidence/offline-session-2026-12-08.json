@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "kind": "opla_offline_evidence_manifest",
+  "created_at_utc": "2026-12-07T22:07:12Z",
+  "revision": "e3a6bee360963de0a568eedd0b7271a1582dd7e3",
+  "mode": "OFFLINE",
+  "live_status": "NOT TESTED",
+  "results": [
+    {
+      "command": "python3 .agent-kit/v2/check.py --repo .",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "structural check only; no runtime acceptance"
+    },
+    {
+      "command": "make ci-offline",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "1051 tests, 14 skips; kernel verifier/KVM/live services not run"
+    },
+    {
+      "command": "python3 tools/check-documentation.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "61 Markdown files, 172 local links, 29 CLI examples"
+    },
+    {
+      "command": "python3 bin/opla-acceptance-check.py --check",
+      "exit_code": 2,
+      "status": "BLOCKED",
+      "scope": "read-only preflight; execution_performed=false"
+    },
+    {
+      "command": "MPLCONFIGDIR=/tmp/opla-mpl-test python3 -m unittest tests.test_report_exporters",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "DOCX/PDF exporter regression checks, 2 tests"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/report-offline-verification-2026-12-08.md",
+      "sha256": "3ab58667ea5943def2b0de8e46cce5b8d47c181be86c9e6a7554d24c0de95213",
+      "status": "PASS"
+    },
+    {
+      "path": "release-artifacts/offline/OPLA_Offline_Verification_2026-12-08.docx",
+      "sha256": "c71fbbccb2f04f143cdda9904d6805f57fde8aae74f5f76710b3a16e65aa336b",
+      "status": "PASS"
+    },
+    {
+      "path": "release-artifacts/offline/OPLA_Offline_Verification_2026-12-08.pdf",
+      "sha256": "eb02982f2710f3177a47a2c0be036f56cf74c695b488fb2fd96b1fc061330b40",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/practical-work-registry.md",
+      "sha256": "c98f7d1e39bb847d7dfcfdd818a372416800c49ab478396b27d54975f9f2a551",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "Original technical assignment and project passport are absent.",
+    "Dedicated-host authorization and live evidence are absent.",
+    "QEMU/KVM, kernel verifier, live XDP, network, Suricata and Zabbix runtime are NOT TESTED."
+  ]
+}

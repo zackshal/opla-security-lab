@@ -1,9 +1,13 @@
 """Synthetic business operations for process-level acceptance only."""
 import importlib.util
+import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+# The fixture is deliberately copied to a private temporary directory before
+# worker startup.  Its repository dependency must therefore be supplied by
+# the test harness, never inferred from the moved fixture path.
+ROOT = Path(os.environ['OPLA_TEST_REPO_ROOT']).resolve()
 spec = importlib.util.spec_from_file_location('fixture_service_orchestrator', ROOT / 'bin/opla-lab-orchestrator.py')
 orchestrator = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = orchestrator

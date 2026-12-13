@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -10,13 +11,15 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-BUILD_DIR = Path("/tmp/xdp-build")
+BUILD_DIR = Path(os.environ.get("XDP_BUILD_DIR", "/tmp/xdp-build"))
+RECEIPT_DIR = Path(os.environ.get("XDP_RECEIPT_DIR", str(BUILD_DIR)))
 OBJECT = BUILD_DIR / "xdp_ddos_protect.o"
 SOURCE = BUILD_DIR / "xdp_ddos_protect.c"
 MANIFEST = BUILD_DIR / "build-manifest.json"
-LOAD_RECEIPT = BUILD_DIR / "load-receipt.json"
+LOAD_RECEIPT = RECEIPT_DIR / "load-receipt.json"
 MAP_PIN_ROOT = Path("/sys/fs/bpf/opla/maps")
 MAP_NAMES = ("syn_windows", "xdp_stats", "xdp_policy")
+TRUSTED_COLLECTOR = Path("/usr/local/lib/opla/collect.py")
 LOAD_RECEIPT_SCHEMA = 2
 
 
@@ -168,12 +171,27 @@ def validate_program_maps(program_identity, maps):
         raise ValueError("pinned map IDs do not match maps referenced by OPLA program")
 
 
+def trusted_collector():
+    try:
+        info = TRUSTED_COLLECTOR.stat()
+    except OSError as exc:
+        raise ValueError("trusted collector is unavailable") from exc
+    if (TRUSTED_COLLECTOR.is_symlink() or not TRUSTED_COLLECTOR.is_file()
+            or info.st_uid != 0 or info.st_nlink != 1
+            or info.st_mode & 0o022):
+        raise ValueError("trusted collector ownership or permissions are unsafe")
+    spec = importlib.util.spec_from_file_location("opla_trusted_collect", TRUSTED_COLLECTOR)
+    if spec is None or spec.loader is None:
+        raise ValueError("trusted collector cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def record_load():
     manifest = verified_build()
 
-    sys.path.insert(0, str(BUILD_DIR))
-    import collect
-
+    collect = trusted_collector()
     snapshot = collect.snapshot()
     if snapshot["loaded"] != 1:
         raise ValueError("BPF program is not attached")
@@ -196,9 +214,7 @@ def record_load():
 
 
 def inspect():
-    sys.path.insert(0, str(BUILD_DIR))
-    import collect
-
+    collect = trusted_collector()
     snapshot = collect.snapshot()
     result = {
         "schema_version": 1,

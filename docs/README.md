@@ -10,8 +10,18 @@
 - [Методические указания](methodology.md): теория, две схемы, подготовка и девять разделов работы.
 - [ФОС](fos.md): практические задания, вопросы и тест; ключ передаётся преподавателю отдельно.
 - [Шаблон отчёта](report-template.md), [средства/лицензии](software.md), [версии](versions.md).
+- [Реестр практических работ](practical-work-registry.md) и текущие статусы offline/LIVE.
 - [Соответствие ТЗ и критерии приёмки](requirements-traceability.md).
-- Студенческий PDF: `make docs`; отдельный ключ: `make docs-teacher`.
+- [Матрица модульной приёмки](MODULE_ACCEPTANCE_MATRIX.md) и
+  [отчёт демонстрации](DEMONSTRATION_REPORT.md) фиксируют различия
+  host-side и guest-local telemetry.
+
+Каноническая агентная инфраструктура проекта находится в `.agent-kit/`,
+`.agents/` и `.codex/`. Распакованные `agent-kit*` и архивы Agent Kit являются
+локальными distribution-копиями и исключены из будущего staging через
+`.gitignore`; они не являются отдельной runtime-инфраструктурой проекта.
+- Публичный PDF: `make docs`; отдельный ключ: `make docs-teacher`.
+- Фактический offline DOCX/PDF: `make docs-offline-report` (не выполняет LIVE-действия).
 
 ## Пользователю
 
@@ -19,6 +29,9 @@
 2. [Руководство оператора](operator-guide.md): create/start/ready/stop, права и статусы.
 3. [Справочник команд](user-guide/commands.md) и [VM](user-guide/virtual-machines.md).
 4. [Демонстрации](demonstrations.md): реальные recordings и их ограничения.
+   [Матрица модулей](MODULE_ACCEPTANCE_MATRIX.md), [runbook демонстрации](DEMONSTRATION_RUNBOOK.md)
+   и [текущий отчёт](DEMONSTRATION_REPORT.md) разделяют OFFLINE, SYNTHETIC,
+   OPERATOR VERIFIED и LIVE NOT TESTED.
 5. [Диагностика](operations.md), [backup/restore](backup-restore.md), [данные и удаление](data-lifecycle.md).
 
 ## Архитектура и подтверждение
@@ -26,12 +39,14 @@
 - Текущий статус и результаты проверок смотрите через `make check`; исторические audit-файлы не входят в public clone.
 
 
-- [Краткая архитектура](architecture.md), [сервисное управление](service-management-architecture.md), [ADR](adr-microservice-architecture.md).
+- [Архитектура и C4-схемы](architecture.md), [сервисное управление](service-management-architecture.md), [ADR сервисных границ](adr-microservice-architecture.md), [реестр решений ADR для отчёта](adr-project-architecture.md).
 - [Ресурсы и обычный пользователь](resource-and-user-operation.md), [модель доверия](security-model.md).
 - [Платформы](platform-compatibility.md), [multiarch](multiarch-support.md), [host specification](test-host-spec.md).
 - [Evidence index](evidence/README.md), [матрица приёмки](acceptance.md), [протокол](run-protocol.md).
+- [Фактический offline-отчёт](report-offline-verification-2026-12-08.md), DOCX/PDF и manifest перечислены в реестре практических работ.
 - [Runtime readiness](runtime-readiness.md): фактический граф P14–P21, статический отчёт и protocol для FD/process evidence.
 - [Host Admission](host-admission.md): как собрать физические read-only evidence вне sandbox и воспроизводимо импортировать оценку без запуска системных команд.
+- [LIVE acceptance handoff](live-acceptance-handoff-2026-12-08.md): обязательные входы, stop criteria и границы последующей приёмки.
 - [ADR по каталогам хранения](adr-opla-storage-layout.md): целевое разделение состояния, VM-дисков и артефактов без автоматической миграции существующих лабораторий.
 - [Метрики](metrics-catalog.md), [XDP](user-guide/xdp.md), [Zabbix](zabbix-guide.md).
 

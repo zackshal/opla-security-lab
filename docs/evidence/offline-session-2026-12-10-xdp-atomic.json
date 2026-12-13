@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "opla_offline_evidence_manifest",
+  "created_at_utc": "2026-12-10T00:00:00Z",
+  "revision": "e3a6bee360963de0a568eedd0b7271a1582dd7e3",
+  "mode": "OFFLINE",
+  "live_status": "NOT TESTED",
+  "task_id": "SEC-FIX-08",
+  "results": [
+    {"command": "python3 -m unittest tests.test_xdp_staging_security tests.test_privileged_staging_contracts -q", "exit_code": 0, "status": "PASS", "scope": "8 XDP staging/privileged contract tests"},
+    {"command": "bash -n xdp/deploy.sh xdp/load.sh && git diff --check", "exit_code": 0, "status": "PASS", "scope": "shell syntax and diff validation"},
+    {"command": "make ci-offline", "exit_code": 0, "status": "PASS", "scope": "1055 tests, 14 skips; documentation checker 63 files/188 links/29 CLI examples/0 errors"},
+    {"command": "independent kit_reviewer follow-up", "exit_code": 0, "status": "PASS", "scope": "read-only review of trusted object/receipt path; live behavior not assessed"},
+    {"command": "make acceptance-check", "exit_code": 2, "status": "BLOCKED", "scope": "read-only preflight; execution_performed=false; live checks NOT TESTED"}
+    ,{"command": "make docs-offline-report", "exit_code": 0, "status": "PASS", "scope": "current factual DOCX/PDF export for Шалашов Захар Константинович"}
+  ],
+  "source_files": [
+    {"path": "xdp/deploy.sh", "sha256": "fb48f05467346be0f6cb2efb2f5e49b9f7466d73eb0d92f47292b23b72fe8099"},
+    {"path": "xdp/load.sh", "sha256": "b6fd087af1b87b8145b2cd30f3de60ca9deaf7948dbed6bac6cfe960017d0ce2"},
+    {"path": "xdp/fingerprint.py", "sha256": "17ac51934c64b7ef661e687c0cbb6ab21341c1e4928168199bfe725f63a59164"},
+    {"path": "tests/test_xdp_staging_security.py", "sha256": "5da8502b1cdc227d20ad5f32c3deafdf881323acd51460884228ec1ec016f425"},
+    {"path": "xdp/README.md", "sha256": "661bdbe0ff4e6ee8d3cf045388f7ff34e974bff9e586bf460780f28ede3ac09d"},
+    {"path": "docs/report-offline-verification-2026-12-08.md", "sha256": "02c1ee045a16f87d96bcd6c8a4ab6a7741fdbc9843fb25166f9acff9de7736ea"},
+    {"path": "docs/practical-work-registry.md", "sha256": "9bc1014b6f1bef80be1997f45f7059d939cfc8d8712f1b1bf113ac0971a994e2"},
+    {"path": "release-artifacts/offline/OPLA_Offline_Verification_2026-12-10.docx", "sha256": "6e803f759b3c1dc6651bc35897fe95d62538db4504a97489ca7505fdab81aa5d"},
+    {"path": "release-artifacts/offline/OPLA_Offline_Verification_2026-12-10.pdf", "sha256": "a07d71aa71b2bcd2914ae6c5935611cc2f43603e65465cb8e0288aa9805384ed"}
+  ],
+  "limitations": [
+    "No live host, VM, network, BPF load, kernel verifier, crash injection or external root-writer race was executed.",
+    "The reviewer check is static and does not execute record-load in an isolated runtime.",
+    "Original technical assignment and passport remain absent from the checkout."
+  ]
+}

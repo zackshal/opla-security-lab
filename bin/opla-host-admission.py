@@ -99,7 +99,7 @@ def host_identity(*, os_release_path=Path("/etc/os-release")):
 
 
 def namespace_visibility():
-    """Report namespace visibility without claiming this is bare metal."""
+    """Report namespace visibility without treating PID 1 equality as host proof."""
     compared = {}
     for name in ("mnt", "pid", "net", "user"):
         try:
@@ -218,9 +218,11 @@ def local_docker_socket_status(path=Path("/var/run/docker.sock")):
 
 def docker_network_inventory(probe_runner=probe, socket_status=None):
     """Read local Docker IPAM data only; never inherit a remote context."""
-    def scoped(result):
+    def scoped(result, complete=False):
         result["inventory_scope"] = "canonical_rootful_socket_only"
-        result["host_inventory_complete"] = False
+        # Complete means complete for the explicitly bounded canonical
+        # rootful Docker socket inventory, not every possible daemon/context.
+        result["host_inventory_complete"] = complete
         return result
 
     socket_status = local_docker_socket_status() if socket_status is None else socket_status
@@ -232,18 +234,32 @@ def docker_network_inventory(probe_runner=probe, socket_status=None):
                        "reason": "local Docker socket type or visibility is unknown"})
     docker_nets = probe_runner(["docker", "--host", "unix:///var/run/docker.sock", "network", "ls", "--quiet"])
     if docker_nets["status"] == "PRESENT":
-        names = docker_nets.get("stdout", "").splitlines()
+        names = [name for name in docker_nets.get("stdout", "").splitlines() if name]
         if names:
             docker_nets = probe_runner(["docker", "--host", "unix:///var/run/docker.sock", "network", "inspect", *names,
                                         "--format", "{{json .IPAM.Config}}"])
             if docker_nets["status"] == "PRESENT":
                 try:
-                    docker_nets["stdout"] = json.dumps([entry for line in docker_nets["stdout"].splitlines()
-                                                            for entry in json.loads(line)])
+                    # Docker's built-in `host` and `none` networks have no
+                    # IPAM configuration and therefore emit JSON `null`.
+                    # That is valid inventory, not malformed subnet data.
+                    configs = []
+                    lines = [line for line in docker_nets["stdout"].splitlines() if line.strip()]
+                    if len(lines) != len(names):
+                        raise ValueError("Docker IPAM output count differs from network inventory")
+                    for line in lines:
+                        parsed = json.loads(line)
+                        if parsed is None:
+                            continue
+                        if not isinstance(parsed, list):
+                            raise ValueError("Docker IPAM output is not an array or null")
+                        configs.extend(parsed)
+                    docker_nets["stdout"] = json.dumps(configs)
                 except (ValueError, TypeError):
                     docker_nets = {"status": "UNKNOWN", "reason": "Docker subnet output malformed"}
         else:
             docker_nets["stdout"] = "[]"
+        return scoped(docker_nets, complete=True)
     return scoped(docker_nets)
 
 
@@ -435,7 +451,7 @@ def write_new(path, data):
 
 
 def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=None,
-                     expected_collector_sha256=None):
+                     expected_collector_sha256=None, confirm_host_attested=None):
     if (not isinstance(expected_host_id, str) or len(expected_host_id) != 32
             or any(char not in MACHINE_ID_HEX for char in expected_host_id)):
         raise ValueError("expected host identity must be 32 lowercase hexadecimal characters")
@@ -472,7 +488,7 @@ def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=N
     if not isinstance(scope, dict):
         scope = {}
     if (scope.get("visibility") not in
-            {"NAMESPACE_LIMITED", "PID1_NAMESPACE_MATCH", "UNKNOWN"}
+            {"NAMESPACE_LIMITED", "PID1_NAMESPACE_MATCH", "HOST_ATTESTED", "UNKNOWN"}
             or not isinstance(scope.get("namespaces"), dict)):
         scope = {"visibility": "UNKNOWN",
                  "namespaces": {name: "UNKNOWN" for name in ("mnt", "pid", "net", "user")},
@@ -487,8 +503,10 @@ def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=N
                  "physical_machine_type": "NOT TESTED"}
         namespaces = scope["namespaces"]
     expected_visibility = ("NAMESPACE_LIMITED" if "DIFFERENT" in namespaces.values() else
-                           ("PID1_NAMESPACE_MATCH" if all(namespaces[n] == "SAME" for n in namespace_names)
-                            else "UNKNOWN"))
+                           (scope["visibility"] if scope["visibility"] == "HOST_ATTESTED" and
+                            all(namespaces[n] == "SAME" for n in namespace_names) else
+                            ("PID1_NAMESPACE_MATCH" if all(namespaces[n] == "SAME" for n in namespace_names)
+                             else "UNKNOWN")))
     if scope["visibility"] != expected_visibility:
         raise ValueError("execution scope classification conflicts with namespace evidence")
     if scope.get("physical_machine_type", "NOT TESTED") != "NOT TESTED":
@@ -700,8 +718,9 @@ def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=N
     if scope_name == "NAMESPACE_LIMITED":
         host_status = "NOT TESTED"
         verdicts.append("UNKNOWN: collection has limited namespace visibility; host capabilities are not established")
-    elif (scope_name == "PID1_NAMESPACE_MATCH"
+    elif (scope_name == "HOST_ATTESTED"
           and confirm_host_terminal == machine_id
+          and confirm_host_attested == machine_id
           and expected_collector_sha256 is not None
           and collector_valid
           and collector["source_sha256"] == expected_collector_sha256
@@ -709,13 +728,22 @@ def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=N
         host_status = sandbox_status
     else:
         host_status = "NOT TESTED"
-        if scope_name != "PID1_NAMESPACE_MATCH":
+        if scope_name == "PID1_NAMESPACE_MATCH":
+            verdicts.append("UNKNOWN: matching PID 1 namespaces do not independently attest host visibility")
+        else:
             verdicts.append("UNKNOWN: execution scope does not establish host visibility")
         if confirm_host_terminal != machine_id:
             verdicts.append("UNKNOWN: host-terminal identity confirmation is missing")
+        if confirm_host_attested != machine_id:
+            verdicts.append("UNKNOWN: independent host-attestation confirmation is missing")
         if expected_collector_sha256 is None:
             verdicts.append("UNKNOWN: independently pinned collector fingerprint is missing")
-    return {"status": host_status, "sandbox_capability_assessment": sandbox_status,
+    # `status` is the bounded capability result; `host_assessment` remains
+    # NOT TESTED until an independent HOST_ATTESTED scope is supplied.
+    decision_status = sandbox_status
+    if scope_name == "NAMESPACE_LIMITED" or not identity_valid or created is None:
+        decision_status = "NOT TESTED"
+    return {"status": decision_status, "sandbox_capability_assessment": sandbox_status,
             "host_assessment": host_status, "assessment_subject": "operator-attested-host-environment",
             "physical_machine_type": "NOT TESTED", "resource_controls": "NOT TESTED: cgroup, seccomp and service-unit limits",
             "execution_scope": scope, "host": host,
@@ -737,11 +765,11 @@ def _validate_report(report, expected_host_id, raw=None, confirm_host_terminal=N
 
 
 def validate(report, expected_host_id, raw=None, confirm_host_terminal=None,
-             expected_collector_sha256=None):
+             expected_collector_sha256=None, confirm_host_attested=None):
     """Validate untrusted imported JSON without leaking parser exceptions."""
     try:
         return _validate_report(report, expected_host_id, raw, confirm_host_terminal,
-                                expected_collector_sha256)
+                                expected_collector_sha256, confirm_host_attested)
     except (AttributeError, IndexError, OverflowError, RecursionError, TypeError) as exc:
         # Imported evidence is untrusted.  Malformed field types must produce a
         # stable fail-closed result instead of a traceback or accidental PASS.
@@ -761,6 +789,7 @@ def main(argv=None):
     imp.add_argument("--expected-collector-sha256", required=True,
                      help="64-hex exporter fingerprint obtained independently from the reviewed exporter copy")
     imp.add_argument("--confirm-host-terminal", help="repeat the host machine ID to attest this export came from its ordinary user terminal")
+    imp.add_argument("--confirm-host-attested", help="repeat the host machine ID as an explicit independent host-attestation confirmation")
     imp.add_argument("--output", type=Path, help="new decision JSON; never overwrites an existing file")
     args = parser.parse_args(argv)
     try:
@@ -774,7 +803,7 @@ def main(argv=None):
         report = json.loads(raw, object_pairs_hook=unique_json_object,
                             parse_constant=reject_nonfinite_json)
         result = validate(report, args.expected_host_id, raw, args.confirm_host_terminal,
-                          args.expected_collector_sha256)
+                          args.expected_collector_sha256, args.confirm_host_attested)
         if args.output:
             write_new(args.output, (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())
         print(json.dumps(result, indent=2, sort_keys=True))

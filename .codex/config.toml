@@ -1,0 +1,9 @@
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+web_search = "disabled"
+[sandbox_workspace_write]
+network_access = false
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4
+max_depth = 1

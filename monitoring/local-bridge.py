@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""Guest-local telemetry collector used by the Ansible systemd unit.
+
+Unlike :mod:`monitoring.bridge`, this process reads local XDP state and writes
+the guest event log before delivering records.  The two collectors are
+alternative deployment contexts and must not run together for one lab.
+"""
 import argparse
 import datetime
 import importlib.util

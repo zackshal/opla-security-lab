@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import select
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -352,21 +353,61 @@ class ReporterSupervisorTests(unittest.IsolatedAsyncioTestCase):
 @unittest.skipIf(os.geteuid() == 0, 'service executable intentionally refuses root; run unprivileged')
 class ServiceProcessAcceptanceTests(unittest.TestCase):
     def setUp(self):
-        require_unix_socket_support(self)
+        if self._testMethodName not in {
+                'test_adapter_fixture_is_safe_under_common_umasks',
+                'test_adapter_fixture_is_private_under_common_umasks',
+                'test_moved_adapter_resolves_repository_root'}:
+            require_unix_socket_support(self)
+
+    def test_adapter_fixture_is_private_under_common_umasks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            source = ROOT / 'tests/fixtures/service_adapter.py'
+            for requested_umask in (0o002, 0o022):
+                adapter = directory / f'adapter-{requested_umask:o}.py'
+                previous = os.umask(requested_umask)
+                try:
+                    adapter.write_bytes(source.read_bytes())
+                finally:
+                    os.umask(previous)
+                adapter.chmod(0o600)
+                info = adapter.stat()
+                self.assertEqual(info.st_uid, os.getuid())
+                self.assertEqual(info.st_mode & 0o022, 0)
+                self.assertTrue(stat.S_ISREG(info.st_mode))
+
+    def materialize_adapter(self, directory):
+        """Create an owner-controlled fixture independent of process umask."""
+        adapter = directory / 'service_adapter.py'
+        adapter.write_bytes((ROOT / 'tests/fixtures/service_adapter.py').read_bytes())
+        adapter.chmod(0o600)
+        return adapter
 
     @contextmanager
     def workers(self, directory, *, adapters=True):
         processes = []
         sockets = {}
         try:
+            if adapters:
+                # The production validator intentionally rejects group/other
+                # writable code.  Materialize the repository fixture inside
+                # the owner-controlled temporary workspace instead of relying
+                # on the checkout's mode or umask.
+                adapter = self.materialize_adapter(directory)
+                info = adapter.stat()
+                self.assertTrue(stat.S_ISREG(info.st_mode))
+                self.assertEqual(info.st_uid, os.getuid())
+                self.assertEqual(info.st_mode & 0o022, 0)
             for short, name in (('h', 'opla-host-backend'), ('g', 'opla-guest-agent'), ('e', 'opla-evidence')):
                 path = directory / f'{name}.sock'
                 command = [sys.executable, str(ROOT / 'bin/opla-service.py'), '--service', name,
                            '--socket', str(path)]
                 if adapters:
-                    command += ['--adapter', str(ROOT / 'tests/fixtures/service_adapter.py')]
+                    command += ['--adapter', str(adapter)]
+                environment = {**os.environ, 'OPLA_TEST_REPO_ROOT': str(ROOT)}
                 process = subprocess.Popen(
                     command,
+                    env=environment,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
                 )
                 processes.append(process)
@@ -387,6 +428,31 @@ class ServiceProcessAcceptanceTests(unittest.TestCase):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.communicate(timeout=3)
+
+    def test_moved_adapter_resolves_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = self.materialize_adapter(Path(temp))
+            environment = {**os.environ, 'OPLA_TEST_REPO_ROOT': str(ROOT)}
+            with patch.dict(os.environ, environment, clear=True):
+                spec = importlib.util.spec_from_file_location('moved_service_adapter', adapter)
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                self.assertEqual(module.build_adapter().mode, 'offline')
+
+    def test_adapter_fixture_is_safe_under_common_umasks(self):
+        original = os.umask(0)
+        os.umask(original)
+        try:
+            for value in (0o002, 0o022):
+                with self.subTest(umask=oct(value)), tempfile.TemporaryDirectory() as temp:
+                    os.umask(value)
+                    adapter = self.materialize_adapter(Path(temp))
+                    info = adapter.stat()
+                    self.assertEqual(info.st_uid, os.getuid())
+                    self.assertEqual(info.st_mode & 0o777, 0o600)
+                    self.assertEqual(info.st_mode & 0o022, 0)
+        finally:
+            os.umask(original)
 
     def test_full_offline_lifecycle_crosses_three_process_boundaries(self):
         with tempfile.TemporaryDirectory() as temp:

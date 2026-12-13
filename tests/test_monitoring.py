@@ -18,6 +18,18 @@ sys.path.insert(0,str(ROOT/'monitoring'))
 import collect
 import bridge
 class MonitoringTests(unittest.TestCase):
+    def test_telemetry_deployment_paths_are_explicit_and_distinct(self):
+        template = (ROOT / 'ansible/templates/opla-telemetry.service.j2').read_text()
+        manage = (ROOT / 'monitoring/manage.sh').read_text()
+        host_source = (ROOT / 'monitoring/bridge.py').read_text()
+        guest_source = (ROOT / 'monitoring/local-bridge.py').read_text()
+        self.assertIn('/opt/opla/monitoring/local-bridge.py', template)
+        self.assertIn('monitoring/bridge.py', manage)
+        self.assertIn('Host-side telemetry', host_source)
+        self.assertIn('Guest-local telemetry', guest_source)
+        self.assertNotEqual(template.find('local-bridge.py'), -1)
+        self.assertNotEqual(manage.find('monitoring/bridge.py'), -1)
+
     def test_large_byte_counter(self):
         n=2**42+1027
         self.assertEqual(collect.number([hex(b) for b in n.to_bytes(8,sys.byteorder)]),n)
@@ -60,6 +72,9 @@ class MonitoringTests(unittest.TestCase):
         self.assertNotIn('student@100.64.0.3', command)
         self.assertIn('StrictHostKeyChecking=yes', command)
         self.assertIn('UserKnownHostsFile=/lab/lab-ABCDEFGH/known_hosts', command)
+        command_text = ' '.join(command)
+        self.assertIn('/usr/local/lib/opla/collect.py', command_text)
+        self.assertNotIn('/tmp/xdp-build/collect.py', command_text)
         self.assertEqual(dispatch.call_args.kwargs['timeout'], 10)
         self.assertEqual(dispatch.call_args.kwargs['max_output_bytes'], 128 * 1024)
 

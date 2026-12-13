@@ -8,7 +8,7 @@ attacker_ip="$(python3 bin/state.py "$LAB_DIR" ATTACKER_IP)"
 mkdir -p reports
 output_dir="$(mktemp -d reports/scenario-http-burst-XXXXXXXX)"
 { date -Is; printf 'LAB_DIR=%s\nvictim=%s\nrequests=200\nconnections=4\n' "$LAB_DIR" "$victim_ip"; } > "$output_dir/context.txt"
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/collect.py' > "$output_dir/before.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/collect.py' > "$output_dir/before.json"
 result=0
 ssh_vm "$attacker_ip" "python3 - $victim_ip" > "$output_dir/generator.json" <<'PY' || result=$?
 import collections
@@ -43,7 +43,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
 print(json.dumps({'requests': 200, 'results': dict(counts), 'seconds': time.monotonic()-start}))
 sys.exit(int(bool(counts['transport_error'])))
 PY
-ssh_vm "$victim_ip" 'sudo python3 /tmp/xdp-build/collect.py' > "$output_dir/after.json"
+ssh_vm "$victim_ip" 'sudo python3 /usr/local/lib/opla/collect.py' > "$output_dir/after.json"
 cat "$output_dir/generator.json"
 python3 - "$output_dir" <<'PY'
 import json

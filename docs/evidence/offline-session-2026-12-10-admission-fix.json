@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "opla_offline_evidence_manifest",
+  "created_at_utc": "2026-12-09T21:36:15Z",
+  "revision": "e3a6bee360963de0a568eedd0b7271a1582dd7e3",
+  "mode": "OFFLINE",
+  "live_status": "NOT TESTED",
+  "task_id": "ADMISSION-FIX-01",
+  "results": [
+    {
+      "command": "python3 -m unittest tests.test_opla_host_admission -q",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "87 Host Admission unit and contract tests"
+    },
+    {
+      "command": "python3 .agent-kit/v2/check.py --repo .",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "structural check only; LIVE declaration remains BLOCKED"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "current working-tree diff whitespace validation"
+    },
+    {
+      "command": "make ci-offline",
+      "exit_code": 0,
+      "status": "PASS",
+      "scope": "1055 tests, 14 skips; kernel verifier, KVM, live Zabbix API/dashboard not run"
+    }
+  ],
+  "source_files": [
+    {"path": "bin/opla-host-admission.py", "sha256": "48155c7dbbfa94b65a335c257f9437272a5ce09175f45a05a572ce0b7c61c31a"},
+    {"path": "tests/test_opla_host_admission.py", "sha256": "8d94bf888251b952976ff11951206db77940def127cbd5f4a17eac484560475c"},
+    {"path": "TASKS.md", "sha256": "f3f91a40e53a79d228880f072f00d58d2e103e6abdf402f1aa16282f2b275e9b"},
+    {"path": ".agent-kit/TASKS.md", "sha256": "ecb19cf5d7534cff3f61088a1c0b56304764ad5aa14f9a384405049bb728a81f"},
+    {"path": ".agent-kit/STATE.md", "sha256": "0249abe40c01f08a967ffd69147bcd164aa4cbade87cab04476a1a729127b788"},
+    {"path": "BLOCKERS.md", "sha256": "4805336643870fbdbb0869ffdc36da06baa11870c0dc5d7afde7c3e630409242"}
+  ],
+  "limitations": [
+    "Original technical assignment and project passport are absent.",
+    "No live host, VM, network, BPF, kernel verifier, Suricata runtime or Zabbix runtime was executed from this checkout.",
+    "PID-1 namespace equality is informational and does not establish dedicated-host visibility.",
+    "User-supplied host evidence remains external to this workspace and is not independently imported here."
+  ]
+}

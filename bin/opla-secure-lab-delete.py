@@ -31,6 +31,71 @@ lifecycle = load('v59_lifecycle', 'lab-lifecycle.py')
 class Blocked(RuntimeError):
     pass
 
+MAX_RECEIPT_BYTES = 1024 * 1024
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise Blocked('duplicate registry receipt key')
+        result[key] = value
+    return result
+
+
+def read_registry_receipt(directory_fd, filename, label):
+    """Read one private receipt through a no-follow descriptor, not a path."""
+    flags = os.O_RDONLY | getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    try:
+        fd = os.open(filename, flags, dir_fd=directory_fd)
+    except OSError as exc:
+        raise Blocked(f'unsafe {label}') from exc
+    try:
+        before = os.fstat(fd)
+        if (not stat.S_ISREG(before.st_mode) or before.st_uid != os.getuid()
+                or before.st_nlink != 1 or before.st_mode & 0o077
+                or before.st_size < 0 or before.st_size > MAX_RECEIPT_BYTES):
+            raise Blocked(f'unsafe {label}')
+        chunks = []
+        remaining = MAX_RECEIPT_BYTES + 1
+        while remaining:
+            chunk = os.read(fd, min(65536, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b''.join(chunks)
+        after = os.fstat(fd)
+        identity_before = (before.st_dev, before.st_ino, before.st_size,
+                           before.st_mtime_ns, before.st_ctime_ns)
+        identity_after = (after.st_dev, after.st_ino, after.st_size,
+                          after.st_mtime_ns, after.st_ctime_ns)
+        if (identity_before != identity_after or len(raw) != after.st_size
+                or len(raw) > MAX_RECEIPT_BYTES):
+            raise Blocked(f'{label} changed while reading')
+    finally:
+        os.close(fd)
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_json_object)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise Blocked(f'malformed {label}') from exc
+
+
+def open_registry_directory(path):
+    """Open a private registry directory and return a pinned directory fd."""
+    flags = os.O_RDONLY | getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_DIRECTORY', 0)
+    flags |= getattr(os, 'O_NOFOLLOW', 0)
+    try:
+        fd = os.open(path, flags)
+    except OSError as exc:
+        raise Blocked('missing or unsafe registry receipt directory') from exc
+    info = os.fstat(fd)
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077):
+        os.close(fd)
+        raise Blocked('missing or unsafe registry receipt directory')
+    return fd
+
 def command(args):
     p = prune.run_probe(args)
     if p.returncode != 0:
@@ -88,27 +153,35 @@ def verify_pre_stop(root, lab):
         raise Blocked('invalid lab ID')
     rd = root/'registry'
     rf = rd/(lab+'.json')
-    if rd.is_symlink() or rf.is_symlink() or not rf.is_file():
-        raise Blocked('missing or unsafe registry receipt')
-    record = json.loads(rf.read_text())
-    expected = registry.receipt(root, lab, 'ready')
-    if (record.get('schema'), record.get('lab_id'), record.get('phase'), record.get('resources'), record.get('lab_dir')) != (1, lab, 'ready', expected['resources'], expected['lab_dir']):
-        raise Blocked('registry identity/resources mismatch')
-    # Verify all sibling records and resource uniqueness, including partially
-    # created labs. Don't silently ignore other files in registry.
-    owned = {(e['kind'],e['name']) for e in expected['resources']}
-    for other in rd.iterdir():
-        if other == rf: continue
-        if other.is_symlink() or not other.is_file() or not registry.VALID.fullmatch(other.stem) or other.suffix != '.json':
-            raise Blocked('unsafe sibling receipt')
-        obj = json.loads(other.read_text())
-        if obj.get('schema') != 1 or obj.get('lab_id') != other.stem:
-            raise Blocked('bad sibling registry receipt')
-        rec = registry.receipt(root,other.stem,obj.get('phase','creating'))
-        if obj.get('resources') != rec['resources']:
-            raise Blocked('sibling receipt mismatch')
-        if owned & {(r['kind'],r['name']) for r in rec['resources']}:
-            raise Blocked('resource collision with '+other.stem)
+    directory_fd = open_registry_directory(rd)
+    try:
+        names = os.listdir(directory_fd)
+        target_name = lab + '.json'
+        if target_name not in names:
+            raise Blocked('missing or unsafe registry receipt')
+        record = read_registry_receipt(directory_fd, target_name, 'registry receipt')
+        expected = registry.receipt(root, lab, 'ready')
+        if (record.get('schema'), record.get('lab_id'), record.get('phase'), record.get('resources'), record.get('lab_dir')) != (1, lab, 'ready', expected['resources'], expected['lab_dir']):
+            raise Blocked('registry identity/resources mismatch')
+        # Verify all sibling records and resource uniqueness, including partially
+        # created labs. Don't silently ignore other files in registry.
+        owned = {(e['kind'],e['name']) for e in expected['resources']}
+        for name in names:
+            if name == target_name:
+                continue
+            other = Path(name)
+            if other.name != name or not registry.VALID.fullmatch(other.stem) or other.suffix != '.json':
+                raise Blocked('unsafe sibling receipt')
+            obj = read_registry_receipt(directory_fd, name, 'sibling registry receipt')
+            if obj.get('schema') != 1 or obj.get('lab_id') != other.stem:
+                raise Blocked('bad sibling registry receipt')
+            rec = registry.receipt(root,other.stem,obj.get('phase','creating'))
+            if obj.get('resources') != rec['resources']:
+                raise Blocked('sibling receipt mismatch')
+            if owned & {(r['kind'],r['name']) for r in rec['resources']}:
+                raise Blocked('resource collision with '+other.stem)
+    finally:
+        os.close(directory_fd)
     verify_tree_before_stop(root,lab)
     # State content must also pass strict subnet and owner validation.
     state = lifecycle.load(str(root/lab))

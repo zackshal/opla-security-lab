@@ -15,7 +15,7 @@ import errno
 PIN = '/sys/fs/bpf/opla/maps/xdp_policy'
 MAP_PIN_ROOT = Path('/sys/fs/bpf/opla/maps')
 PROGRAM_PIN = '/sys/fs/bpf/opla/program'
-LOAD_RECEIPT = Path('/tmp/xdp-build/load-receipt.json')
+LOAD_RECEIPT = Path(os.environ.get('XDP_BUILD_DIR', '/tmp/xdp-build')) / 'load-receipt.json'
 LOCK_PATH = Path('/run/lock/opla-xdp.lock')
 MODES = {'off': 0, 'observe': 1, 'block': 2}
 DEFAULT_BPFTool_TIMEOUT = 5.0

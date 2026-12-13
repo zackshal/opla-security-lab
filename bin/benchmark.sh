@@ -10,7 +10,7 @@ mkdir -p "$ROOT/reports"
 out="$(mktemp -d "$ROOT/reports/benchmark-XXXXXXXX")"
 git -C "$ROOT" rev-parse HEAD > "$out/commit.txt"
 git -C "$ROOT" diff --binary HEAD > "$out/working.patch"
-ssh_vm "$victim" 'sudo python3 /tmp/xdp-build/collect.py' > "$out/before.json"
+ssh_vm "$victim" 'sudo python3 /usr/local/lib/opla/collect.py' > "$out/before.json"
 ssh_vm "$client" "python3 - '$victim' '$count'" > "$out/http.json" <<'PY'
 import http.client,json,statistics,sys,time
 host=sys.argv[1];count=int(sys.argv[2]);latencies=[];statuses={};failures=0
@@ -33,6 +33,6 @@ print(json.dumps({'requests':count,'statuses':statuses,'transport_errors':failur
                   'median_ms':statistics.median(latencies) if latencies else None,
                   'p95_ms':latencies[min(len(latencies)-1,int(.95*len(latencies)))] if latencies else None}))
 PY
-ssh_vm "$victim" 'sudo python3 /tmp/xdp-build/collect.py' > "$out/after.json"
+ssh_vm "$victim" 'sudo python3 /usr/local/lib/opla/collect.py' > "$out/after.json"
 cat "$out/http.json"
 echo "Evidence: $out. This paced HTTP test is not an XDP pps benchmark."

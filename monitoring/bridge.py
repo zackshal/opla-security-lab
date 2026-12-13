@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""SSH-снимок -> журнал JSONL -> Zabbix trapper. Запускается на хосте."""
+"""Host-side telemetry: SSH snapshot -> JSONL -> Zabbix trapper.
+
+This collector is started by ``monitoring/manage.sh`` for a selected lab.  It
+uses the management address to reach the guest and is not the guest-local
+systemd collector from ``local-bridge.py``.
+"""
 import argparse
 import datetime
 import fcntl
@@ -29,7 +34,7 @@ def collect(ip,lab):
     cmd=['ssh','-i',os.environ.get('SSH_KEY',str(Path.home()/'.ssh/id_ed25519')),
          '-o','BatchMode=yes','-o','ConnectTimeout=3','-o','StrictHostKeyChecking=yes',
          '-o',f'UserKnownHostsFile={lab}/known_hosts',f'student@{management_ip}',
-         'sudo python3 /tmp/xdp-build/collect.py']
+         'sudo test -f /usr/local/lib/opla/collect.py && sudo test ! -L /usr/local/lib/opla/collect.py && sudo test "$(sudo stat -c %u:%h:%a /usr/local/lib/opla/collect.py)" = 0:1:755 && sudo python3 /usr/local/lib/opla/collect.py']
     result=run_bounded(cmd,timeout=10,max_output_bytes=128*1024)
     if getattr(result,'output_limited',False):
         raise ValueError('Guest collector output exceeds 128 KiB limit')

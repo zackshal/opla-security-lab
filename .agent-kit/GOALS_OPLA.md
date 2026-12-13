@@ -1,0 +1,4 @@
+# Paste one goal into interactive Codex
+OFFLINE: /goal Доведи OPLA до Offline-ready по фактическому ТЗ, используя $autonomous-engineering, $offline-validation, $architecture-c4-adr и независимое ревью. Обнови TASKS.md и STATE.md; не объявляй LIVE проверенным.
+HYBRID: /goal Выполни оставшиеся практические работы по оригинальным заданиям с $practical-work и $academic-report, приоритет разрешённым LIVE проверкам; при блокерах продолжай OFFLINE. Собери evidence, отдельные DOCX/PDF, матрицу требований и независимое ревью. Следуй V2_WORKFLOW.md и V2_PROFILE.md; не расширяй разрешения.
+LIVE: /goal Проведи приёмку OPLA на явно авторизованном выделенном стенде по $live-validation и $release-acceptance; при отсутствии допуска продолжай только OFFLINE. Подтверди обязательные критерии фактическими доказательствами, обнови реестр и отчёты.

@@ -1,0 +1,86 @@
+# OPLA live acceptance report
+
+## Current verdict
+
+**BLOCKED — functional live acceptance remains incomplete.** Operator evidence
+was ingested and checksum-verified, but `LIVE_SCOPE.json` remains
+unchanged with `approved: false`, `host: null`, empty resources and operations,
+empty limits, and no rollback declaration. This report records the missing
+authorization and the exact evidence needed; it does not grant permission.
+
+## Required permissions from the operator
+
+Approve one explicitly named owner host and one isolated OPLA resource set.
+Authorize read-only host/libvirt/image/network/service/evidence inspection;
+authorize only the named runtime's non-destructive start/readiness checks;
+authorize safe local fixtures for IDS/correlation; authorize report/export and
+hash collection; and separately authorize backup verification/restore to a
+disposable approved destination. Specify stop, timeout, rollback and evidence
+retention rules. Confirm that no attack traffic, exploit, external target,
+protected VM, host network change, BPF outside the reviewed component, or secret
+export is allowed.
+
+Операторский host-side acceptance для service-process runtime завершён:
+основной lifecycle и moved-adapter regression прошли, service runtime — 28/28.
+Это `OPERATOR VERIFIED` evidence и не меняет вердикт репозитория: `LIVE
+ACCEPTANCE` остаётся `BLOCKED`, пока `LIVE_SCOPE.json` не авторизован и не
+собран полный runtime evidence bundle.
+
+## Missing mandatory live evidence
+
+The supplied bundle provides LIVE OBSERVED host/guest inventory and repository
+provenance. It does not provide functional XDP verifier/counters, Suricata
+control event, nginx config/HTTP health, Zabbix/dashboard receipt, telemetry
+delivery, live correlation/report, backup/restore hashes or the complete
+`ci/live/verify-evidence.py` bundle. These remain LIVE NOT TESTED/BLOCKED.
+
+The operator additionally reports a PostgreSQL logical backup PASS:
+`pg_dump -Fc db_customers`, `pg_restore --list` and `SHA256SUMS` 2/2 PASS for
+the 32 KiB backup directory. Host transfer via verified SSH/SCP is PASS; host
+backup integrity is 2/2 PASS, libvirt domain/network and storage metadata are
+PASS, and libvirt metadata integrity is 3/3 PASS. Actual restore remains NOT
+TESTED and FULL_VM_BACKUP remains NOT VERIFIED.
+
+## Ingested evidence
+
+Source label: `operator-supplied/live-evidence/20261213T134136Z` (the original
+bundle remains in the operator's local evidence store).
+`sha256sum -c SHA256SUMS`: **16/16 PASS**. Host timestamp is
+`2026-12-13T13:41:43Z`; guest snapshot is `13:41:59Z`. Repository revision is
+`e3a6bee360963de0a568eedd0b7271a1582dd7e3`, with a dirty working tree.
+
+Observed: `opla-runtime` running under KVM, `virbr78`/`192.168.78.1/24`, guest
+`shalashovzk`, Debian 13.5, `ens1`/`192.168.78.10/24`, SSH and Apache2 active,
+PostgreSQL 17 on TCP/5432. nginx, Suricata, Zabbix, Docker, clang and bpftool
+were absent/not found. The repository schema is
+`ci/live/manifest-schema.json`; the integrated
+[`live-observed-manifest-20261213.json`](evidence/live-observed-manifest-20261213.json)
+is intentionally `overall_status: BLOCKED`.
+
+## Offline result
+
+Structural check: PASS, declaration correctly reported BLOCKED. Operator offline
+gate: PASS, 1068 tests and 0 skips; service runtime 28/28. These results and
+the observed inventory do not prove functional defensive acceptance and cannot
+be promoted to FULL LIVE PASS. Backup & Restore acceptance is separately PASS
+on the final operator evidence bundle.
+
+## Cold backup receipt — 2026-12-13
+
+Отдельный operator receipt подтверждает `FULL_DISK_BACKUP=PASS`,
+`BACKUP_IMAGE_INTEGRITY=PASS`, `BACKUP_CONTENT_EQUIVALENCE=PASS` и
+`RESTORE_READONLY_INSPECTION=PASS`; cold-backup checksums: 11/11 PASS.
+`POST_RESTART_HEALTH=PASS` по receipt `post-restart-recheck.txt`,
+`RESTORE_BOOT=NOT TESTED`,
+`DATABASE_RESTORE=NOT TESTED`. QCOW2, raw XML и database dump в репозиторий не
+включались. См. [`cold-backup-receipt-20261213.json`](evidence/cold-backup-receipt-20261213.json).
+Первоначальный SSH failure из cold-backup evidence сохранён как исторический
+результат; повторная проверка с strict host-key verification завершилась PASS.
+
+Независимое восстановление: `RESTORE_BOOT=PASS`, network isolation PASS,
+`DATABASE_RESTORE=PASS`, row-count comparison PASS, HTTP recovery PASS
+(loopback, 200, 10703 bytes), cluster stop и graceful shutdown PASS. Final
+evidence SHA-256: 4/4; console logs: 2/2. Ранее зафиксированные ошибки
+сохранены исторически; networking.service FAILED, поскольку ens1 намеренно
+отсутствует в isolated guest. Полное сравнение строк и ACL/owners не
+проверялись.

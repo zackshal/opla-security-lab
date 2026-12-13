@@ -41,11 +41,11 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 фиксируются в [протоколе среды](docs/versions.md); бейджи CI относятся к
 соответствующим репозиториям и не доказывают синхронность GitHub и GitLab.
 
-> **Проверка, 31.10.2026: 986 тестов, 970 прошли, 16 пропущены.**
-> Пропуски связаны с ограничениями среды проверки (AF_UNIX, запуск от UID 0);
-> причины зафиксированы в локальном протоколе проверки. Полный запуск
-> с нуля, kernel verifier и живучесть под реальной нагрузкой требуют отдельной
-> приёмки. Детали относятся к исторической проверке и не заменяют live-приёмку.
+> **Текущий offline gate (14.12.2026): 1068 тестов PASS, 0 SKIP.**
+> `make ci-offline` завершился с exit 0; документация: 73 файла, 259 локальных
+> ссылки, 29 CLI-примеров, 0 ошибок. Это подтверждает offline-контракты и
+> синтетические fixtures, но не заменяет LIVE-приёмку VM, XDP, IDS и сервисов.
+> Исторические результаты сохраняются в датированных протоколах.
 
 <details>
 <summary><strong>Навигация по проекту</strong></summary>
@@ -126,7 +126,63 @@ Suricata evidence и полный dashboard в этой исторической
 не объединяется в одну временную серию.
 [Текстовая версия результатов](assets/demo/results.txt) ·
 [Offline CLI/evidence-worker demo](assets/demo/services/README.md) ·
-[Все демонстрации](docs/demonstrations.md).
+[Все демонстрации и каталог 20 модулей](docs/demonstrations.md).
+
+Полный набор материалов связывает назначение, исходники, тесты, безопасный
+пример и фактический статус каждого модуля. Используйте [матрицу приёмки](docs/MODULE_ACCEPTANCE_MATRIX.md)
+для 12 групп компонентов и [отчёт демонстрации](docs/DEMONSTRATION_REPORT.md)
+для границ OFFLINE/SYNTHETIC/OPERATOR-VERIFIED/LIVE NOT TESTED. Реальные live
+доказательства отсутствующих служб не подменяются локальными fixtures.
+
+| Модуль | Назначение и безопасный материал | Исходники / тесты | Статус |
+|---|---|---|---|
+| Архитектура | C4, topology SVG и deployment flow | [architecture](docs/architecture.md) / `tests/test_microservice_architecture_docs.py` | OFFLINE |
+| Структура репозитория | Навигация по коду, docs и assets | [docs README](docs/README.md) / documentation check | OFFLINE |
+| CLI и управление | Выбор lab, ownership и fail-closed lifecycle | [CLI](bin/opla-cli.py), [transcript](assets/demo/services/transcript.json) / CLI tests | OFFLINE/SYNTHETIC |
+| QEMU/KVM | Lifecycle и resource ownership | [deployment](docs/deployment.md), [Ansible](ansible/) / lifecycle tests | LIVE NOT TESTED |
+| Network isolation | Management/data separation и nft contracts | [topology](docs/task-dual-nic-topology.md) / network tests | OFFLINE; LIVE NOT TESTED |
+| eBPF/XDP | Defensive policy, build/load и rollback | [xdp](xdp/), [policy](xdp/scan-policy.py) / XDP tests | OFFLINE; LIVE NOT TESTED |
+| Suricata IDS/IPS | Rule/configuration validation и EVE contract | [Suricata](security/suricata/) / Suricata tests | OFFLINE; LIVE NOT TESTED |
+| nginx HTTP protection | Safe HTTP limits и 200/429 fixture | [nginx](security/nginx/) / HTTP tests | SYNTHETIC; LIVE NOT TESTED |
+| Zabbix monitoring | Items, triggers, dashboard и trapper | [monitoring](monitoring/) / monitoring tests | OFFLINE; LIVE NOT TESTED |
+| PostgreSQL | Database ownership и monitoring integration | [SQL](monitoring/sql/) / integration tests | OFFLINE; LIVE NOT TESTED |
+| Telemetry | Host-side и guest-local collector contexts | [bridge.py](monitoring/bridge.py), [local-bridge.py](monitoring/local-bridge.py) / `tests/test_monitoring.py` | OFFLINE; LIVE NOT TESTED |
+| Synthetic IDS events | Безопасные fixture events | [practical registry](docs/practical-work-registry.md) / fixture tests | SYNTHETIC |
+| Event correlation | Provenance, correlation limits и attribution | [correlator](bin/opla-event-correlator.py) / correlation tests | OFFLINE/SYNTHETIC |
+| Incident reporting | Report export и uncertainty preservation | [incident report](bin/opla-incident-report.py) / exporter tests | OFFLINE/SYNTHETIC |
+| Evidence manifest | SHA-256, provenance и safe paths | [evidence](security/evidence/) / verifier tests | OFFLINE |
+| Backup/restore | Contracts, ownership и hash verification | [backup verifier](tools/verify-db-backup.sh) / backup tests | LIVE NOT TESTED |
+| GitHub/GitLab CI | Offline CI и deployment contracts | [.github](.github/), [ci](ci/) / CI tests | OFFLINE |
+| Hooks, skills, agents | Каноническая agent infrastructure | [.agent-kit](.agent-kit/), [.agents](.agents/), [.codex](.codex/) / structural check | OFFLINE |
+| Automated testing | Regression, syntax, packet и docs gates | [Makefile](Makefile) / `make ci-offline` | OFFLINE: 1068/0 |
+| Release acceptance | Matrix, runbook, reports и artifacts | [acceptance matrix](docs/MODULE_ACCEPTANCE_MATRIX.md), [runbook](docs/DEMONSTRATION_RUNBOOK.md) / release checks | PARTIAL; LIVE NOT TESTED |
+
+Подробные команды и ограничения каждого пункта приведены в [каталоге
+демонстраций](docs/demonstrations.md); существующие изображения в
+`assets/demo/` помечены как исторические или SYNTHETIC и не являются
+неподтверждёнными live screenshots.
+
+### Демонстрация проекта: карта материалов
+
+Материалы разделяют `OFFLINE`, `SYNTHETIC` и `LIVE NOT TESTED`. Исторические
+изображения и наблюдения из `assets/demo/` не выдаются за свежие live-логи.
+
+| Модуль | Демонстрация | Исходники и тесты | Статус |
+|---|---|---|---|
+| Архитектура и структура | [C4](docs/architecture.md), [docs](docs/README.md) | `bin/`, `docs/`, `tests/` | OFFLINE |
+| CLI и lifecycle | [commands](docs/user-guide/commands.md), [service demo](assets/demo/services/README.md) | `bin/opla-cli.py`, `tests/` | OFFLINE/SYNTHETIC |
+| QEMU/KVM и isolation | [deployment](docs/deployment.md), [topology](docs/figures/topology.svg) | `bin/lab-lifecycle.py`, `tests/test_lifecycle_artifacts.py` | LIVE NOT TESTED |
+| eBPF/XDP | [XDP guide](docs/user-guide/xdp.md) | `xdp/`, `tests/test_xdp_runtime_guard.py` | OFFLINE; verifier LIVE NOT TESTED |
+| Suricata и nginx | [security model](docs/security-model.md), [methodology](docs/methodology.md) | `security/`, `tests/` | SYNTHETIC; services LIVE NOT TESTED |
+| Zabbix, PostgreSQL и telemetry | [monitoring](monitoring/README.md) | `monitoring/`, `tests/test_monitoring.py` | OFFLINE; delivery LIVE NOT TESTED |
+| Events, correlation, incidents | [report](docs/DEMONSTRATION_REPORT.md) | `bin/opla-event-correlator.py`, `bin/opla-incident-report.py` | SYNTHETIC/OFFLINE |
+| Evidence SHA-256 | [evidence index](docs/evidence/README.md) | `security/evidence/`, `tests/` | OFFLINE |
+| Backup/restore | [backup guide](docs/backup-restore.md) | `tools/`, `tests/` | Contract only; LIVE NOT TESTED |
+| CI, hooks, skills, agents | [release](docs/release.md), [.agent-kit](.agent-kit/) | `.github/`, `.gitlab-ci.yml`, `.codex/`, `.agents/` | STRUCTURAL OFFLINE |
+| Acceptance and release | [final report](docs/FINAL_ACCEPTANCE_REPORT.md), [matrix](docs/MODULE_ACCEPTANCE_MATRIX.md) | `Makefile`, `tests/` | OFFLINE; LIVE BLOCKED |
+
+Для полного списка безопасных команд и ограничений используйте
+[DEMONSTRATION_RUNBOOK.md](docs/DEMONSTRATION_RUNBOOK.md).
 
 ## Быстрый старт
 
@@ -137,6 +193,11 @@ Make, OpenSSH, Docker Engine и Compose. Поддержка других ОС и
 **5 GiB MemAvailable**. Для полного опыта ориентир - 12 GiB RAM и 30 GiB
 свободного диска; это запас для планирования, а не измеренный минимум. [Полные требования](docs/test-host-spec.md) и
 [подготовка host-зависимостей](docs/deployment.md#1-подготовка-локального-qemu-хоста).
+
+Текущий операторский `opla-runtime` — Debian 13 с проверенным SSH, но его OPLA
+component provisioning ещё не завершён: XDP/Suricata/nginx/Zabbix dependencies
+и units отсутствуют. Это не следует путать с историческими offline/synthetic
+материалами; актуальные статусы находятся в [матрице приёмки](docs/MODULE_ACCEPTANCE_MATRIX.md).
 
 ### Установка и запуск
 
@@ -216,6 +277,13 @@ opla ids status
 смените начальный пароль и проверьте свежесть Latest data выбранного host.
 [Руководство по Zabbix](docs/zabbix-guide.md).
 
+В штатном Ansible deployment telemetry запускается внутри гостя через
+`monitoring/local-bridge.py` и `opla-telemetry.service`. В host-side CLI режиме
+`make monitoring-start` запускает `monitoring/bridge.py`, который подключается
+к гостю по management SSH. Это разные deployment contexts; одновременно оба
+сборщика для одного lab не запускаются. Подтверждённый SSH-интерфейс не
+назначается data-интерфейсом автоматически.
+
 **5. Выполните конечный сценарий.**
 
 ```bash
@@ -286,7 +354,7 @@ make docs
 
 | Проверка | Результат | Граница подтверждения |
 |---|---|---|
-| Основной набор | 970 прошли, 16 пропущены | 986 запущено; причины skipped сохранены в локальном протоколе |
+| Основной набор | 1068 PASS, 0 SKIP | Последний операторский `make ci-offline` на текущем дереве |
 | Жизненный цикл | 118 тестов прошли | Подмножество основного набора, не дополнительные 118 |
 | C packet harness | PASS | Проверка логики пакетов вне ядра |
 | Документы | Проверены ссылки, примеры CLI и сборка PDF | Не подтверждает выполнение команд на стенде |
