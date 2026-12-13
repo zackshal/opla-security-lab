@@ -122,9 +122,9 @@ Apache configuration and guest boot/service health, затем сравнить 
 approved runtime, вернуть проверенный overlay/snapshot или исходный package
 state, подтвердить SSH/Apache/PostgreSQL и зафиксировать partial evidence. Уже
 подтверждённый logical backup `pg_dump -Fc db_customers` с `pg_restore --list`
-не заменяет restore drill: host transfer и metadata collection подтверждены
-оператором, но полный QCOW2 backup backing chain и actual restore должны
-получить отдельные receipts.
+не заменяет restore drill: host transfer, full QCOW2 backup backing chain и
+actual restore подтверждены операторскими receipts; row-content equality и
+ACL/ownership restoration остаются отдельными NOT TESTED ограничениями.
 
 Cold-backup receipt подтверждает standalone QCOW2 conversion, `qemu-img check`,
 `qemu-img compare` и read-only inspection содержимого. Это не подтверждает boot

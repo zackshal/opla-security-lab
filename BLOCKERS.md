@@ -26,11 +26,11 @@
   state was unchanged. Host transfer via verified SSH/SCP, host DB integrity 2/2,
   libvirt domain/network/storage metadata and metadata integrity 3/3 are PASS.
   Cold-backup evidence confirms full disk backup, image integrity, content
-  equivalence and read-only inspection PASS; SHA256SUMS are 11/11 PASS.
+  equivalence and read-only inspection PASS; SHA256SUMS are 12/12 PASS.
   Original VM post-restart health, strict SSH host-key verification and zero
-  failed systemd units are now PASS. Restored-VM boot and database restore remain
-  NOT TESTED. Separate-destination restore and rollback verification remain
-  prerequisites for FULL LIVE acceptance.
+  failed systemd units are now PASS. Restore boot, database restore and rollback
+  evidence are also PASS; full row-content and ACL/ownership comparison remain
+  NOT TESTED.
 - Независимое восстановление cold image: boot, image check/compare и network
   isolation PASS; restore evidence 6/6 и исходный cold backup 12/12 PASS.
   `DATABASE_RESTORE=PASS`, row-count comparison PASS, loopback HTTP recovery

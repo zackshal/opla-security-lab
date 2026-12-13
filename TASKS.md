@@ -10,9 +10,7 @@
 - LIVE-EVIDENCE-INGEST-2026-12-13: operator host/guest bundle checksum-verified
   16/16 and represented by the intentionally BLOCKED
   `docs/evidence/live-observed-manifest-20261213.json`. Functional defensive
-  evidence remains operator-owned; PostgreSQL logical backup, verified host
-  transfer and metadata collection are PASS. Actual restore and full QCOW2
-  backup remain pending.
+  evidence remains operator-owned; backup and restore acceptance is PASS.
 
 - COLD-BACKUP-2026-12-13: full disk backup, image integrity, content
   equivalence, read-only inspection and original-VM post-restart health are
@@ -24,15 +22,13 @@
   database restore, row counts, loopback HTTP recovery and controlled shutdown
   PASS; restore hashes 6/6, console logs 2/2 and final evidence 4/4 PASS.
 
-- RESTORE-CLAIM-RECONCILIATION: operator later reported database and HTTP PASS,
-  but the supplied hashed bundle was not replaced. Do not promote statuses until
-  matching receipts are provided.
+- RESTORE-CLAIM-RECONCILIATION: closed by final operator bundle; final evidence
+  4/4 and console logs 2/2 were verified. Historical failures remain recorded.
 
 - LIVE-DEPLOYMENT-PREREQS: storage layout and apt dependency simulation are
   recorded (24 GiB QCOW2, 7.53 GiB root, ~16 GiB unallocated, 133 packages).
   Package delivery and partition/filesystem changes remain BLOCKED pending
-  authorization; full disk backup and original-VM health are now evidenced.
-  Independent restored-VM boot and database restore remain pending.
+  authorization; full disk backup, restore and original-VM health are evidenced.
 
 - FINAL-ENGINEERING-COMPLETION-2026-12-14: reconcile provisioning contracts,
   update existing acceptance/demo documents, and record the final regression
