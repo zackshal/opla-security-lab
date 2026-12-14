@@ -1,5 +1,23 @@
 # Session checkpoint
 
+2026-12-14 semester materials update: expanded `docs/semester-work/` with
+evidence-grounded theoretical, architectural, implementation, methodology,
+results, limitations and educational content. Added
+`opla-semester-analysis.ipynb` for read-only JSON/evidence exploration and
+infographic generation. Notebook JSON/syntax and smoke execution PASS in the
+project analysis environment. `make semester-export` produced 229 files with
+manifest and SHA256SUMS; archive integrity and secret/heavy-artifact exclusion
+checked. Current offline gate is 1093 tests PASS; Zabbix action delivery and
+full live acceptance remain BLOCKED/NOT TESTED according to receipts.
+
+2026-12-14 placement update: operator selected the existing verified
+`opla-runtime` VM as the OPLA monitoring target; the separate-monitoring-host
+direction is superseded for this release. Architecture status is APPROVED;
+target identity and inventory are OPERATOR VERIFIED, while readiness remains
+NOT TESTED. The 2 GiB reserve and 3.3 GiB theoretical envelope do not prove
+container readiness. Implementation and installation remain unauthorized;
+FULL LIVE remains BLOCKED.
+
 2026-12-14 final engineering gate. Report output symlink rejection was added to
 the scenario runner with directory-FD regression coverage; targeted scenario
 tests passed 12/12. Operator final `make ci-offline` exited 0 with 1068 tests passed
@@ -532,3 +550,9 @@ review. Compose syntax is PASS but runtime is BLOCKED (exit 1); mutable image
 tags lack digests, package metadata is not delivery verification, and image/
 volume/log overhead is unknown. Host/guest preservation and rollback decisions
 are documented; no installation, pull, restart or live test occurred.
+
+2026-12-14 WAVE-3.2: dedicated monitoring host provisionally selected. ADR-001
+records proposed 4 vCPU/8 GiB/80 GiB capacity, persistent storage, provenance,
+ownership, isolation, telemetry, backup and rollback gates. Implementation and
+installation remain unauthorized. Local checkpoint drift: HEAD `ee62524`,
+origin `a636624`, staging empty; no reset or forced reconciliation performed.

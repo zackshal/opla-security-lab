@@ -17,6 +17,11 @@ INTERFACE = 'ens3'
 MANAGER_LOCK_PATH = Path('/run/lock/opla-suricata-manager.lock')
 UNIT_MARKER = '# OPLA-SURICATA-MANAGED-V1'
 
+def validate_interface(interface):
+    if not interface or interface in {'eth0', 'ens1'} or any(x in interface for x in ('/', ' ', '\n', '\r')):
+        raise ValueError('Suricata requires an explicit isolated data interface; eth0/ens1 are forbidden')
+    return interface
+
 def validate_unit_parent_chain(path=UNIT):
     """Require systemd unit ancestors to be root-owned protected directories."""
     cursor = Path(path).absolute().parent
@@ -69,6 +74,7 @@ def config(mode, subnet, et_open):
     network = ipaddress.ip_network(subnet, strict=True)
     if network.version != 4:
         raise ValueError('IPv4 HOME_NET required')
+    validate_interface(INTERFACE)
     data = yaml.safe_load(Path('/etc/suricata/suricata.yaml').read_text())
     data.setdefault('vars', {}).setdefault('address-groups', {})['HOME_NET'] = str(network)
     data['vars']['address-groups']['EXTERNAL_NET'] = 'any'
@@ -298,7 +304,7 @@ def main():
     import re
     if not re.fullmatch(r'[A-Za-z0-9_.:-]{1,15}', a.interface):
         p.error('Invalid interface')
-    INTERFACE = a.interface
+    INTERFACE = validate_interface(a.interface)
     if os.geteuid() != 0:
         p.error('Run as root inside victim')
     if a.mode == 'status':

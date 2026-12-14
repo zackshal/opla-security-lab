@@ -1,0 +1,4 @@
+source_run,measurement,status,http_code,latency_ms,metric_status
+release-artifacts/evidence/runs/20261213T202547Z,zabbix,PASS,200,63.016,REAL
+release-artifacts/evidence/runs/20261213T202547Z,nginx,PASS,200,0.563,REAL
+release-artifacts/evidence/runs/20261213T202547Z,ens3,NOT_AVAILABLE,,,NOT_AVAILABLE

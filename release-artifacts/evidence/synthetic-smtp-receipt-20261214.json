@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "loopback synthetic receiver",
+  "count": 2,
+  "expected": 2,
+  "receipts": [
+    {"timestamp": 1797195834.5035908, "synthetic_marker": true, "bytes": 51},
+    {"timestamp": 1797195834.5041144, "synthetic_marker": true, "bytes": 51}
+  ],
+  "external_delivery": "NOT TESTED",
+  "secrets_included": false
+}

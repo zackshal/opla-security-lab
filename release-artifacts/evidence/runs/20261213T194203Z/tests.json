@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "tests.test_incident_report",
+    "tests.test_incident_pipeline",
+    "tests.test_eve_correlator",
+    "tests.test_event_correlator",
+    "tests.test_xdp_fingerprint",
+    "tests.test_xdp_runtime_guard",
+    "tests.test_xdp_scan_policy",
+    "tests.test_xdp_evidence"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"schema_version\": 1,\n  \"created_at\": \"2026-12-13T19:42:18.983801+00:00\",\n  \"compiler\": \"clang version test\",\n  \"threshold\": 300,\n  \"window_ns\": 1000000000,\n  \"max_sources\": 4096,\n  \"source_sha256\": \"41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d\",\n  \"object_sha256\": \"d700ee965abdf0ef70b569bd8110d160976e5dc46d9fc38fec9d396a23a0ae5e\"\n}\n{\"mode\": \"observe\", \"trusted_sources\": [\"100.64.0.1\", \"100.64.0.4\"], \"threshold\": 8, \"fixed_window_seconds\": 60, \"block_seconds\": 30, \"scope\": \"new IPv4 TCP SYN only; trusted sources bypass scan policy only\"}\n{\"mode\": \"off\", \"trusted_sources\": [], \"threshold\": 8, \"fixed_window_seconds\": 60, \"block_seconds\": 30, \"scope\": \"new IPv4 TCP SYN only; trusted sources bypass scan policy only\"}\n",
+  "stderr": "...............................................................Unexpected XDP policy map ABI; no changes made\n....Unexpected XDP policy map ABI; no changes made\nUnexpected XDP policy map ABI; no changes made\n..bpftool timeout must be finite and positive\nbpftool timeout must be finite and positive\nbpftool timeout must be finite and positive\nbpftool timeout must be finite and positive\nbpftool timeout must be finite and positive\nbpftool timeout must be finite and positive\n......Unexpected XDP policy map ABI; no changes made\n....Unexpected XDP policy map ABI; no changes made\n............\n----------------------------------------------------------------------\nRan 91 tests in 0.028s\n\nOK\n"
+}

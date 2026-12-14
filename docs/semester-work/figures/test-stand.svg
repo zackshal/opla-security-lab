@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470">
+  <title>Схема испытательного стенда</title><desc>Management и data сети разделены.</desc>
+  <rect width="1000" height="470" fill="white"/>
+  <rect x="30" y="30" width="940" height="160" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+  <rect x="30" y="230" width="940" height="210" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+  <g font-family="sans-serif" fill="#111" text-anchor="middle"><text x="500" y="65" font-size="24">Management network</text><text x="500" y="265" font-size="24">Изолированная data network</text>
+  <rect x="90" y="95" width="180" height="60" fill="white" stroke="#1d4ed8"/><text x="180" y="131">Operator / SSH</text>
+  <rect x="410" y="95" width="180" height="60" fill="white" stroke="#1d4ed8"/><text x="500" y="131">Zabbix API</text>
+  <rect x="730" y="95" width="180" height="60" fill="white" stroke="#1d4ed8"/><text x="820" y="131">Runtime ens1*</text>
+  <rect x="100" y="320" width="180" height="65" fill="white" stroke="#15803d"/><text x="190" y="358">Client</text>
+  <rect x="410" y="320" width="180" height="65" fill="white" stroke="#15803d"/><text x="500" y="358">Victim / XDP</text>
+  <rect x="720" y="320" width="180" height="65" fill="white" stroke="#15803d"/><text x="810" y="358">Fixture source</text>
+  <text x="500" y="420" font-size="16">* ens1 is management-only and запрещён для traffic tests</text></g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330">
+  <title>Сбор и передача телеметрии</title><desc>Snapshot, validation, ACK и history.</desc>
+  <rect width="1000" height="330" fill="white"/>
+  <g font-family="sans-serif" font-size="18" text-anchor="middle" fill="#111">
+    <rect x="45" y="115" width="160" height="70" fill="#dcfce7" stroke="#15803d"/><text x="125" y="157">Sources</text>
+    <rect x="270" y="115" width="170" height="70" fill="#fef3c7" stroke="#b45309"/><text x="355" y="157">Collector</text>
+    <rect x="505" y="115" width="170" height="70" fill="#ede9fe" stroke="#6d28d9"/><text x="590" y="157">Bridge / ACK</text>
+    <rect x="740" y="115" width="180" height="70" fill="#e0f2fe" stroke="#0369a1"/><text x="830" y="157">Zabbix history</text>
+    <g stroke="#374151" stroke-width="3" marker-end="url(#a)"><path d="M205 150H270"/><path d="M440 150H505"/><path d="M675 150H740"/></g>
+    <text x="500" y="245" font-size="16">valid schema + timestamp → accepted value; unavailable ≠ zero</text>
+  </g><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#374151"/></marker></defs>
+</svg>

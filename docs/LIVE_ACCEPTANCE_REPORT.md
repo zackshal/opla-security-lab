@@ -127,3 +127,32 @@ Live retained-log correlation остаётся NOT TESTED.
 `BLOCKED`: отсутствуют обязательные preflight, lifecycle, before/after и
 client-continuity artifacts. Поэтому `FULL_LIVE_ACCEPTANCE=PASS` не
 устанавливается.
+
+## Existing-runtime authenticated dashboard/history receipt — 2026-12-14
+
+Оператор подтвердил `make zabbix-acceptance`: Zabbix `7.0.19`, host
+`shalashovzk`, hostid `10673`, один существующий dashboard из пяти страниц.
+Для `http.up`, `http.status` и `http.latency` получено по три последовательных
+значения с timestamps `1797195966`, `1797195971`, `1797195976` (интервал 5
+секунд). Dashboard не пересоздавался и не изменялся.
+
+На момент предыдущей записи автоматический Zabbix PROBLEM/RECOVERY receipt ещё
+не был сформирован; этот исторический статус заменён подтверждённым receipt
+ниже. Gmail остаётся внешним заблокированным критерием.
+
+## Zabbix event lifecycle receipt — 2026-12-14
+
+Операторский запуск `make notifications-acceptance` подтверждён как
+`ZABBIX_EVENT_LIFECYCLE_ACCEPTANCE=PASS`. Zabbix API `7.0.19`, host
+`shalashovzk`/`10673`, временные item/trigger `50300`/`25159`. PROBLEM event
+`34` (`clock=1797197421`) принят с третьей попытки; RECOVERY event `35`
+(`clock=1797197423`) — с первой. Интервал — 2 секунды, продолжительность —
+11 секунд. Bridge protocol и cleanup — PASS.
+
+Исходный receipt сохранён в
+[`zabbix-notifications-acceptance.json`](../release-artifacts/evidence/zabbix-notifications-acceptance.json),
+SHA-256: `4d13cd4d4b0a272e575e787549e490e9cea308cbb311b7b3653f23028571eaf3`.
+Производные CSV/JSON/SVG находятся в `evidence/`.
+
+Раздельные статусы: `ZABBIX_ACTION_DELIVERY=NOT_TESTED`,
+`EXTERNAL_SMTP_DELIVERY=BLOCKED`, `FULL_LIVE_ACCEPTANCE=BLOCKED`.

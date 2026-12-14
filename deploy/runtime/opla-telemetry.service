@@ -1,0 +1,23 @@
+[Unit]
+Description=OPLA Security Lab telemetry collector
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/opla/monitoring
+Environment=OPLA_INTERFACE=ens3
+Environment=OPLA_BPF_PIN=/sys/fs/bpf/opla-server
+Environment=OPLA_HTTP_ENDPOINT=http://127.0.0.1:8081/
+ExecStart=/usr/bin/python3 /opt/opla/monitoring/local-bridge.py --host "shalashovzk" --interval 5
+Restart=on-failure
+RestartSec=5
+UMask=0027
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/opla-telemetry /var/log/opla
+
+[Install]
+WantedBy=multi-user.target

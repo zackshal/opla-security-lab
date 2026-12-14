@@ -1,0 +1,29 @@
+{
+  "python3": {
+    "command": [
+      "python3",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "Python 3.13.5\n",
+    "stderr": ""
+  },
+  "clang": {
+    "command": [
+      "clang",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "Debian clang version 19.1.7 (3+b1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-19/bin\n",
+    "stderr": ""
+  },
+  "bpftool": {
+    "command": [
+      "bpftool",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "bpftool v7.5.0\nusing libbpf v1.5\nfeatures:\n",
+    "stderr": ""
+  }
+}

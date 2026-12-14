@@ -1,0 +1,196 @@
+{
+  "status": "BLOCKED",
+  "event_lifecycle": "PASS",
+  "action_delivery": "BLOCKED",
+  "scope": "synthetic existing-runtime",
+  "run_id": "e91e5f042038",
+  "cleanup": "BLOCKED:RuntimeError",
+  "bridge_preflight": {
+    "rc": 0,
+    "stdout": "BRIDGE_PREFLIGHT=PASS\n",
+    "stderr": ""
+  },
+  "zabbix_sender_available": false,
+  "zabbix_sender_stderr": "",
+  "receiver_image": {
+    "inspect_rc": 0,
+    "identity": "sha256:380b709298526737283d2d4072afcea8c75f77fcc4e19d0a13039d34e9765c56",
+    "size": 44658981,
+    "manifest_sha256": "e72c3f999da38c84b41ff107d13029d57f358c55ae77a850e4cd24a083b687cd"
+  },
+  "zabbix_version": "7.0.19",
+  "host": "shalashovzk",
+  "hostid": "10673",
+  "itemid": "50307",
+  "key": "opla.synthetic.notification.e91e5f042038",
+  "item_spec": {
+    "type": 2,
+    "value_type": 4,
+    "status": 0,
+    "trapper_hosts": ""
+  },
+  "item_ready": true,
+  "item_ready_observed": {
+    "itemid": "50307",
+    "hostid": "10673",
+    "key_": "opla.synthetic.notification.e91e5f042038",
+    "type": "2",
+    "value_type": "4",
+    "status": "0",
+    "trapper_hosts": ""
+  },
+  "triggerid": "25166",
+  "persistent_media_baseline": {
+    "count": 1,
+    "sha256": "8350454fce939b62f45ec2d25887f2cd49ad271c7be5bdc0c174c912493b8fc4"
+  },
+  "temporary_user": {
+    "userid": "4",
+    "username": "opla-synthetic-e91e5f042038"
+  },
+  "notification_objects": {
+    "mediatypeid": "73",
+    "actionid": "8",
+    "user": "temporary media restored after run"
+  },
+  "receiver": {
+    "status": "STARTED",
+    "container": "opla-synthetic-receiver-e91e5f042038",
+    "server_container": "fe186c0da5fc"
+  },
+  "problem_send": {
+    "method": "monitoring.bridge.protocol",
+    "rc": 0,
+    "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000041\"}\n",
+    "stderr": "",
+    "server_ack": {
+      "response": "success",
+      "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000041"
+    },
+    "accepted": true
+  },
+  "problem_send_attempts": [
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000034\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000034"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000036\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000036"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000035\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000035"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000035\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000035"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000031\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000031"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000044\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000044"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000038\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000038"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 0; failed: 1; total: 1; seconds spent: 0.000031\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 0; failed: 1; total: 1; seconds spent: 0.000031"
+      },
+      "accepted": false
+    },
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000041\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000041"
+      },
+      "accepted": true
+    }
+  ],
+  "problem_event": {
+    "eventid": "38",
+    "clock": "1797201850",
+    "value": "1"
+  },
+  "recovery_send": {
+    "method": "monitoring.bridge.protocol",
+    "rc": 0,
+    "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000041\"}\n",
+    "stderr": "",
+    "server_ack": {
+      "response": "success",
+      "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000041"
+    },
+    "accepted": true
+  },
+  "recovery_event": {
+    "eventid": "39",
+    "clock": "1797201852",
+    "value": "0"
+  },
+  "receiver_receipt_error": "delivery receipt timeout",
+  "persistent_media_restored": true
+}

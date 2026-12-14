@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-13T19:45:49.550062+00:00",
+  "scope": "offline/local evidence; no VM, sudo, network, service or ens1 mutation",
+  "commit": "e91fe08b46b4721396d262207fbe4d1016e9cb81",
+  "git_dirty": true,
+  "offline_acceptance": "PASS",
+  "component_functional_acceptance": "PASS within recorded checks",
+  "full_live_acceptance": "BLOCKED",
+  "live_status": "NOT TESTED",
+  "artifacts": [
+    {
+      "path": "git.json",
+      "size": 1166,
+      "sha256": "682293792fe377e32126c7d759ef20821ce1d6adce8bdcc0d2fec02a3b9c9fdf"
+    },
+    {
+      "path": "runtime.json",
+      "size": 21080,
+      "sha256": "d2708b64ffb2c6b5e93590e8b328ee0f63e7a5155f976c83d443c250bba71e1f"
+    },
+    {
+      "path": "tests.json",
+      "size": 1908,
+      "sha256": "cb8f2fa9b0a08353650dd631adf5fefef3efea3cdd9f1d23c6ec6076ecd0b0c5"
+    },
+    {
+      "path": "versions.json",
+      "size": 583,
+      "sha256": "cd8948b5d6b68050a8acbd437f47399211f77ed59882a889bce05376b1718a3a"
+    }
+  ]
+}

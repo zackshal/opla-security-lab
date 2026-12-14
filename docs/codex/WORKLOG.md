@@ -309,3 +309,31 @@ blockers. Architect: preserve PostgreSQL/Apache2/Exim4/Greenbone and choose one
 telemetry context; separate monitoring host/volume is the non-disruptive option.
 QA: structural/docs/fixture checks PASS; evidence verifier correctly BLOCKED.
 No live operation or package/image transfer occurred.
+
+## Wave 3.2 architecture decision — 2026-12-14
+
+Created ADR-001 for the provisionally selected dedicated monitoring host. It
+defines proposed 4 vCPU/8 GiB/80 GiB capacity, persistent storage, provenance,
+ownership, isolation, telemetry, backup and rollback gates. No implementation
+approval or installation authorization was inferred.
+
+## Wave 3.3 operator architecture approval — 2026-12-14
+
+The operator approved ADR-001 and selected the existing verified `opla-runtime`
+VM as the monitoring target; the separate-monitoring-host direction is
+superseded for this release. Architecture status is APPROVED and target
+identity/inventory are OPERATOR VERIFIED. Readiness remains NOT TESTED;
+implementation and installation remain unauthorized.
+2026-12-13 LIVE-RECEIPT-RECONCILIATION: accepted operator receipts without
+rerunning successful checks. Guest Compose Docker 26.1.5/Compose 2.26.1-4 is
+healthy, web/API returned 200/7.0.19, provisioning created 49 items, and
+`monitoring/local-bridge.py --once` exited 0 with a snapshot in
+`/var/log/opla/events.jsonl`. XDP is still `loaded=0, mode=off`; Suricata is
+absent; nginx remains untested because Apache2 owns TCP/80. Manifest and
+acceptance matrix were reconciled; FULL LIVE remains BLOCKED.
+
+2026-12-14 EXISTING-RUNTIME-ZABBIX-RECEIPT: operator-authenticated read-only
+acceptance passed. Zabbix 7.0.19, host shalashovzk/10673, existing OPLA
+dashboard 5 pages, and three sequential HTTP history values at 5-second
+intervals were confirmed. No dashboard recreation was performed; password was
+not persisted. Evidence: `release-artifacts/evidence/zabbix-dashboard-history-20261214.json`.

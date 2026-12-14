@@ -9,6 +9,23 @@ are permitted.
 
 ## Active
 
+- CURRENT-CYCLE-RESULT: `OFFLINE_ACCEPTANCE=PASS`;
+  `COMPONENT_FUNCTIONAL_ACCEPTANCE=PASS` в пределах выполненных проверок;
+  `FULL_LIVE_ACCEPTANCE=BLOCKED`. Полная многомашинная полигонная приёмка —
+  отдельный незавершённый эксплуатационный этап.
+
+- FINAL_LIVE_ACCEPTANCE-2026-12-13: correlation/incident processing completed
+  on safe synthetic data (29 correlator tests PASS; 28 service-process tests
+  PASS; zero failures/errors/skips). Existing `ci/live/verify-evidence.py`
+  returned BLOCKED because the mandatory preflight, lifecycle, before/after and
+  client-continuity bundle is absent. FULL_LIVE_ACCEPTANCE remains BLOCKED.
+
+- WAVE-3.3-MONITORING-PLACEMENT-2026-12-14: operator approved ADR-001 and
+  selected the existing verified `opla-runtime` VM. The separate-monitoring-host
+  direction is superseded for this release. Target identity/inventory are
+  operator-verified; readiness, package delivery and installation remain
+  untested/unauthorized.
+
 - ACCEPTANCE-EXECUTION-2026-12-14: local safe checks completed. Compose YAML
   parse PASS (exit 0); Docker Compose command unavailable (exit 1); package
   provenance manifest absent; live manifest BLOCKED with 0 artifacts. Synthetic
@@ -37,6 +54,11 @@ are permitted.
   package metadata PARTIAL, image tags mutable, storage/image overhead unknown,
   and host/guest service ownership preserved. QA checks PASS; no installation,
   pull, restart or live test performed.
+
+- WAVE-3.2-MONITORING-HOST-ADR-2026-12-14: dedicated monitoring host
+  provisionally selected; ADR-001 records proposed capacity, storage,
+  provenance, ownership, isolation and rollback gates. Status: READY FOR
+  OPERATOR REVIEW; implementation/install authorization not granted.
 
 - FINAL-RELEASE-ORCHESTRATION-2026-12-14: current published HEAD verified as
   `7a8baa7e59764a90ddddc1da923a954d37b14061`. REC-01 external terminal log/MKV
@@ -341,3 +363,19 @@ are permitted.
   reported `ens1 UP 192.168.78.10/24`, and both `networking` and `ssh` were
   active. This is partial runtime readiness only; component, isolation,
   recovery and full acceptance checks remain outstanding.
+- OPLA-RUNTIME-COMPONENTS-01: owner-host evidence records successful offline
+  installation of 33 packages from the local bundle, `LOCAL_PACKAGE_CHECK=PASS`,
+  `DOCKER_COMPOSE_INSTALL=PASS`, Docker Compose `2.26.1-4`, and active
+  `docker`, `containerd`, `ssh`, `apache2`, and PostgreSQL services. Guest root
+  reported 4.6 GiB free afterward. Docker workload, isolation and recovery
+  acceptance remain untested.
+## Runtime acceptance update — 2026-12-13
+
+- [x] Preserve Zabbix, HTTP and guest telemetry receipts: Compose health/API,
+  49 provisioned items, localhost 8080/10051, and local-bridge one-shot exit 0.
+- [ ] XDP live acceptance: obtain object identity, verifier, attach and bounded
+  counters; current snapshot is `loaded=0`, `mode=off`.
+- [ ] Suricata live acceptance: install/validate the approved package and
+  collect service plus benign EVE control-event evidence.
+- [ ] nginx live acceptance: validate a reviewed configuration on an approved
+  non-80 local port; preserve Apache2 TCP/80.

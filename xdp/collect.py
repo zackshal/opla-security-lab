@@ -5,6 +5,7 @@ import fcntl
 import http.client
 import time
 import os
+from urllib.parse import urlsplit
 from pathlib import Path
 import subprocess
 import sys
@@ -128,8 +129,14 @@ def scan_snapshot(status_path=Path('/run/opla-scan/status.json'),
 def full_snapshot():
     data = snapshot()
     # Это счётчики драйвера, а не гарантированное число пакетов до XDP.
+    interface = os.environ.get('OPLA_INTERFACE', 'ens3')
+    data['network_metrics_status'] = 'AVAILABLE'
     for key in ['rx_packets', 'rx_bytes']:
-        data[key] = int(Path('/sys/class/net', os.environ.get('OPLA_INTERFACE', 'ens3'), 'statistics', key).read_text())
+        try:
+            data[key] = int(Path('/sys/class/net', interface, 'statistics', key).read_text())
+        except (FileNotFoundError, ValueError, OSError):
+            data[key] = 'UNAVAILABLE'
+            data['network_metrics_status'] = 'UNAVAILABLE'
     data.update(http_probe())
     data.update(http_snapshot())
     data.update(ids_snapshot())
@@ -139,10 +146,14 @@ def full_snapshot():
 def http_probe():
     """Проверка внутри victim; внешнюю доступность с client измеряют отдельно."""
     started = time.monotonic_ns()
-    connection = http.client.HTTPConnection('127.0.0.1', 80, timeout=1)
+    endpoint = os.environ.get('OPLA_HTTP_ENDPOINT', 'http://127.0.0.1:80/')
+    parsed = urlsplit(endpoint)
+    if parsed.scheme != 'http' or parsed.hostname not in {'127.0.0.1', 'localhost'}:
+        raise ValueError('OPLA_HTTP_ENDPOINT must be local HTTP')
+    connection = http.client.HTTPConnection(parsed.hostname, parsed.port or 80, timeout=1)
     status = 0
     try:
-        connection.request('GET', '/')
+        connection.request('GET', parsed.path or '/')
         response = connection.getresponse()
         status = response.status
         response.read(4096)
@@ -187,7 +198,10 @@ def attachment_mode(link, program_id):
     raise ValueError('Режим прикреплённой программы не определён')
 
 def snapshot():
-    link=run('ip','-j','link','show','dev',os.environ.get('OPLA_INTERFACE', 'ens3'))[0].get('xdp',{})
+    try:
+        link=run('ip','-j','link','show','dev',os.environ.get('OPLA_INTERFACE', 'ens3'))[0].get('xdp',{})
+    except (subprocess.CalledProcessError, FileNotFoundError, IndexError, json.JSONDecodeError):
+        return dict(loaded=0,mode='off',xdp_scan_mode=0,**{k:0 for k in KEYS})
     active=bool(link) and link.get('attached', 'off') not in ('off', 0)
     if not active: return dict(loaded=0,mode='off',xdp_scan_mode=0,**{k:0 for k in KEYS})
     prog=run('bpftool','-j','prog','show','pinned',PIN+'/program')

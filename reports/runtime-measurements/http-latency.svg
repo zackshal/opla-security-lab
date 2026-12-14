@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="280"><text x="20" y="20">Real HTTP latency (ms); ens3 unavailable</text><rect x="80" y="157" width="80" height="63"/><text x="80" y="245">zabbix</text><rect x="260" y="220" width="80" height="0"/><text x="260" y="245">nginx</text></svg>

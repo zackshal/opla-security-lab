@@ -90,11 +90,11 @@ this readiness record.
 поэтапно и остановить при memory pressure; не объявлять готовность по наличию
 APT candidates.
 
-## Канонический порядок для текущего dedicated Debian 13 node
+## Канонический порядок для выбранного Debian 13 `opla-runtime` node
 
 1. Выполнить read-only host preflight и проверить checkpoint/rollback.
-2. Подтвердить dedicated host, data interface, BPF object digest и Docker
-   Compose.
+2. Подтвердить выбранный `opla-runtime`, data-interface contract, BPF object
+   digest и Docker Compose. Не создавать дополнительную VM.
 3. Использовать `ansible/site.yml` для Debian 13 с явным
    `opla_interface` для выделенного data-интерфейса. Не запускать
    `bin/prepare-image.sh` поверх существующей VM: он создаёт Debian 12 role
@@ -134,6 +134,14 @@ Greenbone untouched and place the OPLA monitoring Compose stack on a separate
 approved monitoring host/volume. If in-place deployment is chosen, use a
 container-local database volume, localhost-only Zabbix bindings, an explicitly
 approved nginx local port, and exactly one telemetry context.
+
+The operator selected the existing verified `opla-runtime` VM as the monitoring
+deployment target; the separate-monitoring-host direction is superseded for
+this release. See [ADR-001](adr-monitoring-host.md). The guest has 5.3 GiB
+free and must retain 2 GiB, leaving a theoretical 3.3 GiB envelope. Image,
+volume, database, log and temporary overhead are not measured. Implementation
+remains unauthorized pending its
+package/OCI provenance, storage, network, ownership and rollback gates.
 
 `ansible/playbooks/preflight.yml` и `ansible/playbooks/provision.yml` относятся
 к host lifecycle; `ansible/site.yml` — к dedicated security node. Они не

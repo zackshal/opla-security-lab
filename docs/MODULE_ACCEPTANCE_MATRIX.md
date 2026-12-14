@@ -45,6 +45,24 @@ OFFLINE/SYNTHETIC results cannot be promoted to LIVE VERIFIED without fresh
 operator receipts.
 | Release artifacts | reproducible bundle, approved digest, report artifacts | offline DOCX/PDF and release tests | operator sign-off against live manifest | PASS offline / MANUAL |
 
+## Zabbix event lifecycle acceptance — 2026-12-14
+
+| Criterion | Evidence | Status |
+|---|---|---|
+| Synthetic PROBLEM → RECOVERY lifecycle | events `34` → `35`, item `50300`, trigger `25159`, 2 s interval, 11 s duration; source receipt SHA-256 recorded in `docs/thesis/results.md` | `ZABBIX_EVENT_LIFECYCLE_ACCEPTANCE=PASS` |
+| Zabbix action execution and receiver receipt | No action/receiver receipt in the supplied run | `ZABBIX_ACTION_DELIVERY=NOT_TESTED` |
+| External Gmail SMTP delivery | External route remains blocked at TLS connection stage | `EXTERNAL_SMTP_DELIVERY=BLOCKED` |
+| Full multi-machine live acceptance | Mandatory live bundle and external delivery criteria remain incomplete | `FULL_LIVE_ACCEPTANCE=BLOCKED` |
+
+## Read-only defensive status receipt — 2026-12-14
+
+`make defensive-status` завершился с exit 0 и сохранил фактический receipt.
+XDP: `BLOCKED` (CAP_SYS_ADMIN/CAP_BPF/CAP_NET_ADMIN/CAP_PERFMON недоступны для
+полного probe), attach/load не выполнялись. Suricata ruleset: PASS, 6 правил,
+SHA-256 зафиксирован; offline `suricata -T` с временным writable log-dir и
+явным OPLA ruleset — PASS (`rc=0`). `ens1_touched=false`, изменения сети
+отсутствуют.
+
 ## Practical-work mapping
 
 PW-01 (stand/isolation/HTTP/XDP), PW-02 (threshold comparison), PW-03
@@ -118,3 +136,14 @@ manifest, and authorize execution of `ansible/site.yml` on the named guest.
 means only some layers are evidenced. `SYNTHETIC` means fixture or local mock
 execution. `MANUAL` means an operator must execute and attest it. `BLOCKED` and
 `NOT TESTED` are not release approval.
+
+## Existing-runtime authenticated receipt — 2026-12-14
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| Zabbix API and host identity | PASS: 7.0.19, `shalashovzk`, hostid `10673` | `release-artifacts/evidence/zabbix-dashboard-history-20261214.json` |
+| OPLA dashboard | PASS: one existing dashboard, five pages | same receipt |
+| Telemetry history | PASS: three sequential samples for `http.up`, `http.status`, `http.latency`, 5-second interval | same receipt |
+| Synthetic SMTP receiver | PASS: two local synthetic messages accepted | `synthetic-smtp-receipt-20261214.json` |
+| Zabbix automatic PROBLEM/RECOVERY | NOT TESTED | event/action receipt absent |
+| Gmail external delivery | BLOCKED | STARTTLS route unavailable on 465/587 |

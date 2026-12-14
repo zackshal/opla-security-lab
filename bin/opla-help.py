@@ -10,6 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs' / 'user-guide'
 
 SECTIONS = [
+    ('ЕДИНЫЙ ОПЕРАТОРСКИЙ ИНТЕРФЕЙС', [
+        ('start', 'Запустить выбранный существующий стенд; диски не пересоздаются'),
+        ('stop', 'Штатно остановить выбранный стенд; shared monitoring не останавливается'),
+        ('status', 'Read-only JSON-состояние репозитория и последнего collector snapshot'),
+        ('health', 'Read-only health check; отсутствующие данные остаются NOT TESTED'),
+        ('dashboard', 'Показать URL Zabbix и навигацию по OPLA dashboard'),
+        ('test', 'Запустить переносимые offline tests и documentation checks'),
+        ('evidence', 'Создать отдельный локальный evidence run с manifest и SHA-256'),
+        ('report', 'Создать report-only evidence receipt без live probes'),
+    ]),
     ('НАЧАЛО РАБОТЫ', [
         ('bootstrap', 'Скачать и проверить base image; не устанавливает host packages'),
         ('install', 'Установить команду opla для текущего пользователя'),

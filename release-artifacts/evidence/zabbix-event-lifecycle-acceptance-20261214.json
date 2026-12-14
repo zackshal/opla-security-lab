@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "criterion": "ZABBIX_EVENT_LIFECYCLE_ACCEPTANCE",
+  "source_receipt": "zabbix-notifications-acceptance.json",
+  "source_receipt_sha256": "4d13cd4d4b0a272e575e787549e490e9cea308cbb311b7b3653f23028571eaf3",
+  "zabbix_version": "7.0.19",
+  "host": "shalashovzk",
+  "hostid": "10673",
+  "itemid": "50300",
+  "triggerid": "25159",
+  "problem": {"eventid": "34", "clock": "1797197421", "accepted_attempt": 3},
+  "recovery": {"eventid": "35", "clock": "1797197423", "accepted_attempt": 1},
+  "event_interval_seconds": 2,
+  "duration_seconds": 11,
+  "bridge_protocol": "PASS",
+  "cleanup": "PASS",
+  "ZABBIX_ACTION_DELIVERY": "NOT_TESTED",
+  "EXTERNAL_SMTP_DELIVERY": "BLOCKED",
+  "FULL_LIVE_ACCEPTANCE": "BLOCKED",
+  "evidence_class": "LIVE_SYNTHETIC_ZABBIX_EVENT_LIFECYCLE"
+}

@@ -1,0 +1,5 @@
+{
+  "commit": "e91fe08b46b4721396d262207fbe4d1016e9cb81",
+  "dirty": true,
+  "status": "M  .agent-kit/STATE.md\nM  BLOCKERS.md\n M Makefile\n M README.md\nM  TASKS.md\n M ansible/site.yml\n M ansible/templates/opla-telemetry.service.j2\n M bin/opla-help.py\nA  docs/adr-monitoring-host.md\nM  docs/codex/WORKLOG.md\nM  docs/deployment.md\n M monitoring/README.md\n M monitoring/local-bridge.py\n M xdp/collect.py\n?? SHA256SUMS\n?? bin/deploy-runtime.py\n?? bin/export-runtime-measurements.py\n?? bin/opla-dashboard.py\n?? bin/opla-evidence.py\n?? bin/opla-health.py\n?? bin/opla-runtime.py\n?? bin/runtime-series.py\n?? deploy/runtime/\n?? docs/downloaded-vm-inventory-2026-12-10.md\n?? docs/evidence/author-verification-20261031.md\n?? docs/evidence/image-inventory-2026-12-10.json\n?? docs/evidence/local-verification-2026-10-31.md\n?? docs/evidence/opla-candidate-readonly-2026-12-11.json\n?? docs/live-scope-audit-lab.json\n?? docs/stand-passport-2026-12-10.md\n?? dwarves_1.30-1_all.deb\n?? libdw1t64_0.192-4_amd64.deb\n?? pahole_1.30-1_amd64.deb\n?? release-artifacts/evidence/\n?? reports/\n?? tests/test_existing_runtime.py\n?? \"tore acceptance\\\"q\"\n"
+}

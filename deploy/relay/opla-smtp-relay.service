@@ -1,0 +1,26 @@
+[Unit]
+Description=OPLA restricted Gmail SMTP relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opla-relay
+Group=opla-relay
+ExecStart=/usr/bin/python3 /usr/local/lib/opla/opla-smtp-relay.py
+WorkingDirectory=/var/lib/opla-smtp-relay
+Environment=OPLA_RELAY_CONFIG=%d/relay.json
+StandardOutput=journal
+StandardError=journal
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/opla-smtp-relay /var/log/opla-smtp-relay
+ConfigurationDirectory=opla-smtp-relay
+LoadCredential=relay.json:/etc/opla-smtp-relay/config.json
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "opla_image_inventory",
+  "captured_at_utc": "2026-12-09T22:24:21Z",
+  "mode": "READ_ONLY_PREPARATION",
+  "live_status": "NOT TESTED",
+  "command": "qemu-img info --output=json /mnt/data/Virtualization/ISO/*.qcow2",
+  "qemu_img": "qemu-img version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "images": [
+    {
+      "path": "/mnt/data/Virtualization/ISO/debian_slave.qcow2",
+      "format": "qcow2",
+      "virtual_size": 8589934592,
+      "actual_size": 2936274944,
+      "backing_file": null,
+      "corrupt": false,
+      "assessment": "candidate only; guest OS not verified"
+    },
+    {
+      "path": "/mnt/data/Virtualization/ISO/ubuntu_docker.qcow2",
+      "format": "qcow2",
+      "virtual_size": 19327352832,
+      "actual_size": 8253145088,
+      "backing_file": null,
+      "corrupt": false,
+      "assessment": "not an OPLA role image; Ubuntu/Docker candidate"
+    },
+    {
+      "path": "/mnt/data/Virtualization/ISO/k8s-master.qcow2",
+      "format": "qcow2",
+      "virtual_size": 19327352832,
+      "actual_size": 12283215872,
+      "backing_file": "ubuntu_docker.qcow2",
+      "corrupt": false,
+      "assessment": "not an OPLA role image; Kubernetes derivative"
+    },
+    {
+      "path": "/mnt/data/Virtualization/ISO/k8s-worker1.qcow2",
+      "format": "qcow2",
+      "virtual_size": 19327352832,
+      "actual_size": 10045227008,
+      "backing_file": "ubuntu_docker.qcow2",
+      "corrupt": false,
+      "assessment": "not an OPLA role image; Kubernetes derivative"
+    },
+    {
+      "path": "/mnt/data/Virtualization/ISO/k8s-worker2.qcow2",
+      "format": "qcow2",
+      "virtual_size": 19327352832,
+      "actual_size": 10144710656,
+      "backing_file": "ubuntu_docker.qcow2",
+      "corrupt": false,
+      "assessment": "not an OPLA role image; Kubernetes derivative"
+    }
+  ],
+  "guest_os_probe": {
+    "command": "virt-cat -a <candidate> /etc/os-release",
+    "status": "NOT TESTED",
+    "result": "libguestfs/supermin exited with status 1 in the managed sandbox"
+  },
+  "opla_role_image_inventory": "No verified attacker/victim/client role images are present under the checkout images/ directory.",
+  "host_preflight_script": {
+    "path": "ci/live/host-preflight-opla.sh",
+    "sha256": "fa867b58f33cab16cc53adf02f2b5b0fb3003366b914f3d8984f82575827c7ff"
+  },
+  "limitations": [
+    "The host preflight has not yet been run in the owner host terminal.",
+    "No VM was launched, no overlay was created, and no existing domain or source image was modified."
+  ]
+}

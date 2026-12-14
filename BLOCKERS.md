@@ -1,5 +1,20 @@
 # OPLA blockers
 
+Текущий цикл разработки завершён со статусами:
+`OFFLINE_ACCEPTANCE=PASS`, `COMPONENT_FUNCTIONAL_ACCEPTANCE=PASS` в пределах
+выполненных проверок, `FULL_LIVE_ACCEPTANCE=BLOCKED`. Оставшийся blocker
+относится только к отдельной полной многомашинной эксплуатационной приёмке;
+verifier не ослаблялся, отсутствующие evidence не подменялись.
+
+## FINAL_LIVE_ACCEPTANCE — 2026-12-13
+
+- Correlation and incident registration are PASS SYNTHETIC only: 29 correlator
+  tests and 28 service-process acceptance tests passed; live retained-log
+  correlation is NOT TESTED.
+- `ci/live/verify-evidence.py --check live-acceptance-output` remains BLOCKED:
+  mandatory preflight, lifecycle, XDP/IDS before-after evidence and client
+  continuity artifacts are missing. FULL_LIVE_ACCEPTANCE=PASS is not justified.
+
 ## Current reconciliation — 2026-12-13
 
 ### ACTIVE
@@ -33,6 +48,12 @@
   Zabbix `alpine-7.0.19`) without digests. Image layers, volumes, database,
   logs and temporary overhead are not measured; `CONTAINER_STORAGE_READINESS`
   remains BLOCKED despite 5.3 GiB guest free space and the proposed 2 GiB reserve.
+- ADR-001 architecture is approved, but the operator selected the existing
+  verified `opla-runtime` VM instead of a separate monitoring VM for this
+  release. Target identity/inventory are operator-verified; package/OCI
+  provenance, container storage, service ownership, authentication, network
+  and rollback remain unmeasured or unresolved. See
+  `docs/adr-monitoring-host.md`.
 - The package source risk remains unresolved: Debian 12 image preparation writes
   an unpinned HTTP backports source. No change is made during feature freeze.
 
@@ -277,6 +298,15 @@ writable directory. No database or security policy was changed.
   host.
 
 ## Reconciled blocker classification — 2026-12-13
+
+### Runtime reconciliation — 2026-12-13
+
+Operator receipts now verify the guest Docker/Compose stack, localhost HTTP/API,
+Zabbix host provisioning (49 items) and `monitoring/local-bridge.py --once`
+delivery. These are not blockers. XDP remains blocked because the live snapshot
+reports `loaded=0`, `mode=off`; Suricata remains blocked because its service and
+control-event receipt are absent; nginx remains not tested and must use a port
+other than Apache2 TCP/80. FULL LIVE remains blocked.
 
 ### ACTIVE
 

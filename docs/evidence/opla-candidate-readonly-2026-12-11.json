@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "opla_candidate_readonly_inspection",
+  "captured_at_utc": "2026-12-11",
+  "mode": "READ_ONLY",
+  "live_status": "NOT TESTED",
+  "candidate": {
+    "path": "/mnt/data/Virtualization/ISO/debian_slave.qcow2",
+    "format": "qcow2",
+    "virtual_size_bytes": 8589934592,
+    "allocated_size_bytes": 2936274944,
+    "backing_chain": [],
+    "corrupt": false,
+    "sha256": "2bc2eb4d4a6db1390adcbbff9741dc3411c835999e5c3524461ec4ba460cbcaa",
+    "source_write": "NOT PERFORMED"
+  },
+  "guest_identity": {
+    "os": "Debian GNU/Linux 13.5",
+    "architecture": "x86_64",
+    "hostname": "shalashovzk",
+    "probe": "virt-inspector in owner host evidence",
+    "filesystem": "ext4 root with swap"
+  },
+  "host_observations": {
+    "available_memory": "approximately 7.6 GiB at inspection",
+    "free_storage": "approximately 171 GiB on /mnt/data",
+    "libvirt": "NOT TESTED: qemu:///system socket returned Operation not permitted"
+  },
+  "assessment": "CANDIDATE ACCEPTED FOR OPLA OVERLAY PREPARATION; guest tool/runtime readiness remains NOT TESTED",
+  "next_step": "Verify opla-lab isolation and resources, then create only the named opla-runtime overlay/domain"
+}

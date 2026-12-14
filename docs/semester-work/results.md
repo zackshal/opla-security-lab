@@ -1,0 +1,56 @@
+# Фактические результаты
+
+## Автоматизированные проверки
+
+`make check` завершился: **1093 tests, OK**. Это локальный offline gate и не
+является live-приёмкой. В исходном плане работ фигурировало число 1091; оно
+относится к предыдущему baseline. Два дополнительных регрессионных теста
+экспорта семестрового комплекта увеличили актуальный count до 1093. В отчёте
+используется фактический вывод текущего запуска, а не устаревший baseline.
+
+## Подтверждённые результаты
+
+| Объект | Результат | Evidence |
+|---|---|---|
+| XDP verifier | PASS: load и cleanup; без attach к `ens1` | `docs/evidence/live-observed-manifest-20261213.json`, defensive receipt |
+| Suricata ruleset | PASS: 6 правил; `suricata -T rc=0` в offline override | `release-artifacts/evidence/defensive-status.json` |
+| Zabbix | PASS: 7.0.19, hostid 10673, dashboard 5 pages | `zabbix-dashboard-history-20261214.json` |
+| Telemetry history | PASS: 3 значения `http.up`, `http.status`, `http.latency`; 5 секунд | тот же receipt |
+| Event lifecycle | PASS: PROBLEM 34 → RECOVERY 35; 2 секунды; cleanup PASS | `zabbix-event-lifecycle-acceptance-20261214.json` |
+| nginx identity | PASS в existing-runtime | runtime evidence |
+| absent `ens3` | `UNAVAILABLE`, без нулевой подмены | runtime receipt |
+
+## Не подтверждено
+
+`ZABBIX_ACTION_DELIVERY=NOT_TESTED`, `EXTERNAL_SMTP_DELIVERY=BLOCKED`,
+`FULL_LIVE_ACCEPTANCE=BLOCKED`. Эти статусы не изменяются документацией.
+
+График lifecycle: [zabbix-event-lifecycle-acceptance-20261214.svg](../../release-artifacts/evidence/zabbix-event-lifecycle-acceptance-20261214.svg).
+Экспорт измерений: [reports/runtime-measurements](../../reports/runtime-measurements/).
+
+## Разбор receipts
+
+`defensive-status.json` показывает PASS для проверки Suricata и шесть правил,
+но XDP feature probe остановлен до attach из-за отсутствующих capabilities.
+`zabbix-dashboard-history-20261214.json` подтверждает Zabbix 7.0.19, host
+`shalashovzk`, hostid `10673`, пять страниц dashboard и три последовательных
+sample для `http.up`, `http.status` и `http.latency` с интервалом пять секунд.
+
+Канонический lifecycle receipt подтверждает PROBLEM event 34 и RECOVERY event
+35, разделённые двумя секундами, cleanup прошёл. Более поздний запуск
+notifications harness отдельно получил events 38 и 39; он также завершил
+lifecycle, но не получил action receipt и зафиксировал `cleanup=BLOCKED:RuntimeError`;
+при этом persistent media были восстановлены. В
+`zabbix-notifications-acceptance.json` lifecycle также PASS, но
+`action_delivery=BLOCKED`: наличие событий не доказывает доставку сообщений.
+Это отрицательный результат исследования, который должен быть сохранён в
+семестровой работе.
+
+Локальные тесты подтверждают контракты кода и отрицательные ветви: неверные
+границы пакета, чужая attachment, неполный manifest, ownership conflict и
+ошибки ACK не должны превращаться в PASS. Они не измеряют throughput и не
+заменяют kernel verifier.
+
+Сводная диаграмма статусов: [acceptance-results.svg](figures/acceptance-results.svg)
+и экспорт PNG [acceptance-results.png](figures/acceptance-results.png).
+

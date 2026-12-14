@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "purpose": "Declarative plan only; not authorization",
+  "status": "BLOCKED_PENDING_OWNER_APPROVAL_AND_HOST_ACCESS",
+  "network_boundary": {
+    "libvirt_network": "audit-lab",
+    "bridge": "virbr177",
+    "cidr": "192.168.77.0/24",
+    "dhcp_range": "192.168.77.100-192.168.77.199",
+    "forwarding": false,
+    "excluded": ["host Wi-Fi", "home LAN", "NAT", "external bridge", "third-party systems"]
+  },
+  "machines": [
+    {
+      "name": "kali-audit",
+      "role": "operator and evidence collector",
+      "image": "kali-linux-2026.3-qemu-amd64.qcow2",
+      "interfaces": [{"network": "audit-lab", "count": 1}],
+      "checks": ["record domain XML/MAC/IP", "verify only audit-lab NIC", "verify tools and versions", "capture baseline hash"]
+    },
+    {
+      "name": "bwa-target",
+      "role": "intentionally vulnerable educational target",
+      "image": "OWASP Broken Web Apps split VMDK or verified overlay",
+      "interfaces": [{"network": "audit-lab", "count": 1}],
+      "checks": ["record domain XML/MAC/IP", "verify no external NIC", "verify snapshot/checkpoint", "verify HTTP/SSH only from audit-lab"]
+    }
+  ],
+  "allowed_checks": [
+    "virsh list/dominfo/dumpxml/net-dumpxml/net-dhcp-leases",
+    "guest version inventory",
+    "bounded TCP service reachability from kali-audit to bwa-target",
+    "nmap -sV against the explicitly assigned bwa-target address",
+    "offline report generation and SHA-256 manifest"
+  ],
+  "not_allowed_without_separate_approval": [
+    "exploit modules", "credential collection", "ARP spoofing", "MITM", "password cracking",
+    "RCE or persistence", "network changes", "BPF attach", "host firewall changes", "external targets"
+  ],
+  "expected_results": [
+    "both domains are explicitly assigned and running",
+    "each VM has exactly one NIC on audit-lab",
+    "no forwarding/NAT or external interface is present",
+    "bounded service inventory is reproducible and saved with timestamps/hashes"
+  ],
+  "recovery": [
+    "stop checks before any mutation",
+    "restore the pre-run snapshot/checkpoint of bwa-target",
+    "stop both domains",
+    "destroy only the explicitly assigned temporary overlay if owner-approved",
+    "verify audit-lab is inactive or unchanged and preserve evidence"
+  ],
+  "blockers": [
+    "owner-approved scope and rollback confirmation not recorded",
+    "current /dev/kvm and libvirt access unavailable in managed environment",
+    "current domain XML, leases, MAC/IP and snapshot state unverified"
+  ]
+}

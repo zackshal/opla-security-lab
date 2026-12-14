@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "authenticated existing-runtime read-only acceptance",
+  "zabbix_version": "7.0.19",
+  "host": "shalashovzk",
+  "hostid": "10673",
+  "dashboard_count": 1,
+  "dashboard_pages": 5,
+  "history_interval_seconds": 5,
+  "history": {
+    "http.up": {"count": 3, "three_sequential_values": true, "timestamps": [1797195966, 1797195971, 1797195976]},
+    "http.status": {"count": 3, "three_sequential_values": true, "timestamps": [1797195966, 1797195971, 1797195976]},
+    "http.latency": {"count": 3, "three_sequential_values": true, "timestamps": [1797195966, 1797195971, 1797195976]}
+  },
+  "password_saved": false,
+  "dashboard_modified": false
+}

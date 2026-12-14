@@ -15,6 +15,9 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 
 [Начать работу](#быстрый-старт) · [Методичка](docs/methodology.md) ·
 [Документация](docs/README.md) · [Статус проверки](#проверки-и-статус) ·
+[Единая лабораторная работа](docs/LAB_ASSIGNMENT.md) ·
+[Семестровая работа](docs/semester-work/README.md) ·
+[Итог реализации и приёмки](docs/IMPLEMENTATION_AND_ACCEPTANCE.md) ·
 [Что осталось до сдачи](docs/completion-checklist.md) ·
 [Преподавателю](docs/teacher-guide.md)
 
@@ -41,7 +44,7 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 фиксируются в [протоколе среды](docs/versions.md); бейджи CI относятся к
 соответствующим репозиториям и не доказывают синхронность GitHub и GitLab.
 
-> **Текущий offline gate (14.12.2026): 1068 тестов PASS, 0 SKIP.**
+> **Текущий offline gate (14.12.2026): 1093 теста PASS, 0 SKIP.**
 > `make ci-offline` завершился с exit 0; документация: 73 файла, 259 локальных
 > ссылки, 29 CLI-примеров, 0 ошибок. Это подтверждает offline-контракты и
 > синтетические fixtures, но не заменяет LIVE-приёмку VM, XDP, IDS и сервисов.
@@ -144,7 +147,7 @@ Suricata evidence и полный dashboard в этой исторической
 | eBPF/XDP | Defensive policy, build/load и rollback | [xdp](xdp/), [policy](xdp/scan-policy.py) / XDP tests | OFFLINE; LIVE NOT TESTED |
 | Suricata IDS/IPS | Rule/configuration validation и EVE contract | [Suricata](security/suricata/) / Suricata tests | OFFLINE; LIVE NOT TESTED |
 | nginx HTTP protection | Safe HTTP limits и 200/429 fixture | [nginx](security/nginx/) / HTTP tests | SYNTHETIC; LIVE NOT TESTED |
-| Zabbix monitoring | Items, triggers, dashboard и trapper | [monitoring](monitoring/) / monitoring tests | OFFLINE; LIVE NOT TESTED |
+| Zabbix monitoring | Items, triggers, dashboard и trapper | [monitoring](monitoring/) / `make zabbix-acceptance` | LIVE VERIFIED: 7.0.19, host 10673, dashboard 5 pages, 3 history samples / 5 s |
 | PostgreSQL | Database ownership и monitoring integration | [SQL](monitoring/sql/) / integration tests | OFFLINE; LIVE NOT TESTED |
 | Telemetry | Host-side и guest-local collector contexts | [bridge.py](monitoring/bridge.py), [local-bridge.py](monitoring/local-bridge.py) / `tests/test_monitoring.py` | OFFLINE; LIVE NOT TESTED |
 | Synthetic IDS events | Безопасные fixture events | [practical registry](docs/practical-work-registry.md) / fixture tests | SYNTHETIC |
@@ -154,7 +157,7 @@ Suricata evidence и полный dashboard в этой исторической
 | Backup/restore | Contracts, ownership и hash verification | [backup verifier](tools/verify-db-backup.sh) / backup tests | LIVE NOT TESTED |
 | GitHub/GitLab CI | Offline CI и deployment contracts | [.github](.github/), [ci](ci/) / CI tests | OFFLINE |
 | Hooks, skills, agents | Каноническая agent infrastructure | [.agent-kit](.agent-kit/), [.agents](.agents/), [.codex](.codex/) / structural check | OFFLINE |
-| Automated testing | Regression, syntax, packet и docs gates | [Makefile](Makefile) / `make ci-offline` | OFFLINE: 1068/0 |
+| Automated testing | Regression, syntax, packet и docs gates | [Makefile](Makefile) / `make check` | OFFLINE: 1093/0 |
 | Release acceptance | Matrix, runbook, reports и artifacts | [acceptance matrix](docs/MODULE_ACCEPTANCE_MATRIX.md), [runbook](docs/DEMONSTRATION_RUNBOOK.md) / release checks | PARTIAL; LIVE NOT TESTED |
 
 Подробные команды и ограничения каждого пункта приведены в [каталоге
@@ -284,6 +287,24 @@ opla ids status
 сборщика для одного lab не запускаются. Подтверждённый SSH-интерфейс не
 назначается data-интерфейсом автоматически.
 
+Для повседневной демонстрации доступны единые команды из корня репозитория:
+
+```bash
+make start      # штатно запустить выбранный существующий стенд
+make status     # read-only состояние и свежесть collector snapshot
+make health     # JSON health; отсутствующие данные остаются NOT TESTED
+make dashboard  # навигация к Zabbix и локальным материалам
+make test       # переносимые offline-тесты
+make evidence   # отдельный evidence run с manifest и SHA-256
+make report     # отчёт по последнему фактическому evidence run
+make stop       # штатно остановить стенд
+```
+
+`make evidence` не выполняет live probes, не требует `sudo` и не затрагивает
+`ens1` или работающие службы. Каталоги находятся в
+`release-artifacts/evidence/runs/`; live acceptance остаётся `BLOCKED`, пока
+не собраны обязательные многомашинные receipts.
+
 **5. Выполните конечный сценарий.**
 
 ```bash
@@ -354,7 +375,7 @@ make docs
 
 | Проверка | Результат | Граница подтверждения |
 |---|---|---|
-| Основной набор | 1068 PASS, 0 SKIP | Последний операторский `make ci-offline` на текущем дереве |
+| Основной набор | 1093 PASS, 0 SKIP | Последний локальный `make check` на текущем дереве |
 | Жизненный цикл | 118 тестов прошли | Подмножество основного набора, не дополнительные 118 |
 | C packet harness | PASS | Проверка логики пакетов вне ядра |
 | Документы | Проверены ссылки, примеры CLI и сборка PDF | Не подтверждает выполнение команд на стенде |

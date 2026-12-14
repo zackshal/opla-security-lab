@@ -1,0 +1,54 @@
+{
+  "timestamp": 1797197973,
+  "scope": "read-only component status",
+  "network_changes": false,
+  "ens1_touched": false,
+  "xdp": {
+    "status": "BLOCKED",
+    "command": [
+      "/usr/sbin/bpftool",
+      "feature",
+      "probe",
+      "kernel"
+    ],
+    "rc": 255,
+    "stdout": "",
+    "stderr": "Error: missing CAP_SYS_ADMIN, CAP_BPF, CAP_NET_ADMIN, CAP_PERFMON, required for full feature probing; run as root or use 'unprivileged'\n",
+    "attach_or_load": "NOT_PERFORMED",
+    "source": "xdp/xdp_ddos_protect.c",
+    "source_sha256": "abfe57194ca90c84a51e20739c04470cebbb9aee1186826eb1512af5c687b0bb"
+  },
+  "suricata": {
+    "status": "PASS",
+    "ruleset": "security/suricata/opla.rules",
+    "ruleset_sha256": "b5fc2d14dd80995c20996645e8f5e6801b8dcbab25065d6a23794db0520cc581",
+    "rule_count": 6,
+    "config_test": {
+      "status": "PASS",
+      "command": [
+        "/usr/bin/suricata",
+        "-T",
+        "-c",
+        "/etc/suricata/suricata.yaml",
+        "-S",
+        "/home/k3rnel_co0n/projects/opla-security-lab/security/suricata/opla.rules",
+        "--set",
+        "default-log-dir=/tmp/opla-suricata-check-ml7kcskc"
+      ],
+      "rc": 0,
+      "stdout": "i: suricata: This is Suricata version 7.0.10 RELEASE running in SYSTEM mode\ni: suricata: Configuration provided was successfully loaded. Exiting.\n",
+      "stderr": ""
+    },
+    "service_mutation": "NOT_PERFORMED",
+    "binary": {
+      "status": "PASS",
+      "command": [
+        "/usr/bin/suricata",
+        "--build-info"
+      ],
+      "rc": 0,
+      "stdout": "sc:                      yes\n  Install suricata-update:                 no, not bundled\n\n  Profiling enabled:                       no\n  Profiling locks enabled:                 no\n  Profiling rules enabled:                 no\n\n  Plugin support (experimental):           yes\n  DPDK Bond PMD:                           yes\n\nDevelopment settings:\n  Coccinelle / spatch:                     no\n  Unit tests enabled:                      no\n  Debug output enabled:                    no\n  Debug validation enabled:                no\n  Fuzz targets enabled:                    no\n\nGeneric build parameters:\n  Installation prefix:                     /usr\n  Configuration directory:                 /etc/suricata/\n  Log directory:                           /var/log/suricata/\n\n  --prefix                                 /usr\n  --sysconfdir                             /etc\n  --localstatedir                          /var\n  --datarootdir                            /usr/share\n\n  Host:                                    x86_64-pc-linux-gnu\n  Compiler:                                gcc (exec name) / g++ (real)\n  GCC Protect enabled:                     yes\n  GCC march native enabled:                no\n  GCC Profile enabled:                     no\n  Position Independent Executable enabled: no\n  CFLAGS                                   -g -O2 -Werror=implicit-function-declaration -ffile-prefix-map=/build/reproducible-path/suricata-7.0.10=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fPIC -std=c11 -I/usr/include/dpdk -I/usr/include/dpdk/../x86_64-linux-gnu/dpdk -include rte_config.h -march=corei7 -mrtm -I/usr/include/x86_64-linux-gnu -I/usr/include/libnl3 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include  -I${srcdir}/../rust/gen -I${srcdir}/../rust/dist\n  PCAP_CFLAGS                               -I/usr/include\n  SECCFLAGS                                -fstack-protector -D_FORTIFY_SOURCE=2 -Wformat -Wformat-security\n",
+      "stderr": ""
+    }
+  }
+}

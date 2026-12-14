@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import re
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from runtime_config import ZABBIX_API_URL
 
 spec = importlib.util.spec_from_file_location('opla_setup_mail', Path(__file__).with_name('setup.py'))
 setup = importlib.util.module_from_spec(spec)
@@ -77,24 +79,38 @@ def main():
     p.add_argument('--config', type=Path, required=True)
     p.add_argument('--apply', action='store_true')
     p.add_argument('--api-password-env', action='store_true')
+    p.add_argument('--api-url', default=ZABBIX_API_URL)
+    p.add_argument('--zabbix-user')
     a = p.parse_args()
     st = a.config.stat()
     if st.st_uid != os.getuid() or st.st_mode & 0o077:
         p.error('Configuration must be owned by current user with mode 0600')
-    c = validate(json.loads(a.config.read_text()))
+    try:
+        c = validate(json.loads(a.config.read_text()))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print('BLOCKED: invalid mail configuration: ' + str(exc), file=sys.stderr); return 2
     if not a.apply:
         print(json.dumps({'recipient': c['recipient'], 'smtp': c['server'], 'action': 'dry run; add --apply'}))
         return
-    api = setup.API('http://127.0.0.1:8080/api_jsonrpc.php')
-    if not api.call('apiinfo.version', {}).startswith('7.0.'):
-        p.error('Zabbix 7.0 required')
-    user = 'Admin' if a.api_password_env else (input('Zabbix administrator [Admin]: ').strip() or 'Admin')
-    password = os.environ.pop('ZABBIX_PASSWORD') if a.api_password_env else getpass.getpass('Zabbix password: ')
-    api.auth = api.call('user.login', {'username': user, 'password': password})
     try:
-        print(json.dumps(configure(api, c)))
+        api = setup.API(a.api_url)
+        version = api.call('apiinfo.version', {}, timeout=5)
+        if not str(version).startswith('7.0.'):
+            raise RuntimeError('Zabbix 7.0 required')
+        user = a.zabbix_user or ('Admin' if a.api_password_env else (input('Zabbix administrator [Admin]: ').strip() or 'Admin'))
+        password = os.environ.pop('ZABBIX_PASSWORD') if a.api_password_env else getpass.getpass('Zabbix password: ')
+        api.auth = api.call('user.login', {'username': user, 'password': password}, timeout=10)
+    except (OSError, ValueError, RuntimeError, EOFError, KeyboardInterrupt) as exc:
+        print('BLOCKED: Zabbix API/authentication unavailable: ' + str(exc), file=sys.stderr); return 2
+    try:
+        print(json.dumps(dict(configure(api, c), zabbix_version=version)))
+        return 0
     finally:
-        api.call('user.logout', [])
+        try: api.call('user.logout', [], timeout=5)
+        except Exception: pass
 
 if __name__ == '__main__':
-    main()
+    try: raise SystemExit(main())
+    except Exception as exc:
+        print('BLOCKED: notification configuration failed: '+str(exc), file=sys.stderr)
+        raise SystemExit(2)
