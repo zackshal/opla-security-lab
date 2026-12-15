@@ -92,6 +92,10 @@ semester-package:
 delivery:
   stage: package
   needs:
+    - job: portable
+      artifacts: false
+    - job: configuration
+      artifacts: false
     - job: bpf-build
       artifacts: true
   script:
@@ -157,6 +161,8 @@ deploy-staging:
     - job: bpf-build
       artifacts: true
     - job: delivery
+      artifacts: false
+    - job: semester-package
       artifacts: false
   rules:
     - if: '$OPLA_DEPLOY_ENABLED == "1" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'

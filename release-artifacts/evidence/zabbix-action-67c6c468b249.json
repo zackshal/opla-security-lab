@@ -1,0 +1,207 @@
+{
+  "status": "PASS",
+  "event_lifecycle": "PASS",
+  "action_delivery": "PASS",
+  "scope": "synthetic existing-runtime",
+  "run_id": "67c6c468b249",
+  "cleanup": "PASS",
+  "bridge_preflight": {
+    "rc": 0,
+    "stdout": "BRIDGE_PREFLIGHT=PASS\n",
+    "stderr": ""
+  },
+  "zabbix_sender_available": false,
+  "zabbix_sender_stderr": "",
+  "api_channel": "private SSH socket -> VM 127.0.0.1:8080",
+  "zabbix_version": "7.0.19",
+  "receiver_image": {
+    "inspect_rc": 0,
+    "identity": "sha256:380b709298526737283d2d4072afcea8c75f77fcc4e19d0a13039d34e9765c56",
+    "size": 44658981,
+    "manifest_sha256": "e72c3f999da38c84b41ff107d13029d57f358c55ae77a850e4cd24a083b687cd"
+  },
+  "host": "shalashovzk",
+  "hostid": "10673",
+  "itemid": "50311",
+  "key": "opla.synthetic.notification.67c6c468b249",
+  "item_spec": {
+    "type": 2,
+    "value_type": 4,
+    "status": 0,
+    "trapper_hosts": ""
+  },
+  "item_ready": true,
+  "item_ready_observed": {
+    "itemid": "50311",
+    "hostid": "10673",
+    "key_": "opla.synthetic.notification.67c6c468b249",
+    "type": "2",
+    "value_type": "4",
+    "status": "0",
+    "trapper_hosts": ""
+  },
+  "synthetic_priority": 1,
+  "event_name": "Synthetic check 67c6c468b249",
+  "triggerid": "25170",
+  "route_checks": [
+    {
+      "actionid": "7",
+      "evaltype": "1",
+      "conditions": [
+        {
+          "conditiontype": "4",
+          "operator": "5"
+        },
+        {
+          "conditiontype": "0",
+          "operator": "0"
+        }
+      ],
+      "excluded_by_conditiontype": "4"
+    },
+    {
+      "actionid": "8",
+      "evaltype": "0",
+      "conditions": [
+        {
+          "conditiontype": "3",
+          "operator": "2"
+        }
+      ],
+      "excluded_by_conditiontype": "3"
+    }
+  ],
+  "persistent_media_baseline": {
+    "count": 1,
+    "sha256": "8350454fce939b62f45ec2d25887f2cd49ad271c7be5bdc0c174c912493b8fc4"
+  },
+  "groupid": "15",
+  "mediaid": "75",
+  "temporary_user": {
+    "userid": "6",
+    "username": "opla-synthetic-67c6c468b249"
+  },
+  "notification_objects": {
+    "mediatypeid": "75",
+    "actionid": "10",
+    "userid": "6"
+  },
+  "receiver_source_sha256": "75209e2cc26db00d23461e54fdea17973aac72f302c73c65dabd194155e18d60",
+  "receiver": {
+    "id": "c3419ec411723cd1415fe5f001ca6f801c383706ce0fe7ca446070073acacb4b",
+    "server_container": "fe186c0da5fc",
+    "stages": [
+      "READY",
+      "CONNECTED",
+      "HELO",
+      "MAIL",
+      "RCPT",
+      "DATA",
+      "ACCEPTED",
+      "QUIT",
+      "CONNECTED",
+      "HELO",
+      "MAIL",
+      "RCPT",
+      "DATA",
+      "ACCEPTED",
+      "QUIT"
+    ]
+  },
+  "problem_send": {
+    "method": "monitoring.bridge.protocol",
+    "rc": 0,
+    "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000071\"}\n",
+    "stderr": "",
+    "server_ack": {
+      "response": "success",
+      "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000071"
+    },
+    "accepted": true
+  },
+  "problem_send_attempts": [
+    {
+      "method": "monitoring.bridge.protocol",
+      "rc": 0,
+      "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000071\"}\n",
+      "stderr": "",
+      "server_ack": {
+        "response": "success",
+        "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000071"
+      },
+      "accepted": true
+    }
+  ],
+  "problem_event": {
+    "eventid": "47",
+    "clock": "1797354749",
+    "value": "1"
+  },
+  "alerts": {
+    "PROBLEM": [
+      {
+        "alertid": "11",
+        "actionid": "10",
+        "eventid": "47",
+        "userid": "6",
+        "mediatypeid": "75",
+        "clock": "1797354746",
+        "status": "1",
+        "subject": "OPLA 67c6c468b249 PROBLEM 47",
+        "error": "",
+        "retries": "0"
+      }
+    ],
+    "RECOVERY": [
+      {
+        "alertid": "12",
+        "actionid": "10",
+        "eventid": "48",
+        "userid": "6",
+        "mediatypeid": "75",
+        "clock": "1797354748",
+        "status": "1",
+        "subject": "OPLA 67c6c468b249 RECOVERY 48",
+        "error": "",
+        "retries": "0"
+      }
+    ]
+  },
+  "smtp_receipts": [
+    {
+      "timestamp": 1797354746.29786,
+      "synthetic_marker": true,
+      "bytes": 379,
+      "run_id": "67c6c468b249",
+      "phase": "PROBLEM",
+      "eventid": "47"
+    },
+    {
+      "timestamp": 1797354748.3057728,
+      "synthetic_marker": true,
+      "bytes": 380,
+      "run_id": "67c6c468b249",
+      "phase": "RECOVERY",
+      "eventid": "48"
+    }
+  ],
+  "recovery_send": {
+    "method": "monitoring.bridge.protocol",
+    "rc": 0,
+    "stdout": "{\"response\":\"success\",\"info\":\"processed: 1; failed: 0; total: 1; seconds spent: 0.000220\"}\n",
+    "stderr": "",
+    "server_ack": {
+      "response": "success",
+      "info": "processed: 1; failed: 0; total: 1; seconds spent: 0.000220"
+    },
+    "accepted": true
+  },
+  "recovery_event": {
+    "eventid": "48",
+    "clock": "1797354752",
+    "value": "0"
+  },
+  "output": "release-artifacts/evidence/zabbix-action-67c6c468b249.json",
+  "persistent_media_unchanged": true,
+  "cleanup_errors": []
+}

@@ -67,21 +67,33 @@ def check_routes(api, hostid, triggerid, evidence=None, *, event_name=None):
         else:
             raise RuntimeError('Cannot exclude existing notification action '+action['actionid'])
 
+def safe_alert_error(raw):
+    if not raw:
+        return ''
+    if re.search(r'(?i)password|passwd|authorization|token|secret|credential|bearer|auth\s+(plain|login)', raw):
+        return 'Authentication detail withheld'
+    raw = re.sub(r'\S+@\S+|https?://\S+|[A-Za-z0-9+/=_-]{24,}', '[redacted]', raw)
+    return ' '.join(raw.split())[:300]
+
 def delivery(api, docker, receipt, phase, deadline):
     event = receipt[phase.lower()+'_event']
     ids = receipt['notification_objects']
     subject = f"OPLA {receipt['run_id']} {phase} {event['eventid']}"
     while time.monotonic() < deadline:
         alerts = api.call('alert.get', {'actionids':[ids['actionid']],
-            'output':['alertid','actionid','eventid','userid','mediatypeid','clock','status','subject']}, timeout=5)
-        rows = [r for r in alerts if r['subject']==subject and
+            'output':['alertid','actionid','eventid','userid','mediatypeid','clock','status','subject','error','retries']}, timeout=5)
+        rows = [dict(r,error=safe_alert_error(r.get('error'))) for r in alerts if r['subject']==subject and
                 all(r[k]==ids[k] for k in ('actionid','userid','mediatypeid'))]
         receipt.setdefault('alerts',{})[phase] = rows
         logs = docker('logs', receipt['receiver']['id'])
+        receipt['receiver']['stages'] = [s for s in logs.splitlines() if s in
+            ('READY','CONNECTED','HELO','EHLO','MAIL','RCPT','DATA','QUIT','ACCEPTED')][-40:]
         messages = [json.loads(line)['smtp'] for line in logs.splitlines()
                     if line.startswith('{"smtp":')]
         receipt['smtp_receipts'] = messages
         if len(rows)>1 or any(str(r['status'])=='2' for r in rows):
+            receipt.setdefault('delivery_errors',{})[phase] = (
+                'duplicate alerts' if len(rows)>1 else rows[0]['error'] or 'Zabbix status 2 without detail')
             return False
         expected = ['PROBLEM'] if phase=='PROBLEM' else ['PROBLEM','RECOVERY']
         if rows and str(rows[0]['status'])=='1' and len(messages)==len(expected):
@@ -89,6 +101,7 @@ def delivery(api, docker, receipt, phase, deadline):
                        and m.get('eventid')==receipt[p.lower()+'_event']['eventid']
                        for p,m in zip(expected,messages))
         time.sleep(1)
+    receipt.setdefault('delivery_errors',{})[phase]='timeout waiting for matching alert and SMTP receipt'
     return False
 
 def persist(receipt):
@@ -272,6 +285,7 @@ s=socket.create_connection(("127.0.0.1",10051),5); s.close(); print("BRIDGE_PREF
       'hostgroup_rights':[{'id':groups[0]['groupid'],'permission':2}]})['usrgrpids'][0]
   receipt['groupid']=groupid
   media={'name':'TEMP OPLA synthetic SMTP receiver '+run_id,'type':0,'smtp_server':'127.0.0.1','smtp_port':25251,'smtp_email':'synthetic@opla.invalid','smtp_helo':'opla.synthetic','smtp_security':0,'smtp_verify_peer':0,'smtp_verify_host':0,'smtp_authentication':0,'message_format':0,'maxattempts':1,'attempt_interval':'1m'}
+  media['status']=0
   mediaid=api.call('mediatype.create',media)['mediatypeids'][0]
   temp_name='opla-synthetic-'+run_id; receipt['mediaid']=mediaid; temp_pass='Aa1!'+uuid.uuid4().hex
   temp_user=api.call('user.create',{'username':temp_name,'passwd':temp_pass,'name':'OPLA','surname':'Synthetic','roleid':role['roleid'],'usrgrps':[{'usrgrpid':groupid}],'medias':[{'mediatypeid':mediaid,'sendto':['receiver@opla.invalid'],'active':0,'severity':63,'period':'1-7,00:00-24:00'}]})

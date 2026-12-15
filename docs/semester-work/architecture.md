@@ -26,8 +26,7 @@ runtime использует подтверждённый SSH к `opla-runtime`;
 5. collector публикует только валидированные метрики.
 6. Zabbix хранит history, вычисляет trigger и отображает dashboard.
 
-Взаимодействие с уведомлениями ограничено synthetic lifecycle; автоматическая
-Zabbix action delivery в текущем комплекте не подтверждена двумя receipts.
+Action 10 автоматически доставил оба синтетических сообщения локальному приёмнику.
 
 Дополнительные схемы: [компоненты](figures/components.svg),
 [испытательный стенд](figures/test-stand.svg),

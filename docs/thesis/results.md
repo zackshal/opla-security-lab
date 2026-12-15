@@ -47,3 +47,22 @@ ET rules file; системные права и конфигурация не и
 Zabbix 7.0.19, host `shalashovzk`/`10673`, один dashboard из пяти страниц.
 Для `http.up`, `http.status` и `http.latency` получены timestamps
 `1797195966`, `1797195971`, `1797195976`.
+
+## Автоматические уведомления Zabbix 7.0.19
+
+`ZABBIX_ACTION_DELIVERY=PASS` для локального SMTP. Оператор выполнил
+`make notifications-acceptance` на рабочей копии 2ab87e7 с изменениями.
+Временный триггер 25170 вызвал Action 10. У обоих оповещений статус 1,
+число повторов 0. Оба SMTP-сеанса завершились ACCEPTED и QUIT.
+
+| Фаза | Event ID | Alert ID | Приём SMTP, Unix с | Байт |
+|---|---:|---:|---:|---:|
+| PROBLEM | 47 | 11 | 1797354746.29786 | 379 |
+| RECOVERY | 48 | 12 | 1797354748.3057728 | 380 |
+
+Между приёмами писем прошло 2,008 с. По часам событий интервал равен 3 с.
+Метки событий позже меток приёма, поэтому сквозную задержку по ним вычислить
+нельзя. Очистка прошла, проверенные постоянные media не изменились.
+Внешняя отправка и полная полигонная приёмка остаются BLOCKED.
+
+[Квитанция](../../release-artifacts/evidence/zabbix-action-67c6c468b249.json) · [SHA-256](../../release-artifacts/evidence/zabbix-action-67c6c468b249.json.sha256) · [CSV](../../release-artifacts/evidence/zabbix-action-67c6c468b249.csv)

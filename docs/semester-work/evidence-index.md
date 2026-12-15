@@ -8,7 +8,8 @@
 | Suricata ruleset | `release-artifacts/evidence/defensive-status.json`, `security/suricata/opla.rules` | offline | PASS |
 | Zabbix API/dashboard/history | `zabbix-dashboard-history-20261214.json` | existing-runtime | PASS |
 | PROBLEM/RECOVERY lifecycle | `zabbix-event-lifecycle-acceptance-20261214.json`, `.SHA256SUMS` | synthetic live | PASS |
-| SMTP action delivery | `zabbix-notifications-acceptance.json`; lifecycle PASS, receiver timeout, cleanup `BLOCKED:RuntimeError`, persistent media restored | synthetic existing-runtime | BLOCKED |
+| SMTP action delivery | `zabbix-action-67c6c468b249.json`, alerts 11/12 | synthetic existing-runtime | PASS |
+| Предыдущий запуск | `zabbix-notifications-acceptance.json`; lifecycle PASS, receiver timeout, cleanup `BLOCKED:RuntimeError`, persistent media restored | synthetic existing-runtime | BLOCKED |
 | Gmail STARTTLS | зафиксирован внешний TLS block | external | BLOCKED |
 | Полная приёмка | `ci/live/verify-evidence.py` существует, имеющийся набор помечен OPLA_DRY_RUN=1 | live | BLOCKED |
 | GitLab CI/CD | [Практика и результаты pipeline](../ci-cd-release-practices.md) | GitLab main e4f2f7d | FAILED |

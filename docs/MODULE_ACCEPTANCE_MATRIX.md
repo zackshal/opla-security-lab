@@ -50,7 +50,7 @@ operator receipts.
 | Criterion | Evidence | Status |
 |---|---|---|
 | Synthetic PROBLEM → RECOVERY lifecycle | events `34` → `35`, item `50300`, trigger `25159`, 2 s interval, 11 s duration; source receipt SHA-256 recorded in `docs/thesis/results.md` | `ZABBIX_EVENT_LIFECYCLE_ACCEPTANCE=PASS` |
-| Zabbix action execution and receiver receipt | No action/receiver receipt in the supplied run | `ZABBIX_ACTION_DELIVERY=NOT_TESTED` |
+| Zabbix action execution and receiver receipt | Action 10, alerts 11/12, run 67c6c468b249 | `ZABBIX_ACTION_DELIVERY=PASS` |
 | External Gmail SMTP delivery | External route remains blocked at TLS connection stage | `EXTERNAL_SMTP_DELIVERY=BLOCKED` |
 | Full multi-machine live acceptance | Mandatory live bundle and external delivery criteria remain incomplete | `FULL_LIVE_ACCEPTANCE=BLOCKED` |
 
@@ -145,5 +145,5 @@ execution. `MANUAL` means an operator must execute and attest it. `BLOCKED` and
 | OPLA dashboard | PASS: one existing dashboard, five pages | same receipt |
 | Telemetry history | PASS: three sequential samples for `http.up`, `http.status`, `http.latency`, 5-second interval | same receipt |
 | Synthetic SMTP receiver | PASS: two local synthetic messages accepted | `synthetic-smtp-receipt-20261214.json` |
-| Zabbix automatic PROBLEM/RECOVERY | NOT TESTED | event/action receipt absent |
+| Zabbix automatic PROBLEM/RECOVERY | PASS | local SMTP, events 47/48 |
 | Gmail external delivery | BLOCKED | STARTTLS route unavailable on 465/587 |

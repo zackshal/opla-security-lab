@@ -180,7 +180,7 @@ Suricata evidence и полный dashboard в этой исторической
 | QEMU/KVM и isolation | [deployment](docs/deployment.md), [topology](docs/figures/topology.svg) | `bin/lab-lifecycle.py`, `tests/test_lifecycle_artifacts.py` | LIVE NOT TESTED |
 | eBPF/XDP | [XDP guide](docs/user-guide/xdp.md) | `xdp/`, `tests/test_xdp_runtime_guard.py` | verifier/cleanup OPERATOR VERIFIED; attach BLOCKED |
 | Suricata и nginx | [security model](docs/security-model.md), [methodology](docs/methodology.md) | `security/`, `tests/` | Suricata offline; nginx identity OPERATOR VERIFIED |
-| Zabbix, PostgreSQL и telemetry | [monitoring](monitoring/README.md) | `monitoring/`, `tests/test_monitoring.py` | API/dashboard/history OPERATOR VERIFIED; action delivery NOT TESTED |
+| Zabbix, PostgreSQL и telemetry | [monitoring](monitoring/README.md) | `monitoring/`, `tests/test_monitoring.py` | API/dashboard/history OPERATOR VERIFIED; local action delivery PASS |
 | Events, correlation, incidents | [report](docs/DEMONSTRATION_REPORT.md) | `bin/opla-event-correlator.py`, `bin/opla-incident-report.py` | SYNTHETIC/OFFLINE |
 | Evidence SHA-256 | [evidence index](docs/evidence/README.md) | `security/evidence/`, `tests/` | OFFLINE |
 | Backup/restore | [backup guide](docs/backup-restore.md) | `tools/`, `tests/` | Contract only; LIVE NOT TESTED |
@@ -387,7 +387,7 @@ make docs
 ## Проверки и статус
 
 Автономные проверки охватывают локальный код. Для стенда отдельно учитываются
-подтверждённые события 34 и 35. Доставка двух писем через Action пока не подтверждена.
+подтверждённые события 34 и 35. Action 10 доставил оба письма для событий 47 и 48 локальному SMTP-приёмнику.
 
 | Проверка | Результат | Граница подтверждения |
 |---|---|---|

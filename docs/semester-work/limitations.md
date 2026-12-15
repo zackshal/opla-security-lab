@@ -9,8 +9,7 @@
    подтверждены в текущем комплекте.
 5. Suricata ruleset/config fixture подтверждены; live service/EVE traffic test
    остаются отдельным этапом.
-6. Zabbix API, dashboard и history подтверждены; автоматическое выполнение
-   action и два SMTP receiver receipts не подтверждены.
+6. Zabbix API, dashboard, history и две локальные доставки подтверждены.
    Последний notifications harness получил PROBLEM/RECOVERY, но receiver wait
    истёк, а его cleanup завершился `BLOCKED:RuntimeError`; persistent media
    baseline был восстановлен.

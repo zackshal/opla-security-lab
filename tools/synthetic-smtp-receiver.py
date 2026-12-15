@@ -4,11 +4,15 @@ import email, email.policy, re
 import argparse, json, socketserver, time
 class Handler(socketserver.StreamRequestHandler):
     def handle(self):
+        print('CONNECTED',flush=True)
         self.wfile.write(b'220 synthetic OPLA receiver\r\n'); data=b''; self.connection.settimeout(5)
         while True:
             line=self.rfile.readline(4096)
             if not line: return
             cmd=line.upper()
+            verb=cmd.split(None,1)[:1]
+            if verb and verb[0] in (b'EHLO',b'HELO',b'MAIL',b'RCPT',b'DATA',b'QUIT'):
+                print(verb[0].decode('ascii'),flush=True)
             if cmd.startswith((b'EHLO',b'HELO')): self.wfile.write(b'250 synthetic\r\n')
             elif cmd.startswith(b'MAIL') or cmd.startswith(b'RCPT'): self.wfile.write(b'250 ok\r\n')
             elif cmd.startswith(b'DATA'):
@@ -28,6 +32,7 @@ class Handler(socketserver.StreamRequestHandler):
                 self.server.receipts.append(row)
                 print(json.dumps({'smtp':row}),flush=True)
                 self.wfile.write(b'250 accepted\r\n')
+                print('ACCEPTED',flush=True)
             elif cmd.startswith(b'QUIT'): self.wfile.write(b'221 bye\r\n'); return
             else: self.wfile.write(b'250 ok\r\n')
 class Server(socketserver.TCPServer): allow_reuse_address=True

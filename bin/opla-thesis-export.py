@@ -26,7 +26,10 @@ def main():
         elif p.is_file(): paths.append(p)
     paths += [p for p in (ROOT/'release-artifacts/evidence/runs').glob('*/*') if p.is_file()]
     paths += [p for pattern in ('zabbix-event-lifecycle-acceptance-20261214.*', 'zabbix-notifications-acceptance.json', 'defensive-status.json') for p in (ROOT/'release-artifacts/evidence').glob(pattern) if p.is_file()]
-    paths=[p for p in paths if not any(x in str(p) for x in ('/.config/','/.env','credentials','notifications-runtime.json'))]
+    for suffix in ('json','json.sha256','csv'):
+        paths.append(ROOT/'release-artifacts/evidence'/('zabbix-action-67c6c468b249.'+suffix))
+    paths.extend([ROOT/'tools/synthetic-smtp-receiver.py', ROOT/'bin/opla-zabbix-notifications-acceptance.py'])
+    paths=[p for p in paths if not p.is_symlink() and not any(x in str(p) for x in ('/.config/','/.env','credentials','notifications-runtime.json'))]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     with tarfile.open(OUT,'w:gz') as t:
         for p in sorted(set(paths)): t.add(p,arcname=p.relative_to(ROOT))

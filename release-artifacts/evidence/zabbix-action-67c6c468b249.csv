@@ -1,0 +1,3 @@
+phase,event_id,event_epoch_s,action_id,alert_id,alert_epoch_s,smtp_epoch_s,bytes
+PROBLEM,47,1797354749,10,11,1797354746,1797354746.29786,379
+RECOVERY,48,1797354752,10,12,1797354748,1797354748.3057728,380

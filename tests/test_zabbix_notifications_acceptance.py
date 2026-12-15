@@ -35,7 +35,10 @@ class NotificationHarnessRegression(unittest.TestCase):
                 self.assertEqual(smtp.send_message(message),{})
             thread.join(3)
             self.assertFalse(thread.is_alive())
-        row=json.loads(logs.getvalue())['smtp']
+        lines=logs.getvalue().splitlines()
+        self.assertIn('ACCEPTED',lines)
+        self.assertNotIn('receiver@opla.invalid',logs.getvalue())
+        row=json.loads(next(line for line in lines if line.startswith('{"smtp":')))['smtp']
         self.assertEqual(sink.receipts,[row])
         self.assertGreater(row['bytes'],0)
         return row
@@ -200,6 +203,23 @@ class NotificationHarnessRegression(unittest.TestCase):
 
     def test_wrong_event(self):
         self.assertEqual(self.simulate(bad=True)['action_delivery'],'BLOCKED')
+
+    def test_failed_alerts_keep_safe_reasons(self):
+        api=Mock()
+        ids=dict(actionid='9',userid='5',mediatypeid='74')
+        receipt=dict(run_id='69a7e83abde1',notification_objects=ids,receiver={'id':'fixture'})
+        for phase,eid in [('PROBLEM','45'),('RECOVERY','46')]:
+            receipt[phase.lower()+'_event']={'eventid':eid}
+            api.call.return_value=[dict(ids,eventid=eid,status='2',retries='1',
+                subject=f"OPLA 69a7e83abde1 {phase} {eid}",
+                error='Connection refused for private@example.invalid')]
+            self.assertFalse(harness.delivery(api,Mock(return_value='READY\n'),receipt,
+                                              phase,harness.time.monotonic()+3))
+            self.assertIn('error',api.call.call_args.args[1]['output'])
+            self.assertIn('Connection refused',receipt['delivery_errors'][phase])
+        self.assertNotIn('private@example',json.dumps(receipt))
+        self.assertNotIn('abc',harness.safe_alert_error('password: abc'))
+        self.assertEqual(receipt['smtp_receipts'],[])
 
     def test_event_name_overlap_and_unknown_filters_block(self):
         for op,value in [('2','check'),('2','SYNTHETIC'),('2',''),('2','{$FILTER}'),

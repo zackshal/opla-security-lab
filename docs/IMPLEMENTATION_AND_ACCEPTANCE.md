@@ -17,9 +17,9 @@
 | `OFFLINE_ACCEPTANCE` | `PASS` | локальные контракты и regression tests |
 | `COMPONENT_FUNCTIONAL_ACCEPTANCE` | `PASS` | component profile: 40 tests; Suricata offline `-T` с OPLA ruleset `rc=0` |
 | `ZABBIX_EVENT_LIFECYCLE_ACCEPTANCE` | `PASS` | PROBLEM event `34` → RECOVERY event `35`, receipt сохранён |
-| `ZABBIX_ACTION_DELIVERY` | `NOT_TESTED` | action payload реализован, SMTP receipts в live run ещё не получены |
+| `ZABBIX_ACTION_DELIVERY` | `PASS` | локальный SMTP, Action 10, alerts 11 и 12 |
 | `EXTERNAL_SMTP_DELIVERY` | `BLOCKED` | Gmail STARTTLS route заблокирован внешними условиями |
-| `FULL_LIVE_ACCEPTANCE` | `BLOCKED` | отсутствуют обязательные полигонные live artifacts и action delivery receipt |
+| `FULL_LIVE_ACCEPTANCE` | `BLOCKED` | отсутствуют обязательные полигонные live artifacts |
 
 ## Что реализовано
 
@@ -64,9 +64,7 @@ API methods, используемые harness: `apiinfo.version`, `user.login`, 
 - контейнер запускается временно в network namespace Zabbix Server;
 - receiver принимает ровно два сообщения и завершает работу.
 
-Сквозная доставка Zabbix Action на локальный receiver в текущем receipt не
-подтверждена: `ZABBIX_ACTION_DELIVERY=NOT_TESTED`. Наличие образа и отдельного
-event lifecycle не является доказательством выполнения Media type/Action.
+Подтверждена доставка двух писем для событий 47 и 48. См. [протокол](LIVE_ACCEPTANCE_REPORT.md).
 
 Исходник receiver: [`tools/synthetic-smtp-receiver.py`](../tools/synthetic-smtp-receiver.py). По умолчанию bind — loopback; контейнерный запуск использует bind только внутри namespace Zabbix.
 

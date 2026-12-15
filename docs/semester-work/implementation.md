@@ -63,11 +63,9 @@ Collector валидирует типы и timestamp, а производные 
 
 Harness создаёт временные item, trigger, media type, user и action с уникальным
 `run_id`, затем отправляет PROBLEM и RECOVERY через существующий bridge.
-Синтетический lifecycle в текущем receipt прошёл: events 38 и 39 получены,
+Синтетический lifecycle в раннем испытании прошёл: events 38 и 39 получены,
 оба bridge ACK приняты. Однако receiver receipt для двух Zabbix action-сообщений
 не получен из-за timeout, а cleanup этого конкретного запуска завершился
 `BLOCKED:RuntimeError`; hash постоянных media восстановлен. Поэтому
-`action_delivery=BLOCKED`. Нужен операторский запуск с
-доступным Zabbix server container, проверенной image identity и двумя
-фактическими сообщениями в receiver; документация не повышает этот статус.
+`action_delivery=BLOCKED`. Последующий запуск 67c6c468b249 подтвердил доставку и очистку.
 
