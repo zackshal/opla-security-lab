@@ -1,5 +1,10 @@
 # OPLA blockers
 
+OPLA-SEM-CI. GitLab main e4f2f7d, pipeline 3012859225 failed (portable).
+Доступ к trace требует авторизации. Для полной приёмки отсутствуют реальный
+многомашинный прогон и исходная квитанция событий 34/35 по прежнему пути.
+Оригинальные задания и подтверждение сдачи преподавателем не предоставлены.
+
 Текущий цикл разработки завершён со статусами:
 `OFFLINE_ACCEPTANCE=PASS`, `COMPONENT_FUNCTIONAL_ACCEPTANCE=PASS` в пределах
 выполненных проверок, `FULL_LIVE_ACCEPTANCE=BLOCKED`. Оставшийся blocker

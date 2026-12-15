@@ -65,6 +65,30 @@ bpf-build:
     expire_in: 30 days
     paths: [dist/xdp_ddos_protect.o, dist/compiler.txt, dist/packages.txt, dist/SHA256SUMS]
 
+semester-package:
+  stage: package
+  needs:
+    - job: portable
+      artifacts: false
+    - job: configuration
+      artifacts: false
+    - job: bpf-build
+      artifacts: false
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends python3 make
+  script:
+    - OPLA_SOURCE_COMMIT="$CI_COMMIT_SHA" make semester-export
+    - cd release-artifacts
+    - sha256sum opla-semester-work-materials.tar.gz > semester.sha256
+    - sha256sum -c semester.sha256
+  artifacts:
+    name: "opla-semester-$CI_COMMIT_SHORT_SHA"
+    expire_in: 30 days
+    paths:
+      - release-artifacts/opla-semester-work-materials.tar.gz
+      - release-artifacts/semester.sha256
+
 delivery:
   stage: package
   needs:

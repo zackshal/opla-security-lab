@@ -2,7 +2,7 @@
 
 | Утверждение | Evidence | Тип | Статус |
 |---|---|---|---|
-| 1093 локальных теста | stdout запуска `make check` от 2026-12-13; 1091 — прежний baseline, ещё 2 — регрессии semester-export | offline | PASS |
+| 1091 локальный тест | Вывод `make ci-offline` от 15.12.2026, рабочая копия a938f12 с изменениями | offline | PASS |
 | XDP verifier load/cleanup | `docs/evidence/live-observed-manifest-20261213.json`, `defensive-status.json` | operator/component | PASS в заявленном scope |
 | bounded XDP policy | `tests/test_xdp_scan_policy.py`, source и fixture tests | offline | PASS |
 | Suricata ruleset | `release-artifacts/evidence/defensive-status.json`, `security/suricata/opla.rules` | offline | PASS |
@@ -10,7 +10,8 @@
 | PROBLEM/RECOVERY lifecycle | `zabbix-event-lifecycle-acceptance-20261214.json`, `.SHA256SUMS` | synthetic live | PASS |
 | SMTP action delivery | `zabbix-notifications-acceptance.json`; lifecycle PASS, receiver timeout, cleanup `BLOCKED:RuntimeError`, persistent media restored | synthetic existing-runtime | BLOCKED |
 | Gmail STARTTLS | зафиксирован внешний TLS block | external | BLOCKED |
-| clean multi-machine live | `verify-evidence.py`/live bundle отсутствуют | live | BLOCKED |
+| Полная приёмка | `ci/live/verify-evidence.py` существует, имеющийся набор помечен OPLA_DRY_RUN=1 | live | BLOCKED |
+| GitLab CI/CD | [Практика и результаты pipeline](../ci-cd-release-practices.md) | GitLab main e4f2f7d | FAILED |
 
 Для каждого receipt сохраняются исходный JSON, timestamp и SHA-256; производные
 CSV/PNG/SVG не заменяют исходник. Секреты и credentials из индекса исключаются.

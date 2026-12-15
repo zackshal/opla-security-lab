@@ -1,6 +1,8 @@
 # Документация OPLA
 
-Начать с [README](../README.md). Для завершения работы используйте
+Начать с [README](../README.md). Канонический фактический статус текущего
+цикла находится в [итоге реализации и приёмки](IMPLEMENTATION_AND_ACCEPTANCE.md).
+Для завершения работы используйте
 [чек-лист сдачи](completion-checklist.md): что уже готово и какие проверки ещё нужны.
 
 ## Учебный комплект по ТЗ
@@ -19,6 +21,24 @@
 - [Матрица модульной приёмки](MODULE_ACCEPTANCE_MATRIX.md) и
   [отчёт демонстрации](DEMONSTRATION_REPORT.md) фиксируют различия
   host-side и guest-local telemetry.
+
+## Профили запуска и структура репозитория
+
+Проект поддерживает два независимых режима:
+
+| Профиль | Назначение | Основные команды |
+|---|---|---|
+| `offline` / `component` | локальные контракты, fixtures и регрессионные тесты | `make check`, `make acceptance PROFILE=component` |
+| `existing-runtime` | управление уже существующей VM `opla-runtime` без создания новой лаборатории | `make start`, `make status`, `make health`, `make dashboard`, `make monitoring-configure`, `make zabbix-acceptance` |
+
+Основные каталоги: `bin/` (CLI, lifecycle, evidence и harness),
+`monitoring/` (bridge, collector и Zabbix), `xdp/` (eBPF/XDP),
+`security/` (Suricata/nginx), `deploy/` и `ansible/` (deployment), `tests/`,
+`docs/` и `release-artifacts/`.
+
+`make semester-export` создаёт
+`release-artifacts/opla-semester-work-materials.tar.gz` с manifest и SHA-256.
+Секреты, credentials и тяжёлые локальные образы в архив не входят.
 
 Каноническая агентная инфраструктура проекта находится в `.agent-kit/`,
 `.agents/` и `.codex/`. Распакованные `agent-kit*` и архивы Agent Kit являются
@@ -40,14 +60,17 @@
 
 ## Архитектура и подтверждение
 
-- Текущий статус и результаты проверок смотрите через `make check`; исторические audit-файлы не входят в public clone.
+- Текущий статус и результаты проверок смотрите через `make check`; сохранённые результаты находятся в `docs/evidence/` и `release-artifacts/evidence/`.
 
 
 - [Архитектура и C4-схемы](architecture.md), [сервисное управление](service-management-architecture.md), [ADR сервисных границ](adr-microservice-architecture.md), [реестр решений ADR для отчёта](adr-project-architecture.md).
 - [Ресурсы и обычный пользователь](resource-and-user-operation.md), [модель доверия](security-model.md).
 - [Платформы](platform-compatibility.md), [multiarch](multiarch-support.md), [host specification](test-host-spec.md).
 - [Evidence index](evidence/README.md), [матрица приёмки](acceptance.md), [протокол](run-protocol.md).
-- [Фактический offline-отчёт](report-offline-verification-2026-12-08.md), DOCX/PDF и manifest перечислены в реестре практических работ.
+- [Фактический offline-отчёт](report-offline-verification-2026-12-08.md) и
+  текущий [semester export](semester-work/README.md) перечислены в реестре
+  практических работ. Датированные отчёты сохраняют историю и не заменяют
+  текущий acceptance receipt.
 - [Runtime readiness](runtime-readiness.md): фактический граф P14–P21, статический отчёт и protocol для FD/process evidence.
 - [Host Admission](host-admission.md): как собрать физические read-only evidence вне sandbox и воспроизводимо импортировать оценку без запуска системных команд.
 - [LIVE acceptance handoff](live-acceptance-handoff-2026-12-08.md): обязательные входы, stop criteria и границы последующей приёмки.

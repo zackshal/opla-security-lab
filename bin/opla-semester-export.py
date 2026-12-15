@@ -13,6 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "release-artifacts/opla-semester-work-materials.tar.gz"
 
 INCLUDE = (
+    ".gitlab-ci.yml",
+    "ci/package.sh",
+    "ci/live/verify-evidence.py",
+    "docs/ci-cd-release-practices.md",
+    "docs/practical-work-registry.md",
+    "docs/evidence/live-observed-manifest-20261213.json",
+    "assets/demo/observed-results.json",
+    "bin/opla-zabbix-notifications-acceptance.py",
     "docs/semester-work",
     "docs/LAB_ASSIGNMENT.md",
     "docs/IMPLEMENTATION_AND_ACCEPTANCE.md",
@@ -85,6 +93,27 @@ def digest(path: Path) -> str:
     return h.hexdigest()
 
 
+def verify_archive(path, manifest):
+    """Verify packaged bytes before replacing the previous archive."""
+    records = manifest["files"]
+    expected = {r["path"] for r in records} | {"MANIFEST.json", "SHA256SUMS"}
+    with tarfile.open(path, "r:gz") as archive:
+        names = archive.getnames()
+        if len(names) != len(expected) or set(names) != expected:
+            raise ValueError("unexpected archive inventory")
+        if not all(m.isfile() for m in archive.getmembers()):
+            raise ValueError("non-regular archive entry")
+        if json.load(archive.extractfile("MANIFEST.json")) != manifest:
+            raise ValueError("manifest mismatch")
+        sums = "".join(f"{r['sha256']}  {r['path']}\n" for r in records)
+        if archive.extractfile("SHA256SUMS").read() != sums.encode():
+            raise ValueError("checksum list mismatch")
+        for row in records:
+            data = archive.extractfile(row["path"]).read()
+            if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+                raise ValueError("content mismatch: " + row["path"])
+
+
 def main() -> int:
     files = collect()
     if not files:
@@ -115,6 +144,7 @@ def main() -> int:
                     archive.add(path, arcname=path.relative_to(ROOT))
                 archive.add(manifest_path, arcname="MANIFEST.json")
                 archive.add(sums_path, arcname="SHA256SUMS")
+            verify_archive(tmp_archive, manifest)
             os.replace(tmp_archive, OUT)
         finally:
             if tmp_archive.exists():

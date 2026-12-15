@@ -5,8 +5,9 @@
 ### От сетевой нагрузки - к обнаружению, защите и проверяемому результату
 
 Учебная лаборатория по дисциплине **«Обнаружение, предупреждение и ликвидация
-последствий компьютерных атак»**. OPLA объединяет три Linux-ВМ, eBPF/XDP,
-Suricata, nginx и Zabbix в воспроизводимый сценарий исследования сетевых атак.
+последствий компьютерных атак»**. OPLA объединяет offline-реализацию стенда,
+component fixtures и отдельный профиль `existing-runtime` для уже существующей
+VM `opla-runtime`. В состав входят eBPF/XDP, Suricata, nginx, телеметрия и Zabbix.
 
 Оператор создаёт ограниченную нагрузку, наблюдает работу защиты, проверяет
 доступность HTTP с независимого клиента и составляет отчёт на основе
@@ -44,9 +45,9 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 фиксируются в [протоколе среды](docs/versions.md); бейджи CI относятся к
 соответствующим репозиториям и не доказывают синхронность GitHub и GitLab.
 
-> **Текущий offline gate (14.12.2026): 1093 теста PASS, 0 SKIP.**
-> `make ci-offline` завершился с exit 0; документация: 73 файла, 259 локальных
-> ссылки, 29 CLI-примеров, 0 ошибок. Это подтверждает offline-контракты и
+> **Автономная проверка (15.12.2026) — 1091 тест PASS, 0 SKIP.**
+> `make ci-offline` завершился с кодом 0. Проверены 99 Markdown-файлов, 399
+> локальных ссылок, 29 CLI-примеров, 0 ошибок. Это подтверждает offline-контракты и
 > синтетические fixtures, но не заменяет LIVE-приёмку VM, XDP, IDS и сервисов.
 > Исторические результаты сохраняются в датированных протоколах.
 
@@ -101,7 +102,9 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 
 XDP ограничивает IPv4 TCP SYN и поддерживает scan policy. Suricata обнаруживает
 события; блокировка требует отдельно проверенного IPS-режима. nginx ограничивает
-HTTP-запросы. Текущий каталог Zabbix содержит **49 items, 23 triggers и 5 страниц**.
+HTTP-запросы. В подтверждённом профиле Zabbix зарегистрирован host
+`shalashovzk` с 49 items; отдельный dashboard содержит 5 страниц. Число
+triggers зависит от конфигурации и не используется как самостоятельный критерий.
 [Каталог метрик](docs/metrics-catalog.md) · [Путь пакета](docs/figures/packet-path.svg) ·
 [Модель доверия](docs/security-model.md).
 
@@ -144,12 +147,12 @@ Suricata evidence и полный dashboard в этой исторической
 | CLI и управление | Выбор lab, ownership и fail-closed lifecycle | [CLI](bin/opla-cli.py), [transcript](assets/demo/services/transcript.json) / CLI tests | OFFLINE/SYNTHETIC |
 | QEMU/KVM | Lifecycle и resource ownership | [deployment](docs/deployment.md), [Ansible](ansible/) / lifecycle tests | LIVE NOT TESTED |
 | Network isolation | Management/data separation и nft contracts | [topology](docs/task-dual-nic-topology.md) / network tests | OFFLINE; LIVE NOT TESTED |
-| eBPF/XDP | Defensive policy, build/load и rollback | [xdp](xdp/), [policy](xdp/scan-policy.py) / XDP tests | OFFLINE; LIVE NOT TESTED |
-| Suricata IDS/IPS | Rule/configuration validation и EVE contract | [Suricata](security/suricata/) / Suricata tests | OFFLINE; LIVE NOT TESTED |
-| nginx HTTP protection | Safe HTTP limits и 200/429 fixture | [nginx](security/nginx/) / HTTP tests | SYNTHETIC; LIVE NOT TESTED |
+| eBPF/XDP | Defensive policy, build/load и rollback | [xdp](xdp/), [policy](xdp/scan-policy.py) / XDP tests | verifier/cleanup OPERATOR VERIFIED; attach/counters BLOCKED |
+| Suricata IDS/IPS | Rule/configuration validation и EVE contract | [Suricata](security/suricata/) / Suricata tests | offline config/fixture PASS; live traffic BLOCKED |
+| nginx HTTP protection | Safe HTTP limits и identity marker | [nginx](security/nginx/) / HTTP tests | identity/HTTP OPERATOR VERIFIED; attack scenario NOT TESTED |
 | Zabbix monitoring | Items, triggers, dashboard и trapper | [monitoring](monitoring/) / `make zabbix-acceptance` | LIVE VERIFIED: 7.0.19, host 10673, dashboard 5 pages, 3 history samples / 5 s |
 | PostgreSQL | Database ownership и monitoring integration | [SQL](monitoring/sql/) / integration tests | OFFLINE; LIVE NOT TESTED |
-| Telemetry | Host-side и guest-local collector contexts | [bridge.py](monitoring/bridge.py), [local-bridge.py](monitoring/local-bridge.py) / `tests/test_monitoring.py` | OFFLINE; LIVE NOT TESTED |
+| Telemetry | Host-side и guest-local collector contexts | [bridge.py](monitoring/bridge.py), [local-bridge.py](monitoring/local-bridge.py) / `tests/test_monitoring.py` | 3 sequential Zabbix samples OPERATOR VERIFIED |
 | Synthetic IDS events | Безопасные fixture events | [practical registry](docs/practical-work-registry.md) / fixture tests | SYNTHETIC |
 | Event correlation | Provenance, correlation limits и attribution | [correlator](bin/opla-event-correlator.py) / correlation tests | OFFLINE/SYNTHETIC |
 | Incident reporting | Report export и uncertainty preservation | [incident report](bin/opla-incident-report.py) / exporter tests | OFFLINE/SYNTHETIC |
@@ -157,7 +160,7 @@ Suricata evidence и полный dashboard в этой исторической
 | Backup/restore | Contracts, ownership и hash verification | [backup verifier](tools/verify-db-backup.sh) / backup tests | LIVE NOT TESTED |
 | GitHub/GitLab CI | Offline CI и deployment contracts | [.github](.github/), [ci](ci/) / CI tests | OFFLINE |
 | Hooks, skills, agents | Каноническая agent infrastructure | [.agent-kit](.agent-kit/), [.agents](.agents/), [.codex](.codex/) / structural check | OFFLINE |
-| Automated testing | Regression, syntax, packet и docs gates | [Makefile](Makefile) / `make check` | OFFLINE: 1093/0 |
+| Automated testing | Regression, syntax, packet и docs gates | [Makefile](Makefile) / `make check` | OFFLINE: 1091/0 |
 | Release acceptance | Matrix, runbook, reports и artifacts | [acceptance matrix](docs/MODULE_ACCEPTANCE_MATRIX.md), [runbook](docs/DEMONSTRATION_RUNBOOK.md) / release checks | PARTIAL; LIVE NOT TESTED |
 
 Подробные команды и ограничения каждого пункта приведены в [каталоге
@@ -175,9 +178,9 @@ Suricata evidence и полный dashboard в этой исторической
 | Архитектура и структура | [C4](docs/architecture.md), [docs](docs/README.md) | `bin/`, `docs/`, `tests/` | OFFLINE |
 | CLI и lifecycle | [commands](docs/user-guide/commands.md), [service demo](assets/demo/services/README.md) | `bin/opla-cli.py`, `tests/` | OFFLINE/SYNTHETIC |
 | QEMU/KVM и isolation | [deployment](docs/deployment.md), [topology](docs/figures/topology.svg) | `bin/lab-lifecycle.py`, `tests/test_lifecycle_artifacts.py` | LIVE NOT TESTED |
-| eBPF/XDP | [XDP guide](docs/user-guide/xdp.md) | `xdp/`, `tests/test_xdp_runtime_guard.py` | OFFLINE; verifier LIVE NOT TESTED |
-| Suricata и nginx | [security model](docs/security-model.md), [methodology](docs/methodology.md) | `security/`, `tests/` | SYNTHETIC; services LIVE NOT TESTED |
-| Zabbix, PostgreSQL и telemetry | [monitoring](monitoring/README.md) | `monitoring/`, `tests/test_monitoring.py` | OFFLINE; delivery LIVE NOT TESTED |
+| eBPF/XDP | [XDP guide](docs/user-guide/xdp.md) | `xdp/`, `tests/test_xdp_runtime_guard.py` | verifier/cleanup OPERATOR VERIFIED; attach BLOCKED |
+| Suricata и nginx | [security model](docs/security-model.md), [methodology](docs/methodology.md) | `security/`, `tests/` | Suricata offline; nginx identity OPERATOR VERIFIED |
+| Zabbix, PostgreSQL и telemetry | [monitoring](monitoring/README.md) | `monitoring/`, `tests/test_monitoring.py` | API/dashboard/history OPERATOR VERIFIED; action delivery NOT TESTED |
 | Events, correlation, incidents | [report](docs/DEMONSTRATION_REPORT.md) | `bin/opla-event-correlator.py`, `bin/opla-incident-report.py` | SYNTHETIC/OFFLINE |
 | Evidence SHA-256 | [evidence index](docs/evidence/README.md) | `security/evidence/`, `tests/` | OFFLINE |
 | Backup/restore | [backup guide](docs/backup-restore.md) | `tools/`, `tests/` | Contract only; LIVE NOT TESTED |
@@ -197,10 +200,10 @@ Make, OpenSSH, Docker Engine и Compose. Поддержка других ОС и
 свободного диска; это запас для планирования, а не измеренный минимум. [Полные требования](docs/test-host-spec.md) и
 [подготовка host-зависимостей](docs/deployment.md#1-подготовка-локального-qemu-хоста).
 
-Текущий операторский `opla-runtime` — Debian 13 с проверенным SSH, но его OPLA
-component provisioning ещё не завершён: XDP/Suricata/nginx/Zabbix dependencies
-и units отсутствуют. Это не следует путать с историческими offline/synthetic
-материалами; актуальные статусы находятся в [матрице приёмки](docs/MODULE_ACCEPTANCE_MATRIX.md).
+Текущий операторский `opla-runtime` — Debian 13 с проверенным SSH и профилем
+`existing-runtime`. Фактические статусы и границы проверок приведены в
+[итоге реализации и приёмки](docs/IMPLEMENTATION_AND_ACCEPTANCE.md). Старые
+протоколы могут описывать состояние до deployment и не переопределяют текущий receipt.
 
 ### Установка и запуск
 
@@ -211,7 +214,7 @@ Create меняет host networking; delete безвозвратно удаля�
 Сначала получите исходники и перейдите в каталог проекта:
 
 ```bash
-git clone https://gitlab.com/k3rnel_co0n/opla-security-lab.git
+git clone --branch development/autonomous-offline https://github.com/zackshal/opla-security-lab.git
 cd opla-security-lab
 ```
 
@@ -227,6 +230,19 @@ python3 tools/check-documentation.py
 
 Для этих проверок нужны Python/PyYAML, Bash, Make и C-компилятор. Причины
 `skipped` сохраняются в протоколе. После проверки переходите к развёртыванию.
+
+**1. Выберите профиль работы.**
+
+Для offline/component проверки используйте `make check` и
+`make acceptance PROFILE=component`. Для существующего runtime не создавайте
+новую лабораторию: используйте `make start`, `make status`, `make health`,
+`make dashboard`, `make monitoring-configure` и `make zabbix-acceptance` согласно
+[операционному руководству](docs/semester-work/user-guide.md).
+
+Исторический трёхролевой QEMU/KVM-сценарий ниже сохраняется как отдельный
+режим воспроизведения и не является требованием для `existing-runtime`.
+
+### Отдельный полигон QEMU/KVM
 
 **1. Подготовьте образы трёх ролей.**
 
@@ -370,15 +386,15 @@ make docs
 
 ## Проверки и статус
 
-Результаты относятся к проверке архива от **31.10.2026**, а не к каждому
-последующему commit. Исторический отчёт не входит в public clone.
+Автономные проверки охватывают локальный код. Для стенда отдельно учитываются
+подтверждённые события 34 и 35. Доставка двух писем через Action пока не подтверждена.
 
 | Проверка | Результат | Граница подтверждения |
 |---|---|---|
-| Основной набор | 1093 PASS, 0 SKIP | Последний локальный `make check` на текущем дереве |
+| Основной набор | 1091 PASS, 0 SKIP | Последний локальный `make check` на текущем дереве |
 | Жизненный цикл | 118 тестов прошли | Подмножество основного набора, не дополнительные 118 |
 | C packet harness | PASS | Проверка логики пакетов вне ядра |
-| Документы | Проверены ссылки, примеры CLI и сборка PDF | Не подтверждает выполнение команд на стенде |
+| Документы | Проверены ссылки и примеры CLI | Не подтверждает выполнение команд на стенде |
 | Полная приёмка | **BLOCKED** | Нужен чистый live-прогон трёх ВМ |
 
 Повторить автономные проверки:

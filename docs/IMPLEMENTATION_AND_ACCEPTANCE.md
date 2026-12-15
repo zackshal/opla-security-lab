@@ -35,7 +35,7 @@
 - отправляет PROBLEM и RECOVERY только через существующий bridge;
 - принимает ACK только при `response=success`, `processed=1`, `failed=0`;
 - создаёт временные Media type, User и Action с уникальными именами;
-- Action ограничен текущим trigger (`conditiontype=3`, `operator=2`, точный `triggerid`);
+- Action ограничен текущим trigger (`conditiontype=2`, `operator=0`, точный `triggerid`);
 - использует только временного получателя;
 - сохраняет baseline постоянных media без паролей и проверяет его после теста;
 - выполняет cleanup только по ID объектов текущего запуска;
@@ -44,7 +44,9 @@
 
 API methods, используемые harness: `apiinfo.version`, `user.login`, `user.get`,
 `item.create`, `item.get`, `trigger.create`, `mediatype.create`, `user.create`,
-`action.create`, `event.get`, `user.delete`, `action.delete`,
+`action.get`, `action.create`, `alert.get`, `event.get`, `role.get`, `host.get`,
+`hostgroup.get`, `usergroup.create`, `usergroup.delete`, `usergroup.get`,
+`mediatype.get`, `trigger.get`, `user.delete`, `action.delete`,
 `mediatype.delete`, `trigger.delete`, `item.delete`, `user.logout`.
 
 Ошибки JSON-RPC сохраняют code/message и безопасный detail; credential-поля
@@ -61,6 +63,10 @@ API methods, используемые harness: `apiinfo.version`, `user.login`, 
 - внешний SMTP путь отсутствует;
 - контейнер запускается временно в network namespace Zabbix Server;
 - receiver принимает ровно два сообщения и завершает работу.
+
+Сквозная доставка Zabbix Action на локальный receiver в текущем receipt не
+подтверждена: `ZABBIX_ACTION_DELIVERY=NOT_TESTED`. Наличие образа и отдельного
+event lifecycle не является доказательством выполнения Media type/Action.
 
 Исходник receiver: [`tools/synthetic-smtp-receiver.py`](../tools/synthetic-smtp-receiver.py). По умолчанию bind — loopback; контейнерный запуск использует bind только внутри namespace Zabbix.
 
@@ -93,9 +99,11 @@ Zabbix `7.0.19`, host `shalashovzk`, 1 dashboard, 5 pages. Для `http.up`,
 
 ## Подтверждённое event lifecycle испытание
 
-Исходный receipt:
+Сводка испытания доступна в JSON ниже. Исходная квитанция событий 34/35
+не сохранилась по прежнему пути. Сейчас файл
 [`zabbix-notifications-acceptance.json`](../release-artifacts/evidence/zabbix-notifications-acceptance.json)  
-SHA-256: `4d13cd4d4b0a272e575e787549e490e9cea308cbb311b7b3653f23028571eaf3`
+содержит события 38/39 с ошибкой очистки. Исходный SHA-256 событий 34/35
+сохранён в историческом списке сумм. Четыре производных файла совпали с ним.
 
 - Zabbix API: `7.0.19`;
 - Item: `50300`;
@@ -146,7 +154,19 @@ make thesis-export
 
 `make notifications-acceptance` запрашивает Zabbix password и VM sudo password
 только интерактивно. Пароли не записываются в receipt, argv или репозиторий.
-Образ не переустанавливается; перед запуском сверяется с manifest.
+Используйте учётную запись с полным обзором правил оповещения. Перед отправкой
+программа проверяет существующие активные действия. Если нельзя исключить
+пересечение с проверяемым событием, запуск завершается без отправки.
+Постоянные правила не отключаются.
+
+Из установленного образа по ID запускается Python с текущей версией
+обработчика из репозитория. Хеш исходника записывается в результат.
+Для каждой фазы сопоставляются статус отправки из alert.get, получатель,
+тип оповещения, ID действия, тема письма и фактическая запись SMTP.
+Журнал временного контейнера доступен и после выхода процесса.
+Файл `release-artifacts/evidence/zabbix-action-<run_id>.json` сохраняется
+до удаления объектов и дополняется результатом очистки. Рядом записывается
+контрольная сумма SHA-256. При ошибке очистки общий результат остаётся BLOCKED.
 
 ## Ограничения
 
@@ -159,17 +179,13 @@ make thesis-export
 - Docker image installation changes only the local image store; no group
   membership, sudoers, docker.sock permissions or network configuration changes.
 
-## Проверка GitLab
+## Репозиторий и публикация
 
-URL `https://gitlab.com/k3rnel_co0n/opla-security-lab` доступен read-only.
-На момент проверки GitLab `main` указывает на commit
-`e4f2f7de3c19205fb4dbbdbe736720f04e3f4cdf`.
+Канонический remote текущей ветки — GitHub:
+`https://github.com/zackshal/opla-security-lab`, ветка
+`development/autonomous-offline`, commit `a938f122acf3705e7b6bbc0eb9d0d62bc85ac931`.
+GitLab `https://gitlab.com/k3rnel_co0n/opla-security-lab` рассматривается как
+внешний mirror и не используется как источник статуса текущего checkout.
 
-Локальный checkout имеет remote `origin` на GitHub:
-`https://github.com/zackshal/opla-security-lab`, а текущая ветка содержит
-локальные staged/untracked изменения. Поэтому GitLab и текущий рабочий tree
-не считаются синхронизированными. Push автоматически не выполнялся.
-
-Перед публикацией необходимо отдельно проверить diff, секреты, generated
-artifacts и выбрать целевой remote. Этот документ не является подтверждением
-успешного push.
+Публикация не считается доказательством live-приёмки: проверяйте commit, dirty
+state, секреты и состав generated artifacts перед каждым push.

@@ -149,10 +149,12 @@ client-continuity artifacts. Поэтому `FULL_LIVE_ACCEPTANCE=PASS` не
 (`clock=1797197423`) — с первой. Интервал — 2 секунды, продолжительность —
 11 секунд. Bridge protocol и cleanup — PASS.
 
-Исходный receipt сохранён в
+Исходная квитанция событий 34/35 была заменена в
 [`zabbix-notifications-acceptance.json`](../release-artifacts/evidence/zabbix-notifications-acceptance.json),
-SHA-256: `4d13cd4d4b0a272e575e787549e490e9cea308cbb311b7b3653f23028571eaf3`.
-Производные CSV/JSON/SVG находятся в `evidence/`.
+поздней записью 38/39. Исторический SHA-256 исходника
+`4d13cd4d4b0a272e575e787549e490e9cea308cbb311b7b3653f23028571eaf3`
+не совпадает с текущим файлом. CSV/JSON/SVG/PNG в `release-artifacts/evidence/`
+прошли проверку по историческому списку.
 
 Раздельные статусы: `ZABBIX_ACTION_DELIVERY=NOT_TESTED`,
 `EXTERNAL_SMTP_DELIVERY=BLOCKED`, `FULL_LIVE_ACCEPTANCE=BLOCKED`.

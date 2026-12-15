@@ -1,5 +1,14 @@
 # OPLA tasks
 
+OPLA-SEM-CI (Codex). Сборка учебного архива зависит от portable, configuration
+и bpf-build. Локально проверяется целостность архива. GitLab pipeline обновлённой
+ревизии и полноценная live-приёмка ожидают отдельного запуска.
+
+OPLA-NOTIFY-07 (Codex, offline PASS, live NOT TESTED). Зависимость —
+установленный образ receiver. Проверены фильтр Action, две фазы и очистка
+в tests/test_zabbix_notifications_acceptance.py. Для live нужны две
+связанные с alert.get квитанции и успешная очистка.
+
 ## RELEASE_ACCEPTANCE_MODE
 
 FEATURE FREEZE active for the current release: no new modules, CLI commands,

@@ -1,5 +1,11 @@
 # Session checkpoint
 
+2026-12-15 OPLA-SEM-CI. a938f12 dirty. make ci-offline exit 0, 1091 tests.
+GitLab 3012859225 failed on older main. Live evidence dry run only.
+
+2026-12-15 OPLA-NOTIFY-07. development/autonomous-offline a938f12, dirty.
+Offline make check passed (1085 tests). Live delivery pending operator run.
+
 2026-12-14 semester materials update: expanded `docs/semester-work/` with
 evidence-grounded theoretical, architectural, implementation, methodology,
 results, limitations and educational content. Added
