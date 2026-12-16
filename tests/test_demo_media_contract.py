@@ -37,6 +37,18 @@ class DemoMediaContractTests(unittest.TestCase):
         self.assertNotIn("assets/demo/overview.gif)", readme)
         self.assertNotIn("assets/demo/results.png)", readme)
 
+    def test_readme_illustrations_quote_markdown(self):
+        source = (ROOT / "README.md").read_text(encoding="utf-8")
+        text = " ".join(source.replace("**", "").split())
+        for relative in ("assets/demo/banner.svg", "docs/figures/topology.svg",
+                         "assets/demo/overview.svg", "assets/demo/results.svg"):
+            self.assertIn(f"]({relative})", source)
+            for element in ElementTree.parse(ROOT / relative).iter():
+                if element.tag.rsplit("}", 1)[-1] in {"title", "desc", "text", "tspan"}:
+                    label = " ".join("".join(element.itertext()).split())
+                    self.assertTrue(label, relative)
+                    self.assertIn(label, text, relative)
+
     def test_manifest_binds_current_svg_hashes(self):
         manifest = json.loads((ROOT / "assets/demo/media-manifest.json").read_text())
         for name in ("banner.svg", "overview.svg", "results.svg"):

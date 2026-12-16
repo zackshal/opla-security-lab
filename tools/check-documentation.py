@@ -52,7 +52,7 @@ def main():
     parser.add_argument('paths', nargs='*', type=Path)
     args = parser.parse_args()
     paths = args.paths or [ROOT / 'README.md', *sorted((ROOT / 'docs').rglob('*.md')),
-                           ROOT / 'assets/demo/services/README.md']
+                           ROOT / 'assets/demo/README.md', ROOT / 'assets/demo/services/README.md']
     paths = [path.absolute() for path in paths]
     links, examples, errors = check(paths)
     for error in errors:

@@ -13,7 +13,7 @@ from docx.shared import Pt
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs/operations.md"
+SOURCE = ROOT / "docs/three-vm.md"
 DEFAULT_OUTPUT = ROOT / "release-artifacts/offline/OPLA_Operations.docx"
 
 

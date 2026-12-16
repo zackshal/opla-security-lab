@@ -10,7 +10,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs/operations.md"
+SOURCE = ROOT / "docs/three-vm.md"
 OUTPUT = ROOT / "release-artifacts/offline/OPLA_Operations.pdf"
 
 

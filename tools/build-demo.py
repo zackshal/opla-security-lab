@@ -123,25 +123,6 @@ def draw_scene(scene, step, data):
     return img
 
 
-def banner(out):
-    # Native SVG: static, self-contained and rendered by GitLab/GitHub without scripts.
-    svg = '''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
-<title id="title">OPLA — лаборатория безопасности Linux</title><desc id="desc">Три виртуальные машины, две изолированные сети, наблюдаемые результаты экспериментов.</desc>
-<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#161a29" stroke-width="1"/></pattern><linearGradient id="glow" x1="0" x2="1"><stop stop-color="#4ad9d0" stop-opacity=".24"/><stop offset="1" stop-color="#6d38ff" stop-opacity=".03"/></linearGradient></defs>
-<rect width="1280" height="320" rx="20" fill="#090a10"/><rect width="1280" height="320" rx="20" fill="url(#grid)"/><rect width="1280" height="7" rx="3" fill="#4ad9d0"/>
-<rect x="40" y="44" width="700" height="232" rx="16" fill="url(#glow)" stroke="#303653"/>
-<text x="70" y="78" font-family="monospace" font-size="15" letter-spacing="2" fill="#4ad9d0">OPLA // SECURITY LAB</text>
-<text x="70" y="158" font-family="sans-serif" font-size="76" font-weight="700" fill="#f3f2ff">OPLA</text>
-<text x="74" y="202" font-family="sans-serif" font-size="25" fill="#a7a5bc">Наблюдать. Защищать. Объяснять.</text>
-<text x="74" y="244" font-family="monospace" font-size="17" fill="#6d38ff">eBPF/XDP · Suricata · nginx · Zabbix</text>
-<g font-family="monospace"><rect x="782" y="44" width="208" height="102" rx="14" fill="#11131d" stroke="#303653"/><rect x="1010" y="44" width="226" height="102" rx="14" fill="#11131d" stroke="#303653"/><rect x="782" y="166" width="454" height="110" rx="14" fill="#11131d" stroke="#303653"/>
-<text x="810" y="83" font-size="30" font-weight="700" fill="#10b83c">3 VM</text><text x="810" y="117" font-size="12" fill="#a7a5bc">attacker · victim · client</text>
-<text x="1038" y="83" font-size="30" font-weight="700" fill="#ff5a0a">2 NET</text><text x="1038" y="117" font-size="14" fill="#a7a5bc">data + management</text>
-<text x="810" y="207" font-size="17" font-weight="700" fill="#f3f2ff">packet → decision → evidence</text><text x="810" y="240" font-size="14" fill="#a7a5bc">bounded load / reproducible report</text></g>
-</svg>'''
-    (out / 'banner.svg').write_text(svg+'\n')
-
-
 def results_card(out, data):
     img = canvas(1, 'Сначала данные. Затем выводы.', 'Вывод оператора от 24.10.2026 / непрерывный client probe не приложен')
     d = ImageDraw.Draw(img)
@@ -169,7 +150,10 @@ def main():
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     source=ROOT/'assets/demo/observed-results.json'
     data=json.loads(source.read_text())
-    banner(out)
+    # The Markdown illustrations are versioned separately from legacy captures.
+    if out.resolve() != source.parent.resolve():
+        for name in ('banner.svg', 'overview.svg', 'results.svg'):
+            (out/name).write_bytes((source.parent/name).read_bytes())
     results_card(out,data)
     frames=[];durations=[]
     for scene in range(4):
@@ -193,12 +177,12 @@ def main():
     names=['banner.svg','overview.svg','results.svg','results.png','results.txt',
            'overview.gif','overview-poster.png']
     manifest={'renderer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-              'source':'observed-results.json','source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
+              'svg_source':'README.md','source':'observed-results.json','source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
               'provenance':data['provenance'],'animation_timing':'illustrative; not execution time',
               'live_execution_performed':False,
               'artifacts':{name:hashlib.sha256((out/name).read_bytes()).hexdigest() for name in names}}
     (out/'media-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    print('Rendered banner, GIF, static result card, text summary and provenance manifest.')
+    print('Rendered GIF, static result card, text summary and provenance manifest.')
 
 
 if __name__=='__main__':

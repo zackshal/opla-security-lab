@@ -1,5 +1,5 @@
 {
-  "renderer_sha256": "5d470a877058a8a0c9eba70f8ec281766c1ab776a97bdb553b78e256756ab056",
+  "renderer_sha256": "affc4701d37ce550620d784a64d2c7bb6bcfcf671c79591059681654ea754758",
   "source": "observed-results.json",
   "source_sha256": "5cfb50a1e0a6cdfc04136134c28b034480fc08a1f5e7ead46291770867d39a9e",
   "provenance": "User terminal output, not independently rerun; video is assembled from saved output.",

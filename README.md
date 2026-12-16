@@ -1,69 +1,66 @@
-![OPLA - лаборатория безопасности Linux](assets/demo/banner.svg)
-
 # OPLA - лаборатория безопасности Linux
 
-### От сетевой нагрузки - к обнаружению, защите и проверяемому результату
+![OPLA - лаборатория безопасности Linux](assets/demo/banner.svg)
+
+**[Демонстрация](#демонстрация) · [Быстрый старт](#быстрый-старт) · [Документация](docs/README.md) · [Проверки и статус](#проверки-и-статус)**
 
 Учебная лаборатория по дисциплине **«Обнаружение, предупреждение и ликвидация
 последствий компьютерных атак»**. OPLA объединяет три Linux-ВМ, eBPF/XDP,
 Suricata, nginx и Zabbix в воспроизводимый сценарий исследования сетевых атак.
 
-Оператор создаёт ограниченную нагрузку, наблюдает работу защиты, проверяет
-доступность HTTP с независимого клиента и составляет отчёт на основе
-счётчиков, событий и измерений. Исходники, конфигурации и методические
-материалы находятся в одном репозитории.
+| Задача | С чего начать |
+|---|---|
+| Разобраться в устройстве стенда | [Три роли](#как-устроен-опыт) · [Архитектура](docs/architecture.md) |
+| Проверить штатный обмен HTTP | [Три временные VM и журналы](docs/three-vm.md) |
+| Подготовить учебную работу | [Методические указания](docs/methodology.md) · [Шаблон отчёта](docs/report-template.md) |
+| Проверить работу студента | [Преподавателю](docs/teacher-guide.md) · [Критерии приёмки](docs/requirements-traceability.md) |
+| Сопровождать проект | [Ежедневные команды](#ежедневные-команды) · [Диагностика](docs/operations.md) · [Участие](CONTRIBUTING.md) |
 
-[Начать работу](#быстрый-старт) · [Методичка](docs/methodology.md) ·
-[Документация](docs/README.md) · [Статус проверки](#проверки-и-статус) ·
-[Что осталось до сдачи](docs/completion-checklist.md) ·
-[Преподавателю](docs/teacher-guide.md)
+## Демонстрация
 
-<div align="center">
+От сетевой нагрузки - к обнаружению, защите и проверяемому результату
 
-[![GitLab CI](https://gitlab.com/k3rnel_co0n/opla-security-lab/badges/main/pipeline.svg)](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/pipelines)
-[![GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml/badge.svg)](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml)
-[![Лицензия](https://img.shields.io/badge/лицензия-MIT_%2B_GPL--2.0-245de8?style=flat-square)](LICENSING.md)
+![Архитектура лаборатории и сохранённые результаты опытов](assets/demo/overview.svg)
 
-[![C / eBPF](https://img.shields.io/badge/C%20%2F%20eBPF-XDP-245de8?style=for-the-badge&labelColor=172b49&logo=c&logoColor=white)](xdp/README.md)
-[![Python](https://img.shields.io/badge/Python-автоматизация-3776AB?style=for-the-badge&labelColor=172b49&logo=python&logoColor=white)](bin/)
-[![Bash](https://img.shields.io/badge/Bash-скрипты-4EAA25?style=for-the-badge&labelColor=172b49&logo=gnubash&logoColor=white)](bin/)
-[![QEMU](https://img.shields.io/badge/QEMU-KVM-FF6600?style=for-the-badge&labelColor=172b49&logo=qemu&logoColor=white)](docs/architecture.md)
-[![nftables](https://img.shields.io/badge/nftables-изоляция-526580?style=for-the-badge&labelColor=172b49)](docs/security-model.md)
-[![nginx](https://img.shields.io/badge/nginx-HTTP-009639?style=for-the-badge&labelColor=172b49&logo=nginx&logoColor=white)](docs/methodology.md)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-хранилище-4169E1?style=for-the-badge&labelColor=172b49&logo=postgresql&logoColor=white)](monitoring/README.md)
-[![Suricata](https://img.shields.io/badge/Suricata-IDS%20%2F%20IPS-EF3B2D?style=for-the-badge&labelColor=172b49)](docs/user-guide/commands.md)
-[![Zabbix](https://img.shields.io/badge/Zabbix-мониторинг-D40000?style=for-the-badge&labelColor=172b49&logo=zabbix&logoColor=white)](docs/zabbix-guide.md)
-[![Ansible](https://img.shields.io/badge/Ansible-развёртывание-EE0000?style=for-the-badge&labelColor=172b49&logo=ansible&logoColor=white)](ansible/README.md)
+### Что показывает опыт
 
-</div>
+![Сохранённые результаты SYN и отдельного HTTP burst](assets/demo/results.svg)
 
-Технологические бейджи обозначают состав проекта. Фактические версии
-фиксируются в [протоколе среды](docs/versions.md); бейджи CI относятся к
-соответствующим репозиториям и не доказывают синхронность GitHub и GitLab.
+Источник — [вывод оператора от 24.10.2026](assets/demo/observed-results.json).
+В SYN-опыте counters выросли на **2003 SYN**, **300 pass**, **1703 drop**.
+По данным оператора отдельный HTTP burst дал **11 ответов 200** и **189 ответов 429**.
+Фоновые SYN могут влиять на counters. Эти числа не являются измерением pps,
+гарантией предотвращения атаки или доказательством непрерывной доступности.
 
-> **Проверка, 31.10.2026: 986 тестов, 970 прошли, 16 пропущены.**
-> Пропуски связаны с ограничениями среды проверки (AF_UNIX, запуск от UID 0);
-> причины зафиксированы в локальном протоколе проверки. Полный запуск
-> с нуля, kernel verifier и живучесть под реальной нагрузкой требуют отдельной
-> приёмки. Детали относятся к исторической проверке и не заменяют live-приёмку.
+Suricata evidence и полный dashboard в этой исторической записи не показаны.
+Сравнивайте данные только внутри одного опыта: результат SYN и HTTP burst
+не объединяется в одну временную серию.
 
-<details>
-<summary><strong>Навигация по проекту</strong></summary>
+[Происхождение данных](assets/demo/README.md) · [Текстовая версия результатов](assets/demo/results.txt) ·
+[Offline CLI/evidence-worker demo](assets/demo/services/README.md) ·
+[Все демонстрации](docs/demonstrations.md).
 
-- [Что изучается](#что-изучается)
-- [Как устроен опыт](#как-устроен-опыт)
-- [Демонстрация](#демонстрация)
-- [Быстрый старт](#быстрый-старт)
-- [Ежедневные команды](#ежедневные-команды)
-- [Учебный комплект](#учебный-комплект)
-- [Проверки и статус](#проверки-и-статус)
-- [Способы развёртывания](#способы-развёртывания)
-- [Почтовые уведомления](#почтовые-уведомления)
-- [Частые вопросы](#частые-вопросы)
-- [Технологии и первичные источники](#технологии-и-первичные-источники)
-- [Помощь и участие](#помощь-и-участие)
+## Как устроен опыт
 
-</details>
+1. **Создать нагрузку.** Attacker отправляет конечный поток в изолированную data network.
+2. **Наблюдать решение.** XDP предоставляет counters, Suricata - EVE alerts, nginx - HTTP-ответы.
+3. **Проверить результат.** Client измеряет доступность, Zabbix показывает метрики, отчёт связывает evidence.
+
+| Роль | Назначение |
+|---|---|
+| **attacker** | Генерация конечного тестового трафика внутри лаборатории |
+| **victim** | HTTP-сервис, XDP и Suricata |
+| **client** | Независимая проверка HTTP |
+
+Управление SSH отделено от защищаемой сети данных. Адреса выделяет allocator.
+
+![Три роли и отдельные data/management сети](docs/figures/topology.svg)
+
+XDP ограничивает IPv4 TCP SYN и поддерживает scan policy. Suricata обнаруживает
+события; блокировка требует отдельно проверенного IPS-режима. nginx ограничивает
+HTTP-запросы. Текущий каталог Zabbix содержит **49 items, 23 triggers и 5 страниц**.
+[Каталог метрик](docs/metrics-catalog.md) · [Путь пакета](docs/figures/packet-path.svg) ·
+[Модель доверия](docs/security-model.md).
 
 ## Что изучается
 
@@ -78,55 +75,6 @@ Suricata, nginx и Zabbix в воспроизводимый сценарий и�
 
 Это учебный стенд с ограниченной моделью угроз. Он не заявляет защиту от
 произвольного DDoS или готовность к эксплуатации в production.
-
-## Как устроен опыт
-
-1. **Создать нагрузку.** Attacker отправляет конечный поток в изолированную data network.
-2. **Наблюдать решение.** XDP предоставляет counters, Suricata - EVE alerts, nginx - HTTP-ответы.
-3. **Проверить результат.** Client измеряет доступность, Zabbix показывает метрики, отчёт связывает evidence.
-
-| Роль | Назначение |
-|---|---|
-| **attacker** | Генерация конечного тестового трафика внутри лаборатории |
-| **victim** | HTTP-сервис, XDP и Suricata |
-| **client** | Независимая проверка HTTP |
-
-Управление SSH отделено от защищаемой сети данных. Адреса выделяет allocator;
-значения на схеме иллюстративны.
-
-![Три роли и отдельные data/management сети](docs/figures/topology.svg)
-
-XDP ограничивает IPv4 TCP SYN и поддерживает scan policy. Suricata обнаруживает
-события; блокировка требует отдельно проверенного IPS-режима. nginx ограничивает
-HTTP-запросы. Текущий каталог Zabbix содержит **49 items, 23 triggers и 5 страниц**.
-[Каталог метрик](docs/metrics-catalog.md) · [Путь пакета](docs/figures/packet-path.svg) ·
-[Модель доверия](docs/security-model.md).
-
-## Демонстрация
-
-![Архитектура лаборатории и сохранённые результаты опытов](assets/demo/overview.svg)
-
-*Схема показывает текущую архитектуру. Числовые сцены - визуализация сохранённого
-вывода оператора от 24.10.2026; темп анимации не отражает время исполнения.*
-[SVG-обзор](assets/demo/overview.svg) · [Данные и происхождение](assets/demo/README.md) ·
-[Текстовый результат](assets/demo/results.txt).
-
-### Что показывает опыт
-
-![Сохранённые результаты SYN и отдельного HTTP burst](assets/demo/results.svg)
-
-Карточка построена из [пользовательского transcript от 24.10.2026](assets/demo/observed-results.json).
-В SYN-опыте counters выросли на **2003 SYN**, **300 pass**, **1703 drop**;
-отдельный HTTP burst дал **11 ответов 200** и **189 ответов 429**.
-Фоновые SYN могут влиять на counters. Эти числа не являются измерением pps,
-гарантией предотвращения атаки или доказательством непрерывной доступности.
-
-Suricata evidence и полный dashboard в этой исторической записи не показаны.
-Сравнивайте данные только внутри одного опыта: результат SYN и HTTP burst
-не объединяется в одну временную серию.
-[Текстовая версия результатов](assets/demo/results.txt) ·
-[Offline CLI/evidence-worker demo](assets/demo/services/README.md) ·
-[Все демонстрации](docs/demonstrations.md).
 
 ## Быстрый старт
 
@@ -280,6 +228,13 @@ make docs
 каталог. [Правила публикации](docs/release.md) · [Все документы](docs/README.md).
 
 ## Проверки и статус
+
+[![GitLab CI](https://gitlab.com/k3rnel_co0n/opla-security-lab/badges/main/pipeline.svg)](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/pipelines)
+[![GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml/badge.svg)](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml)
+
+Бейджи относятся к соответствующим репозиториям. [Версии среды](docs/versions.md) · [Чек-лист сдачи](docs/completion-checklist.md)
+
+### Архивная проверка
 
 Результаты относятся к проверке архива от **31.10.2026**, а не к каждому
 последующему commit. Исторический отчёт не входит в public clone.
