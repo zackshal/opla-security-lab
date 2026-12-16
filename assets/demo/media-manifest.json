@@ -6,12 +6,13 @@
   "animation_timing": "illustrative; not execution time",
   "live_execution_performed": false,
   "artifacts": {
-    "banner.svg": "36d6c31c23656a100ff86bbb5b2d946a5542223b4e42a4551fadd7c5888aaed4",
-    "overview.svg": "6fecb50ff5eb35c54d7700fc58e31969c34819b296153b3be82810b9ce91ee4b",
-    "results.svg": "d7b47bf7628ebc8bf2843331e3e7c087bde07f5238c3442ac84cced1bf46a24d",
+    "banner.svg": "4cadca6c683e8f0de0e6a11edcdea3977a4b471fea1409f2378a25b1dfa18e23",
+    "overview.svg": "727453e3259382c27dcbefccc4136dc44006ef4f8a25a41060887e7efec11996",
+    "results.svg": "f31391f3ddfac410be330f0bd1fc11db4a4029ec4298cae1ae7df1191d4b5dba",
     "results.png": "916c8afbc670ab7b85a114cb211551efce21916b156e41050f1d0a9012987cab",
     "results.txt": "301081e550a41c1100c0c41a78cab0a9f4d1e39d1ae1e3f17ba67e95bfdd8d35",
     "overview.gif": "3a0a35f1a10f403b5ae4df0588b8a891ad774ce368bef13a4455957fe5d8e4bd",
     "overview-poster.png": "f705923b43b06ba58d4b86e7779506dcc298de0770313450cc4e9f7966d801b0"
-  }
+  },
+  "svg_source": "README.md"
 }
