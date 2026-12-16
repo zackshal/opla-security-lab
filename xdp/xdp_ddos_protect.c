@@ -5,6 +5,24 @@
 #include <linux/tcp.h>
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_endian.h>
+
+/*
+ * XDP packet path
+ *
+ * The program counts new IPv4 TCP SYN packets per source in a fixed window.
+ * Once the count exceeds THRESHOLD, later SYN packets from that source are
+ * dropped until the window expires. Other IP protocols and non-SYN TCP pass.
+ * Malformed IPv4/TCP headers and fragmented TCP packets are dropped.
+ *
+ * Optional scan policy is configured through xdp_policy:
+ *   mode 0 = observe no port-scan state
+ *   mode 1 = report a source after eight distinct destination ports
+ *   mode 2 = report and block that source for SCAN_BLOCK_NS
+ * The two configured trusted addresses bypass only the scan policy. They
+ * remain subject to the SYN threshold above.
+ *
+ * Map layout and xdp_stats counter meanings are also documented in xdp/README.md.
+ */
 #ifndef THRESHOLD
 #define THRESHOLD 100
 #endif
@@ -30,10 +48,13 @@
 #error "LOCK_SLOTS must be a positive power of two"
 #endif
 struct window {
+    /* SYN-rate window. */
     __u32 count;
     __u64 start_ns;
+    /* Independent scan-observation/block window. */
     __u64 scan_start_ns;
     __u64 blocked_until_ns;
+    /* Bounded distinct destination-port sample, capped at eight. */
     __u16 ports[8];
     __u32 port_count;
     __u32 scan_reported;
@@ -67,6 +88,12 @@ struct {
     __type(key, __u32);
     __type(value, __u64);
 } xdp_stats SEC(".maps");
+
+/* Counter indexes are part of the userspace interface. Keep synchronized with
+ * xdp/README.md and the dashboard labels.
+ * 0 SYN seen, 1 rate-policy pass, 2 rate/block drop, 3 reserved,
+ * 4 fragmented TCP drop, 5 scan threshold reached, 6 scan-policy drop.
+ */
 static __always_inline void inc(__u32 key)
 {
     __u64 *n = bpf_map_lookup_elem(&xdp_stats, &key);
@@ -76,6 +103,9 @@ struct vlan_header { __be16 tci; __be16 proto; };
 SEC("xdp")
 int xdp_ddos_protect(struct xdp_md *ctx)
 {
+    /* XDP data pointers are packet bounds, not guaranteed protocol headers.
+     * Validate each header before reading it so the verifier can prove access.
+     */
     void *data = (void *)(long)ctx->data;
     void *end = (void *)(long)ctx->data_end;
     struct ethhdr *eth = data;
@@ -96,7 +126,9 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     if ((void *)(ip + 1) > end) return XDP_DROP;
     if (ip->version != 4 || ip->ihl < 5) return XDP_DROP;
     if (ip->protocol != 6) return XDP_PASS;
-    // Для учебного HTTP-сервера фрагментированный TCP запрещён целиком.
+    /* Fragmented IPv4 TCP is outside this lab's policy. Reject fragments
+     * rather than count only the first fragment and misclassify the flow.
+     */
     if (ip->frag_off & bpf_htons(0x3fff)) { inc(4); return XDP_DROP; }
     __u32 ihl = ip->ihl * 4;
     __u32 total = bpf_ntohs(ip->tot_len);
@@ -120,6 +152,9 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     struct state_slot *slot = bpf_map_lookup_elem(&syn_windows, &slot_key);
     if (!slot) return XDP_DROP;
     bpf_spin_lock(&slot->lock);
+    /* The array bounds memory and avoids hash-map allocation in the packet
+     * path. Colliding addresses intentionally replace the slot's old state.
+     */
     if (slot->source != src) {
         slot->source = src;
         slot->state = (struct window){};
@@ -128,6 +163,9 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     if (!w->start_ns) w->start_ns = now;
     int drop, scan_drop = 0, scan_event = 0;
     if (scan_mode == 1 || scan_mode == 2) {
+        /* Scan tracking has its own 60-second window and 30-second block
+         * interval. It is independent of the SYN-rate window below.
+         */
         if (w->blocked_until_ns && now >= w->blocked_until_ns) {
             w->blocked_until_ns = 0;
             w->scan_start_ns = now;
@@ -142,7 +180,7 @@ int xdp_ddos_protect(struct xdp_md *ctx)
         }
         int seen = 0;
 #pragma unroll
-        for (int i = 0; i < 8; i++) {
+        for (__u32 i = 0; i < 8; i++) {
             if (i < w->port_count && w->ports[i] == port) seen = 1;
         }
         if (!seen && w->port_count < 8) {
@@ -166,6 +204,9 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     if (w->count < 0xffffffffU) w->count++;
     drop = w->count > THRESHOLD;
     bpf_spin_unlock(&slot->lock);
+    /* Emit only counters after releasing the spin lock. No packet helper or
+     * map update that may sleep is called while the lock is held.
+     */
     if (scan_event) inc(5);
     if (scan_drop) { inc(6); inc(2); return XDP_DROP; }
     if (drop) { inc(2); return XDP_DROP; }
