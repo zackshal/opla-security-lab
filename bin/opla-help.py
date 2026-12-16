@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from opla_docs import chapter
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs' / 'user-guide'
@@ -103,22 +104,19 @@ def brief():
 
 
 def view(path):
-    if not path.is_file():
-        raise FileNotFoundError(path)
+    text = chapter(path)
     if sys.stdout.isatty() and shutil.which('glow'):
-        return subprocess.call(['glow', '-p', str(path)])
+        return subprocess.run(['glow', '-p', '-'], text=True, input=text).returncode
     if sys.stdout.isatty() and shutil.which('less'):
-        env = dict(os.environ)
-        env.setdefault('LESS', '-R')
-        return subprocess.call(['less', str(path)], env=env)
-    sys.stdout.write(path.read_text(encoding='utf-8'))
+        return subprocess.run(['less', '-R'], text=True, input=text).returncode
+    sys.stdout.write(text)
     return 0
 
 
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else 'help'
     pages = {
-        'manual': DOCS / 'manual.md',
+        'manual': ROOT / 'docs' / 'GUIDE.md',
         'help-full': DOCS / 'commands.md',
         'help-xdp': DOCS / 'xdp.md',
         'help-vm': DOCS / 'virtual-machines.md',

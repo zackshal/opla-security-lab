@@ -116,3 +116,28 @@ jobs:
             dist/delivery.sha256
           if-no-files-found: error
           retention-days: 30
+  documentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install document dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-dejavu-extra
+          python -m pip install -r tools/requirements-docs.txt
+      - name: Build public PDFs and check the README after export
+        run: |
+          make docs DOCS_PYTHON=python
+          git diff --exit-code -- docs/figures assets/demo
+          python -B tools/check-documentation.py
+          python -B -m unittest -q tests.test_demo_media_contract
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opla-public-documents
+          path: release-artifacts/public/*.pdf
+          if-no-files-found: error
+          retention-days: 14

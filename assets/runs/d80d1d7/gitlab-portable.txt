@@ -1,0 +1,2 @@
+Failed to connect to gitlab.com:443 after 134405 ms
+exit code 128

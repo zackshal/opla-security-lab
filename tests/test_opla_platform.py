@@ -8,6 +8,9 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 SPEC = importlib.util.spec_from_file_location("opla_platform", ROOT / "bin/opla-platform.py")
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
@@ -28,13 +31,13 @@ class PlatformDetectionTests(TestCase):
             "multiarch-support.md",
             "platform-backend-architecture.md",
         ):
-            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            text = chapter(ROOT / "docs" / name)
             self.assertIn("NOT TESTED", text)
             self.assertIn("BLOCKED", text)
-        matrix = (ROOT / "docs" / "platform-compatibility.md").read_text(encoding="utf-8")
+        matrix = chapter(ROOT / "docs" / "platform-compatibility.md")
         self.assertIn("macOS", matrix)
         self.assertIn("Windows", matrix)
-        self.assertIn("ARM64", (ROOT / "docs" / "multiarch-support.md").read_text(encoding="utf-8"))
+        self.assertIn("ARM64", chapter(ROOT / "docs" / "multiarch-support.md"))
 
     def test_architecture_aliases_are_normalized_without_support_claim(self):
         self.assertEqual(MODULE.normalize_arch("x86_64"), "x86_64")
@@ -46,7 +49,7 @@ class PlatformDetectionTests(TestCase):
         launcher = (ROOT / "bin/create-lab.sh").read_text(encoding="utf-8")
         platform_source = (ROOT / "bin/opla-platform.py").read_text(encoding="utf-8")
         admission_source = (ROOT / "bin/opla-host-admission.py").read_text(encoding="utf-8")
-        host_spec = (ROOT / "docs/test-host-spec.md").read_text(encoding="utf-8")
+        host_spec = chapter(ROOT / "docs/test-host-spec.md")
 
         allocations = {
             role: int(memory)

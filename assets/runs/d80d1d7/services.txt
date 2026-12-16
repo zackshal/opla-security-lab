@@ -1,0 +1,5 @@
+2026-12-16T18:35:19+00:00
+nginx HTTP 200
+OPLA_NGINX_HEALTH=1
+Zabbix apiinfo.version HTTP 200
+{"jsonrpc":"2.0","result":"7.0.19","id":1}

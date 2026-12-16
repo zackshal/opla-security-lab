@@ -10,13 +10,16 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 SOURCE = ROOT / "docs/three-vm.md"
 OUTPUT = ROOT / "release-artifacts/offline/OPLA_Operations.pdf"
 
 
 def lines_for_pdf():
     result = []
-    for raw in SOURCE.read_text(encoding="utf-8").splitlines():
+    for raw in chapter(SOURCE).splitlines():
         line = raw.strip()
         if not line:
             result.append("")

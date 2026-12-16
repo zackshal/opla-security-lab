@@ -25,7 +25,7 @@ for directory in (project, *project.parents):
         raise SystemExit(
             "BLOCKED: lab activation needs the root-owned trusted OPLA "
             "installation. This checkout is user-writable; install the reviewed "
-            "snapshot using docs/local-system-install.md, then run its CLI."
+            "snapshot using docs/GUIDE.md#local-system-install, then run its CLI."
         )
 for name in ("opla-lab-configure-launcher.py", "opla-lifecycle-lock.py",
              "opla-lab-configure.sh", "opla-create-launcher.py",
@@ -36,7 +36,7 @@ for name in ("opla-lab-configure-launcher.py", "opla-lifecycle-lock.py",
             or info.st_mode & 0o022 or info.st_nlink != 1):
         raise SystemExit(
             f"BLOCKED: untrusted privileged source {source}; install the reviewed "
-            "root-owned snapshot using docs/local-system-install.md."
+            "root-owned snapshot using docs/GUIDE.md#local-system-install."
         )
 PY
 

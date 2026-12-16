@@ -32,7 +32,7 @@ def draw(name, size, nodes, edges, notes):
         pen.text((x,y),line,font=font,fill='#334155')
         svg.append(f'<text x="{x}" y="{y+23}" font-family="DejaVu Sans,sans-serif" font-size="23" fill="#334155">{html.escape(line)}</text>')
     svg.append('</svg>')
-    target=R/'docs/figures';target.mkdir(parents=True,exist_ok=True)
+    target=R/'release-artifacts/.figures';target.mkdir(parents=True,exist_ok=True)
     (target/(name+'.svg')).write_text('\n'.join(svg)+'\n')
     assets=R/'release-artifacts/.figures';assets.mkdir(parents=True,exist_ok=True)
     image.save(assets/(name+'.png'))

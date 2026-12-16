@@ -28,6 +28,8 @@ from reportlab.platypus.tableofcontents import TableOfContents
 
 
 R = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(R / "bin"))
+from opla_docs import chapter
 FONT_DIRS = [
     Path('/usr/share/fonts/truetype/liberation2'),
     Path('/usr/share/fonts/truetype/liberation'),
@@ -357,7 +359,7 @@ def add_paragraph(flow, text):
 
 
 def markdown(path):
-    lines = path.read_text(encoding='utf-8').splitlines()
+    lines = chapter(path).splitlines()
     flow = []
     i = 0
     table_title = None

@@ -5,11 +5,14 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 
 
 class IntegrationReadinessDocumentTests(unittest.TestCase):
     def read(self, name):
-        return (ROOT / "docs" / name).read_text(encoding="utf-8")
+        return chapter(ROOT / "docs" / name)
 
     def test_required_documents_exist_and_keep_blockers_explicit(self):
         for name in (

@@ -13,6 +13,8 @@ from docx.shared import Pt
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 SOURCE = ROOT / "docs/three-vm.md"
 DEFAULT_OUTPUT = ROOT / "release-artifacts/offline/OPLA_Operations.docx"
 
@@ -37,7 +39,7 @@ def export(source=SOURCE, output=DEFAULT_OUTPUT):
     normal.font.size = Pt(10)
     table_rows = []
     in_table = False
-    for raw in source.read_text(encoding="utf-8").splitlines():
+    for raw in (chapter(source) if source == SOURCE else source.read_text(encoding="utf-8")).splitlines():
         line = raw.strip()
         if line.startswith("|"):
             if set(line.replace("|", "").replace("-", "").replace(":", "").strip()) == set():

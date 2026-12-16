@@ -6,6 +6,9 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 SPEC = importlib.util.spec_from_file_location(
     "opla_service_contract", ROOT / "bin" / "opla_service_contract.py"
 )
@@ -25,7 +28,7 @@ HANDLER_SPEC.loader.exec_module(HANDLERS)
 
 class MicroserviceArchitectureDocsTests(unittest.TestCase):
     def test_adr_defines_all_service_boundaries(self):
-        text = (ROOT / "docs" / "adr-microservice-architecture.md").read_text()
+        text = chapter(ROOT / "docs" / "adr-microservice-architecture.md")
         for service in (
             "opla-control",
             "opla-host-backend",
@@ -40,15 +43,15 @@ class MicroserviceArchitectureDocsTests(unittest.TestCase):
         self.assertIn("JsonLineServiceWorker", text)
 
     def test_docs_do_not_claim_microservices_are_already_deployed(self):
-        architecture = (ROOT / "docs" / "architecture.md").read_text()
-        adr = (ROOT / "docs" / "adr-microservice-architecture.md").read_text()
+        architecture = chapter(ROOT / "docs" / "architecture.md")
+        adr = chapter(ROOT / "docs" / "adr-microservice-architecture.md")
         self.assertIn("Целевая микросервисная архитектура", architecture)
         self.assertIn("независимый production runtime ещё не заявлен", adr)
         self.assertIn("модульный монолит с целевыми сервисными границами", adr)
 
     def test_architecture_docs_follow_check_boundaries(self):
-        architecture = (ROOT / "docs" / "architecture.md").read_text()
-        platform = (ROOT / "docs" / "platform-compatibility.md").read_text()
+        architecture = chapter(ROOT / "docs" / "architecture.md")
+        platform = chapter(ROOT / "docs" / "platform-compatibility.md")
         checks = (ROOT / "tests" / "check.py").read_text()
         self.assertIn("Live three-VM acceptance для текущей ветки не выполнена", architecture)
         self.assertIn("Остальные ОС и ISA должны отображаться как `UNKNOWN`, `BLOCKED` или `FEASIBLE`", architecture)

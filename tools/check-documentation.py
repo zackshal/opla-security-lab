@@ -21,10 +21,18 @@ def check(paths):
         for match in re.finditer(r'!?\[[^\]\n]*\]\(([^)\n]+)\)', text):
             target = match.group(1).strip().split(' "', 1)[0].strip('<>')
             parsed = urlsplit(target)
-            if parsed.scheme or not parsed.path:
+            if parsed.scheme:
                 continue
             links += 1
-            if not (path.parent / unquote(parsed.path)).exists():
+            dest = path.parent / unquote(parsed.path) if parsed.path else path
+            if dest.is_file() and dest.suffix == '.md' and parsed.fragment:
+                content = dest.read_text(encoding="utf-8")
+                anchors = set(re.findall(r'<a name="([^"]+)">', content))
+                for heading in re.findall(r"^#+ (.+)$", content, re.M):
+                    anchors.add(re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-"))
+                if unquote(parsed.fragment) not in anchors:
+                    errors.append(f"{path.relative_to(ROOT)}: missing section {target}")
+            if not dest.exists():
                 errors.append(f'{path.relative_to(ROOT)}: missing local link {target}')
         for block in re.findall(r'```(?:bash|sh)\n(.*?)```', text, re.S):
             for line in block.splitlines():
@@ -51,8 +59,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('paths', nargs='*', type=Path)
     args = parser.parse_args()
-    paths = args.paths or [ROOT / 'README.md', *sorted((ROOT / 'docs').rglob('*.md')),
-                           ROOT / 'assets/demo/README.md', ROOT / 'assets/demo/services/README.md']
+    paths = args.paths or [ROOT / 'README.md', ROOT / 'docs/GUIDE.md',
+                           ROOT / 'docs/REFERENCE.md', ROOT / 'docs/COURSE.md']
     paths = [path.absolute() for path in paths]
     links, examples, errors = check(paths)
     for error in errors:

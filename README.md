@@ -2,23 +2,91 @@
 
 ![OPLA - лаборатория безопасности Linux](assets/demo/banner.svg)
 
-**[Демонстрация](#демонстрация) · [Быстрый старт](#быстрый-старт) · [Документация](docs/README.md) · [Проверки и статус](#проверки-и-статус)**
+[Как повторить](docs/GUIDE.md) · [Устройство проекта](docs/REFERENCE.md) · [Учебные материалы](docs/COURSE.md) · [Сборки](#сборки)
 
 Я начал эту лабораторию в рамках дисциплины «Обнаружение, предупреждение и ликвидация последствий компьютерных атак». Мне хотелось разобраться, что происходит с запросом между двумя виртуальными машинами и как увидеть работу eBPF/XDP в Linux.
 
 Сначала я смотрел на ответ HTTP. Потом возник вопрос, как убедиться, что пакет прошёл через XDP и что Suricata увидела именно этот запрос. Для этого я стал сопоставлять счётчики в ядре, событие EVE и ответ на стороне клиента.
 
-В [отдельном опыте с тремя VM](docs/three-vm.md) я проверял обычные HTTP-запросы. В нём работали сервер и два клиента. Ниже я сохранил ранние результаты других опытов, чтобы было видно, как менялась постановка задачи.
+В [отдельном опыте с тремя VM](docs/GUIDE.md#three-vm) я проверял обычные HTTP-запросы. В нём работали сервер и два клиента. Ниже я сохранил ранние результаты других опытов, чтобы было видно, как менялась постановка задачи.
 
-| Задача | С чего начать |
+## Что увидел клиент
+
+16 декабря 2026 года я повторил опыт с тремя временными VM на коммите `d80d1d7`. Сервер отдавал одну и ту же строку через BusyBox httpd. Один клиент запросил две страницы, второй пять раз проверил доступность корневой страницы. Я сохранил строки REPLY только после проверки содержимого ответа.
+
+![Выдержки из консолей трёх гостей KVM](assets/runs/d80d1d7/guests.png)
+
+## Как я нашёл тот же запрос в Suricata
+
+Во втором запросе первого клиента я добавил метку run. В журнале EVE я нашёл эту же метку на интерфейсе enp5s0. Так я смог связать обращение клиента с событием SID 9001100 и ответом HTTP 200.
+
+```text
+REPLY 2 2 /__opla_block_test__?run=301d826d15c84f2d8f24d9f3a983fdbf 4.62
+```
+
+![Поля EVE и снимки статистики из серверного журнала](assets/runs/d80d1d7/sensor.png)
+
+### Что показывают счётчики XDP
+
+В начале и конце окна загрузчик записал идентификатор программы и её счётчики. Вот исходные строки серверного журнала.
+
+```jsonl
+{"phase":"before","id":6,"utc":1797446105.957909207,"stats":[0,0,0,0,0,0,0]}
+{"phase":"after","id":6,"utc":1797446150.960245711,"stats":[7,7,0,0,0,0,0]}
+{"phase":"detached"}
+```
+
+Я увидел семь учтённых и семь пропущенных начальных пакетов TCP. Это сумма за всё окно. По ней одной нельзя определить, какой из клиентов запросил конкретную страницу. Последняя запись подтверждает снятие привязки XDP.
+
+Для обычного HTTP все семь проверок прошли. Эффективность блокировки атак я этим опытом не измерял. Полная LIVE-приёмка остаётся **BLOCKED**.
+
+[Порядок запуска и сверки](docs/GUIDE.md#three-vm) · [Код проверки журналов](deploy/three-vm/verify.py)
+
+## Что я проверял на установленной VM
+
+Здесь я работал с другой конфигурацией. nginx вернул контрольную строку, а API Zabbix сообщил версию. Эти проверки проводились отдельно от обмена с BusyBox.
+
+```text
+2026-12-16T18:35:19+00:00
+nginx HTTP 200
+OPLA_NGINX_HEALTH=1
+Zabbix apiinfo.version HTTP 200
+{"jsonrpc":"2.0","result":"7.0.19","id":1}
+```
+
+<details>
+<summary>Страница nginx и состояние служб</summary>
+
+![Ответ nginx в браузере](assets/runs/d80d1d7/nginx.png)
+
+![Состояние служб, проверка PostgreSQL и ответы HTTP](assets/runs/d80d1d7/runtime.png)
+
+У postgresql.service я увидел active и exited одновременно. Я проверил отдельный экземпляр postgresql@17-main.service и запустил pg_isready. Экземпляр работал и принимал подключения. Временная служба opla-measure-http в момент проверки была выключена.
+
+</details>
+
+## Сборки
+
+[GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml) · [GitLab CI](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/pipelines)
+
+Ниже приведены результаты для `d80d1d7`. Ссылки выше открывают текущие проверки.
+
+| Где проверял | Что получилось |
 |---|---|
-| Разобраться в устройстве стенда | [Три роли](#как-устроен-опыт) · [Архитектура](docs/architecture.md) |
-| Проверить штатный обмен HTTP | [Три временные VM и журналы](docs/three-vm.md) |
-| Подготовить учебную работу | [Методические указания](docs/methodology.md) · [Шаблон отчёта](docs/report-template.md) |
-| Проверить работу студента | [Преподавателю](docs/teacher-guide.md) · [Критерии приёмки](docs/requirements-traceability.md) |
-| Сопровождать проект | [Ежедневные команды](#ежедневные-команды) · [Диагностика](docs/operations.md) · [Участие](CONTRIBUTING.md) |
+| Локально | [1 078 тестов, без пропусков](assets/runs/d80d1d7/check.txt) |
+| [GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/runs/49873545982) | Все четыре задания прошли. В [portable](assets/runs/d80d1d7/github-check.txt) восемь тестов пропущены |
+| [GitLab CI](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/pipelines/3209295712) | [portable](assets/runs/d80d1d7/gitlab-portable.txt) и [configuration](assets/runs/d80d1d7/gitlab-configuration.txt) завершились с кодом 128 при подключении к gitlab.com:443 до запуска тестов |
 
-## Демонстрация
+<details>
+<summary>Снимки GitHub Actions и GitLab CI</summary>
+
+![GitHub Actions, запуск 49873545982](assets/runs/d80d1d7/github.png)
+
+![GitLab CI, конвейер 3209295712](assets/runs/d80d1d7/gitlab.png)
+
+</details>
+
+## Демонстрация ранних опытов
 
 От сетевой нагрузки - к обнаружению, защите и проверяемому результату
 
@@ -38,11 +106,11 @@ Suricata evidence и полный dashboard в этой исторической
 Сравнивайте данные только внутри одного опыта: результат SYN и HTTP burst
 не объединяется в одну временную серию.
 
-[Происхождение данных](assets/demo/README.md) · [Текстовая версия результатов](assets/demo/results.txt) ·
-[Offline CLI/evidence-worker demo](assets/demo/services/README.md) ·
-[Все демонстрации](docs/demonstrations.md).
+[Происхождение данных](docs/REFERENCE.md#assets-demo) · [Текстовая версия результатов](assets/demo/results.txt) ·
+[Offline CLI/evidence-worker demo](docs/REFERENCE.md#assets-demo-services) ·
+[Все демонстрации](docs/GUIDE.md#demonstrations).
 
-## Как устроен опыт
+### Как устроен опыт
 
 Здесь я описываю исходную схему лаборатории. Во время проверки штатного HTTP я использовал другой набор ролей.
 
@@ -63,10 +131,10 @@ Suricata evidence и полный dashboard в этой исторической
 XDP ограничивает IPv4 TCP SYN и поддерживает scan policy. Suricata обнаруживает
 события; блокировка требует отдельно проверенного IPS-режима. nginx ограничивает
 HTTP-запросы. Текущий каталог Zabbix содержит **49 items, 23 triggers и 5 страниц**.
-[Каталог метрик](docs/metrics-catalog.md) · [Путь пакета](docs/figures/packet-path.svg) ·
-[Модель доверия](docs/security-model.md).
+[Каталог метрик](docs/REFERENCE.md#metrics-catalog) · [Путь пакета](docs/figures/packet-path.svg) ·
+[Модель доверия](docs/REFERENCE.md#security-model).
 
-## Что изучается
+### Что изучается
 
 | Направление | Практический результат |
 |---|---|
@@ -80,283 +148,11 @@ HTTP-запросы. Текущий каталог Zabbix содержит **49 
 Это учебный стенд с ограниченной моделью угроз. Он не заявляет защиту от
 произвольного DDoS или готовность к эксплуатации в production.
 
-## Быстрый старт
 
-Целевой профиль встроенного стенда - **Debian 12/13, x86_64, QEMU/KVM**.
-Нужны systemd, QEMU/libguestfs, cloud-init tooling, nftables, Python/PyYAML,
-Make, OpenSSH, Docker Engine и Compose. Поддержка других ОС и архитектур
-не подтверждена; подробности в [матрице платформ](docs/platform-compatibility.md). Create проверяет минимум
-**5 GiB MemAvailable**. Для полного опыта ориентир - 12 GiB RAM и 30 GiB
-свободного диска; это запас для планирования, а не измеренный минимум. [Полные требования](docs/test-host-spec.md) и
-[подготовка host-зависимостей](docs/deployment.md#1-подготовка-локального-qemu-хоста).
+## Документы
 
-### Установка и запуск
+- [Руководство](docs/GUIDE.md) — запуск, CLI, обслуживание и диагностика.
+- [Технический справочник](docs/REFERENCE.md) — архитектура, ограничения, проверки и правила участия.
+- [Учебные материалы](docs/COURSE.md) — методика, задания и оформление отчёта.
 
-Команды выполняются **на выделенном или явно допущенном тестовом хосте**.
-Create меняет host networking; delete безвозвратно удаляет выбранные VM-диски.
-Трафик разрешён только в data network своей лаборатории.
-
-Сначала получите исходники и перейдите в каталог проекта:
-
-```bash
-git clone https://gitlab.com/k3rnel_co0n/opla-security-lab.git
-cd opla-security-lab
-```
-
-Сначала подготовьте зависимости по [инструкции хоста](docs/deployment.md#1-подготовка-локального-qemu-хоста).
-`make bootstrap` скачивает базовый образ; эта команда **не устанавливает
-зависимости хоста**. Проверьте исходники обычным пользователем:
-
-```bash
-python3 -m compileall -q bin tests
-make check
-python3 tools/check-documentation.py
-```
-
-Для этих проверок нужны Python/PyYAML, Bash, Make и C-компилятор. Причины
-`skipped` сохраняются в протоколе. После проверки переходите к развёртыванию.
-
-**1. Подготовьте образы трёх ролей.**
-
-```bash
-make bootstrap
-make images
-```
-
-Образ victim содержит Suricata, PyYAML, nginx и BPF toolchain; attacker -
-hping3, nmap, arp-scan, yersinia и tcpdump. Готовые проверенные образы
-переиспользуются. Для прерванной сборки - [восстановление images](docs/user-guide/commands.md).
-
-**2. Установите проверенный snapshot и CLI.**
-
-```bash
-python3 bin/opla-system-install.py --source "$PWD"
-sudo python3 bin/opla-system-install.py --source "$PWD" --install \
-  --destination /opt/opla --expected-sha256 DIGEST
-python3 /opt/opla/bin/opla-cli-install.py install
-sudo install -d -o root -g root -m 0755 /var/lib/opla
-```
-
-Замените `DIGEST` напечатанным SHA-256 после просмотра исходников. Установка копирует код
-и образы в **новый** root-owned каталог. Для обновления существующей версии
-выберите другой путь и используйте его в дальнейших командах.
-[Установка и обновление](docs/local-system-install.md). Checkout и `/opt` независимы.
-
-**3. Создайте лабораторию и выберите напечатанный ID.**
-
-```bash
-opla lab create --confirm-host-changes
-opla lab list
-opla lab select lab-XXXXXXXX
-opla lab ready
-```
-
-`lab-XXXXXXXX` в примерах заменяется реальным ID. Ожидается `cloud-init done`
-для всех трёх VM. Если `LAB_DIR` задан в окружении, он имеет приоритет над
-сохранённым выбором.
-
-**4. Активируйте защиту и мониторинг.**
-
-```bash
-opla lab activate lab-XXXXXXXX
-opla xdp stats
-opla ids status
-```
-
-Активация настраивает гостевые модули, Zabbix/PostgreSQL, dashboard и collector.
-Настройка запросит учётные данные Zabbix. Откройте [локальный Zabbix](http://127.0.0.1:8080),
-смените начальный пароль и проверьте свежесть Latest data выбранного host.
-[Руководство по Zabbix](docs/zabbix-guide.md).
-
-**5. Выполните конечный сценарий.**
-
-```bash
-opla scenario check syn-scan-baseline --lab lab-XXXXXXXX
-opla scenario run syn-scan-baseline --lab lab-XXXXXXXX --confirm lab-XXXXXXXX
-```
-
-Сохраните каталог результатов, указанный в выводе. Для вывода о доступности на всём
-интервале нужна [непрерывная проверка с client](docs/task-client-coverage.md).
-[Пошаговый учебный опыт](docs/methodology.md).
-
-## Ежедневные команды
-
-| Действие | Команда |
-|---|---|
-| Выбрать лабораторию | `opla lab list` → `opla lab select lab-XXXXXXXX` |
-| Проверить VM / guest readiness | `opla lab status` · `opla lab ready` |
-| Проверить защиту | `opla xdp stats` · `opla ids status` |
-| Проверить Suricata marker | `opla ids test` |
-| Остановить сбор метрик | `opla monitoring stop` |
-| Остановить VM, сохранив диски | `opla lab stop` |
-| Продолжить работу | `opla lab start` → `opla lab ready` |
-
-### Завершение работы и удаление
-
-Обычная остановка через `opla lab stop` сохраняет диски. Следующий блок
-**безвозвратно удаляет выбранный стенд**; выполняйте его после сохранения результатов:
-
-```bash
-opla monitoring stop
-opla lab stop
-opla lab delete lab-XXXXXXXX --confirm-lab lab-XXXXXXXX
-```
-
-Для массового удаления используйте [готовый Bash-блок с подтверждением](docs/data-lifecycle.md#9-удалить-все-зарегистрированные-лаборатории).
-Он останавливается при первой ошибке ownership-проверок. Shared Zabbix, история
-БД и role images сохраняются. [Backup и восстановление](docs/backup-restore.md).
-
-## Учебный комплект
-
-| Материал | Содержание |
-|---|---|
-| [Методические указания](docs/methodology.md) | Теория, две схемы, установка, опыт и восстановление |
-| [ФОС](docs/fos.md) | 5 практических заданий, 12 вопросов самопроверки, тест из 15 вопросов |
-| [Шаблон отчёта](docs/report-template.md) | Результаты, fingerprints, client coverage и выводы |
-| [Соответствие ТЗ](docs/requirements-traceability.md) | Требования исходного PDF и условия итоговой приёмки |
-| [Средства и лицензии](docs/software.md) | Версии, назначение, установка и незакрытые лицензионные проверки |
-
-Сборка трёх публичных PDF - методички, инженерного отчёта и портфолио:
-
-```bash
-make docs-deps
-make docs
-```
-
-`make docs-deps` создаёт локальное окружение и скачивает закреплённые Python-зависимости;
-нужны доступ к сети и шрифты Liberation/DejaVu. Результат - каталог
-`release-artifacts/public/`. Если зависимости уже установлены, достаточно `make docs`.
-
-Ключ преподавателя хранится отдельно и не входит в публичный clone. При наличии
-локального `docs/teacher-key.md` он собирается через `make docs-teacher` в приватный
-каталог. [Правила публикации](docs/release.md) · [Все документы](docs/README.md).
-
-## Проверки и статус
-
-[![GitLab CI](https://gitlab.com/k3rnel_co0n/opla-security-lab/badges/main/pipeline.svg)](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/pipelines)
-[![GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml/badge.svg)](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml)
-
-Бейджи относятся к соответствующим репозиториям. [Версии среды](docs/versions.md) · [Чек-лист сдачи](docs/completion-checklist.md)
-
-### Архивная проверка
-
-Результаты относятся к проверке архива от **31.10.2026**, а не к каждому
-последующему commit. Исторический отчёт не входит в public clone.
-
-| Проверка | Результат | Граница подтверждения |
-|---|---|---|
-| Основной набор | 970 прошли, 16 пропущены | 986 запущено; причины skipped сохранены в локальном протоколе |
-| Жизненный цикл | 118 тестов прошли | Подмножество основного набора, не дополнительные 118 |
-| C packet harness | PASS | Проверка логики пакетов вне ядра |
-| Документы | Проверены ссылки, примеры CLI и сборка PDF | Не подтверждает выполнение команд на стенде |
-| Полная приёмка | **BLOCKED** | Нужен чистый live-прогон трёх ВМ |
-
-Повторить автономные проверки:
-
-```bash
-python3 -m compileall -q bin tests
-make check
-make acceptance-offline
-python3 tools/check-documentation.py
-git diff --check
-```
-
-В предыдущем ограниченном окружении аудита недоступны Unix-сокеты; часть тестов требует запуска обычным
-пользователем. На подходящем Linux-хосте эти проверки необходимо выполнить,
-а не переносить причины пропуска автоматически.
-
-KVM, verifier/attach реального ядра, IDS/IPS под нагрузкой, Zabbix API и
-восстановление после сбоя требуют отдельной проверки. Порядок завершения:
-[чек-лист сдачи](docs/completion-checklist.md) → [E2E-план](docs/e2e-test-plan.md) →
-[протокол](docs/run-protocol.md) → [матрица требований ТЗ](docs/requirements-traceability.md).
-
-## Способы развёртывания
-
-**Полный встроенный стенд - локальный QEMU/KVM attacker/victim/client.**
-Ansible может [подготовить QEMU-хост](docs/deployment.md#1-подготовка-локального-qemu-хоста)
-или настроить [отдельный Debian 13 security node](docs/deployment.md).
-Server profile имеет свой scope; это отдельная конфигурация от учебных трёх VM.
-Доступ к удалённому узлу описан для SSH, bastion и уже настроенного VPN.
-[Выбор платформы и ограничения](docs/platform-compatibility.md).
-
-## Почтовые уведомления
-
-Получатели задаются пользователем - от 1 до 20 адресов. Gmail используется как
-SMTP sender через локальный Tor SOCKS5; это факультативная интеграция.
-Worker следует за выбранным lab и ведёт отдельные очереди.
-
-### После создания API token в Zabbix
-
-Для новой конфигурации запустите `alert_delivery.py configure`. Если
-`~/.config/opla/alerts.json` уже существует, замените token без повторного setup:
-
-```bash
-python3 /opt/opla/monitoring/alert_delivery.py api-token
-python3 /opt/opla/monitoring/alerts_service.py install
-```
-
-Смена списка адресов - действие `recipients`. Token и Gmail app password
-вводятся скрыто. [Полная настройка, тест письма и диагностика API](monitoring/README.md#пошаговая-настройка-уведомлений).
-Если установленная копия не знает этих действий, сначала
-[обновите snapshot](docs/local-system-install.md#обновление-установленного-cli).
-
-## Частые вопросы
-
-**Можно ли развернуть стенд без QCOW2 из архива?**
-
-Да, recipe предусмотрен: `make bootstrap` скачивает базовый Debian-образ,
-`make images` подготавливает три роли. Нужны зависимости, сеть и место на диске.
-Текущий `latest` может дать новые пакеты, поэтому сохраняйте фактические hashes
-и manifests; повторная сборка не гарантирует побайтового совпадения старых образов.
-
-**Почему `recipients` или `api-token` не распознаётся?**
-
-Установленный `/opt` snapshot старше checkout. Обновите код по
-[инструкции установки](docs/local-system-install.md#обновление-установленного-cli).
-Git pull обновляет исходники; пользовательский CLI вызывает свою установленную копию.
-
-**Почему `lab activate` требует trusted installation?**
-
-Привилегированные операции принимают root-owned код и проверяют locks/receipts.
-Установите проверенный snapshot. Смена ownership рабочего checkout и отключение
-проверок не являются процедурой установки.
-
-**Что делать с оставшимся `.qcow2.part`?**
-
-Проверьте candidate и отсутствие его использования, затем примените
-`opla system image-resume --role victim` для нужной роли.
-[Подробности восстановления](docs/user-guide/commands.md). Образы работающих VM не перезаписываются.
-
-**Почему график показывает старые числа?**
-
-Проверьте выбранный lab/host и время последнего sample. Нулевая нагрузка и
-отсутствие свежих данных - разные состояния. См. [диагностику мониторинга](monitoring/README.md).
-
-**Выполнено ли ТЗ полностью?**
-
-Учебные материалы подготовлены, offline-проверки выполняются. Для итоговой
-приёмки нужны чистый live-прогон, точные manifests версий/лицензий и согласование
-преподавателя. [Последовательная проверка шести критериев ТЗ](docs/requirements-traceability.md#5-последовательная-проверка-критериев-приёмки).
-
-## Технологии и первичные источники
-
-| Слой | Документация |
-|---|---|
-| Виртуализация и ОС | [QEMU](https://www.qemu.org/docs/master/system/index.html) · [KVM](https://docs.kernel.org/virt/kvm/) · [Debian Cloud](https://cloud.debian.org/images/cloud/) |
-| Защита ядра | [Linux BPF](https://docs.kernel.org/bpf/) · [XDP](https://docs.ebpf.io/linux/program-type/BPF_PROG_TYPE_XDP/) · [libbpf](https://github.com/libbpf/libbpf) |
-| IDS и HTTP | [Suricata 7.0](https://docs.suricata.io/en/suricata-7.0.10/) · [nginx limit_req](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html) |
-| Мониторинг | [Zabbix 7.0](https://www.zabbix.com/documentation/7.0/en/manual) · [API](https://www.zabbix.com/documentation/7.0/en/manual/api) · [PostgreSQL](https://www.postgresql.org/docs/16/) |
-| Управление | [nftables](https://netfilter.org/projects/nftables/) · [OpenSSH](https://www.openssh.com/manual.html) · [systemd](https://www.freedesktop.org/software/systemd/man/latest/) |
-| Сборка и поставка | [Docker Compose](https://docs.docker.com/compose/) · [Ansible](https://docs.ansible.com/) · [GitLab CI](https://docs.gitlab.com/ci/) |
-
-[Полный список средств](docs/software.md) · [Источники теории](docs/sources.md) ·
-[Версии и воспроизводимость](docs/versions.md).
-
-## Помощь и участие
-
-Начните с [диагностики](docs/operations.md) и [справочника CLI](docs/user-guide/commands.md).
-В [GitLab issue](https://gitlab.com/k3rnel_co0n/opla-security-lab/-/issues) приложите
-commit, шаги воспроизведения и обезличенный вывод. Секреты и private keys не публикуются.
-
-[CONTRIBUTING](CONTRIBUTING.md) · [Лицензия проекта](LICENSE) ·
-[Лицензии компонентов](LICENSING.md) · [История изменений](docs/CHANGELOG.md).
+[Лицензия](LICENSE) · [Лицензии компонентов](docs/REFERENCE.md#licensing) · [Как предложить изменение](docs/REFERENCE.md#contributing)

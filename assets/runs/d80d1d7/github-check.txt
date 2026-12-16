@@ -1,0 +1,5 @@
+platform-contract	Validate platform and readiness contracts	2026-12-16T18:35:13.3295496Z Ran 31 tests in 0.011s
+portable	Run portable checks	2026-12-16T18:35:40.4807189Z Ran 1078 tests in 9.654s
+portable	Run portable checks	2026-12-16T18:35:40.4807471Z OK (skipped=8)
+portable	Run portable checks	2026-12-16T18:35:40.7231584Z PASS: shell syntax, Python syntax, monitoring tests, packet behavior
+portable	Run portable checks	2026-12-16T18:35:40.8785873Z 56 Markdown files; 178 local links; 29 CLI examples; 0 errors

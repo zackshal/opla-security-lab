@@ -1,0 +1,7 @@
+Ran 1078 tests in 9.980s
+OK
+PASS: threshold, window boundary, ACK, map capacity, truncation, IHL, TCP length, fragments, VLAN, IPv6 scope
+PASS: XDP scan observe/block, retransmits, eighth port, TTL boundary, ACK bypass, trusted source, fixed window
+PASS: shell syntax, Python syntax, monitoring tests, packet behavior
+NOT RUN: clang -target bpf, kernel verifier, KVM, live Zabbix API and dashboard
+56 Markdown files; 178 local links; 29 CLI examples; 0 errors

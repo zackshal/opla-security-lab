@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bin"))
+from opla_docs import chapter
 sys.path.insert(0, str(ROOT / 'monitoring'))
 from catalog import DEFINITIONS, RATES
 
@@ -17,7 +19,7 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertTrue(set(RATES).issubset(set(names)))
 
     def test_documented_catalog_matches_source(self):
-        text = (ROOT / 'docs/metrics-catalog.md').read_text()
+        text = chapter(ROOT / 'docs/metrics-catalog.md')
         for _, key, _, _, _ in DEFINITIONS:
             self.assertIn(f'`{key}`', text)
         for name in RATES:
