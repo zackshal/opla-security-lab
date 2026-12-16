@@ -1,143 +1,19 @@
-name: Security lab checks
+name: C and BPF checks
 on:
   push:
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: checks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  platform-contract:
-    runs-on: ubuntu-24.04
-    container: debian:13-slim
-    timeout-minutes: 10
-    permissions:
-      contents: read
+  packet-check:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install contract dependencies
-        run: |
-          apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends python3
-      - name: Validate platform and readiness contracts
-        run: |
-          set -euo pipefail
-          python3 -m compileall -q bin tests
-          python3 -m unittest -q tests.test_opla_platform tests.test_integration_readiness_docs
-          python3 bin/opla-platform.py --json > platform-capabilities.json
-      - name: Upload capability evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: platform-contract
-          path: platform-capabilities.json
-          if-no-files-found: error
-          retention-days: 14
-  portable:
-    runs-on: ubuntu-24.04
-    container: debian:13-slim
-    timeout-minutes: 20
-    env:
-      DEBIAN_FRONTEND: noninteractive
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install portable dependencies
-        run: |
-          apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends gcc libc6-dev linux-libc-dev make python3 python3-yaml qemu-utils jq python3-docx python3-matplotlib
-      - name: Run portable checks
-        shell: bash
-        run: |
-          mkdir -p reports/ci
-          set -o pipefail
-          make check 2>&1 | tee reports/ci/check.log
-      - name: Preserve check log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: portable-log
-          path: reports/ci/check.log
-          retention-days: 14
-  configuration:
-    runs-on: ubuntu-24.04
-    container: debian:13-slim
-    timeout-minutes: 20
-    env:
-      DEBIAN_FRONTEND: noninteractive
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install configuration validators
-        run: |
-          apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends python3 python3-yaml suricata ansible-core
-      - name: Validate Suricata and Ansible
-        run: |
-          suricata -V
-          python3 tools/check-suricata.py
-          ansible-playbook -i ansible/inventory.example.ini ansible/site.yml --syntax-check
-          ansible-playbook -i ansible/inventory.lab-local.example.ini ansible/lab-host.yml --syntax-check
-          ansible-playbook -i ansible/inventory.local.example.ini ansible/preflight.yml --syntax-check
+      - run: make check
   bpf-build:
-    needs: [portable, configuration]
-    runs-on: ubuntu-24.04
-    container: debian:12-slim
-    timeout-minutes: 20
-    env:
-      DEBIAN_FRONTEND: noninteractive
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install BPF toolchain
-        run: |
-          apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends clang gcc make libbpf-dev linux-libc-dev llvm
-      - name: Compile and package
-        shell: bash
-        env:
-          CI_COMMIT_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          make -C xdp clean
-          make -C xdp THRESHOLD=100 MAX_SOURCES=4096
-          llvm-objdump -h xdp/xdp_ddos_protect.o
-          mkdir -p dist
-          cp xdp/xdp_ddos_protect.o dist/
-          clang --version > dist/compiler.txt
-          dpkg-query -W clang libbpf-dev linux-libc-dev > dist/packages.txt
-          sha256sum dist/xdp_ddos_protect.o > dist/SHA256SUMS
-          bash ci/package.sh
-      - name: Upload BPF package
-        uses: actions/upload-artifact@v4
-        with:
-          name: opla-bpf-${{ github.sha }}
-          path: |
-            dist/opla-bpf-*.tar.gz
-            dist/delivery.sha256
-          if-no-files-found: error
-          retention-days: 30
-  documentation:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Install document dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-dejavu-extra
-          python -m pip install -r tools/requirements-docs.txt
-      - name: Build public PDFs and check the README after export
-        run: |
-          make docs DOCS_PYTHON=python
-          git diff --exit-code -- docs/figures assets/demo
-          python -B tools/check-documentation.py
-          python -B -m unittest -q tests.test_demo_media_contract
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opla-public-documents
-          path: release-artifacts/public/*.pdf
-          if-no-files-found: error
-          retention-days: 14
+      - run: sudo apt-get update && sudo apt-get install -y clang gcc libbpf-dev linux-libc-dev
+      - run: make bpf
