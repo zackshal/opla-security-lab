@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#0e1117;color:#e6edf3;font:18px 'DejaVu Sans',sans-serif;padding:42px}main{min-height:640px;border:1px solid #30363d;border-radius:8px;background:#161b22;padding:30px 34px}h1{font-size:25px;margin:0 0 25px;padding-bottom:18px;border-bottom:1px solid #30363d}pre{margin:0;padding:20px 22px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;font:16px/1.65 'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}section{background:#0d1117;border:1px solid #30363d;padding:24px;border-radius:6px}section h2{margin:0 0 20px;font:bold 29px Georgia;color:#e6edf3}section p{font:16px Georgia;color:#c9d1d9}</style><main><h1>opla-runtime · systemctl show · выборка полей</h1><pre>2026-12-16T18:37:48+00:00
+
+Id                               ActiveState  SubState     MainPID
+apache2.service                  active       running      710
+postgresql.service               active       exited       0
+nginx.service                    active       running      704
+ssh.service                      active       running      702
+suricata.service                 active       running      826
+opla-measure-http.service        inactive     dead         0
+
+2026-12-16T18:37:55+00:00
+/var/run/postgresql:5432 - accepting connections
+postgresql@17-main.service active running
+
+2026-12-16T18:35:19+00:00
+nginx HTTP 200
+OPLA_NGINX_HEALTH=1
+Zabbix apiinfo.version HTTP 200
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;result&quot;:&quot;7.0.19&quot;,&quot;id&quot;:1}
+</pre></main>
