@@ -52,10 +52,18 @@ class PolicyTests(unittest.TestCase):
         self.attachment_patch.start()
         self.addCleanup(self.attachment_patch.stop)
 
-    def test_syn_window_source_uses_bounded_lru_map(self):
+    def test_syn_windows_use_bounded_slots_and_reset_on_collision(self):
         source = (ROOT / 'xdp/xdp_ddos_protect.c').read_text()
-        self.assertIn('__uint(type, BPF_MAP_TYPE_LRU_HASH);', source)
-        self.assertIn('kernel-managed eviction', source)
+        declaration = source.split('} syn_windows SEC(', 1)[0].rsplit('struct {', 1)[1]
+        self.assertIn('__uint(type, BPF_MAP_TYPE_ARRAY);', declaration)
+        self.assertIn('__uint(max_entries, MAX_SOURCES);', declaration)
+        self.assertIn('__type(value, struct state_slot);', declaration)
+        self.assertIn('slot_key = src & (MAX_SOURCES - 1)', source)
+        critical = source.split('bpf_spin_lock(&slot->lock);')[1].split(
+            'bpf_spin_unlock(&slot->lock);')[0]
+        self.assertRegex(critical, r'if \(slot->source != src\) \{\s*'
+                                   r'slot->source = src;\s*'
+                                   r'slot->state = \(struct window\)\{\};')
 
     def test_source_map_reports_ttl_from_new_value(self):
         blob = bytearray(56)
