@@ -55,6 +55,7 @@ make three-vm
 ```sh
 make deps-install
 make vm-check
+make ansible-check
 make vm-init
 # Отредактировать ~/.config/opla-security-lab/vms.toml
 make vm-up
