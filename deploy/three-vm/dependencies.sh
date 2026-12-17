@@ -6,7 +6,7 @@ state_root=${XDG_STATE_HOME:-"$HOME/.local/state"}
 state_dir="$state_root/opla-security-lab"
 receipt="$state_dir/installed-packages.txt"
 header='opla-security-lab-installed-packages-v1'
-packages=(ansible-core busybox-static clang cloud-image-utils cpio gcc kmod libbpf-dev linux-libc-dev make openssh-client python3 qemu-system-x86 qemu-utils)
+packages=(ansible-core busybox-static clang cloud-image-utils cpio gcc iproute2 kmod libc-bin libbpf-dev linux-libc-dev make openssh-client python3 qemu-system-x86 qemu-utils suricata)
 
 installed_packages() {
   dpkg-query -W -f='${db:Status-Status} ${binary:Package}\n' 2>/dev/null |
