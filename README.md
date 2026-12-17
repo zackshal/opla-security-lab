@@ -19,8 +19,9 @@
 Склонируй репозиторий и перейди в его каталог. На Debian/Ubuntu установи зависимости, собери BPF-объект и выполни одноразовый трёхгостевой эксперимент:
 
 ```sh
-git clone https://github.com/zackshal/opla-security-lab.git
-# Либо GitLab: git clone https://gitlab.com/k3rnel_co0n/opla-security-lab.git
+git clone --branch semester/core-small --single-branch https://github.com/zackshal/opla-security-lab.git
+# Либо GitLab:
+# git clone --branch semester/core-small --single-branch https://gitlab.com/k3rnel_co0n/opla-security-lab.git
 cd opla-security-lab
 make deps-install
 make check
