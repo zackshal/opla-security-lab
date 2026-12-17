@@ -72,6 +72,7 @@ make uninstall   # выполнить оба шага последователь
 
 ## Код и материалы
 
+- [Презентация для защиты (PDF)](docs/defense/OPLA-defense.pdf) · [исходник XeLaTeX](docs/defense/defense.tex)
 - [Технический отчёт DOCX](docs/semester-work.docx) · [PDF](docs/semester-work.pdf) · [исходник LaTeX](docs/semester-work.tex)
 - [C-программа XDP](xdp/xdp_ddos_protect.c)
 - [Сценарий трёх VM](deploy/three-vm/run.py)
