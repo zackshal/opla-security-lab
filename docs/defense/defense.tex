@@ -1,0 +1,142 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\setmainfont{DejaVu Sans}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+\definecolor{Canvas}{HTML}{0E1117}
+\definecolor{Panel}{HTML}{161B22}
+\definecolor{Border}{HTML}{30363D}
+\definecolor{Text}{HTML}{E6EDF3}
+\definecolor{Muted}{HTML}{AAB4C0}
+\definecolor{Accent}{HTML}{58A6FF}
+\setbeamercolor{normal text}{fg=Text,bg=Canvas}
+\setbeamercolor{frametitle}{fg=Text,bg=Canvas}
+\setbeamercolor{structure}{fg=Accent}
+\setbeamercolor{block title}{fg=Text,bg=Panel}
+\setbeamercolor{block body}{fg=Text,bg=Panel}
+\setbeamercolor{block title alerted}{fg=Accent,bg=Panel}
+\setbeamercolor{block body alerted}{fg=Text,bg=Panel}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\color{Muted}\scriptsize OPLA Security Lab\hspace{1em}\insertframenumber/\inserttotalframenumber\hspace{1.5em}\vspace{0.7em}}
+\setbeamertemplate{itemize item}{\color{Accent}\small$\blacktriangleright$}
+\newcommand{\source}[1]{\vfill{\tiny\color{Muted}Источник: #1}\par}
+\newcommand{\metric}[2]{\begin{block}{#1}\centering\Large #2\end{block}}
+\title{Мой учебный стенд: наблюдение сетевого запроса}
+\subtitle{Три временных KVM-гостя, XDP и Suricata}
+\author{Шалашов Захар}
+\date{}
+\begin{document}
+
+\begin{frame}[plain]
+  \vspace{1.0cm}
+  {\color{Accent}\small СЕМЕСТРОВАЯ РАБОТА}\par\vspace{0.35cm}
+  {\LARGE\bfseries Мой учебный стенд: наблюдение сетевого запроса}\par\vspace{0.45cm}
+  {\large Три временных KVM-гостя, XDP и Suricata}\par
+  \vfill
+  {\large Шалашов Захар}\par
+  \vspace{0.4cm}
+  {\small Я проверял, можно ли связать запрос клиента, ответ сервера, событие датчика и счётчики XDP.}\par
+  \source{README.md; assets/runs/d80d1d7/guests.html; assets/runs/d80d1d7/sensor.html}
+\end{frame}
+
+\begin{frame}{Стенд, который я проверял}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\textwidth}
+      \begin{block}{Сервер — 192.168.249.1}
+        HTTP на порту 8080\par
+        XDP и Suricata\par
+        интерфейс enp5s0
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{Общая сеть из журналов}
+        192.168.249.0/29
+      \end{block}
+    \column{0.27\textwidth}
+      \begin{block}{Клиент 1 — .2}
+        Обычный запрос и контрольный путь с меткой run
+      \end{block}
+    \column{0.27\textwidth}
+      \begin{block}{Клиент 2 — .3}
+        Пять запросов к серверу
+      \end{block}
+  \end{columns}
+  \source{assets/runs/d80d1d7/guests.html; docs/figures/topology.svg}
+\end{frame}
+
+\begin{frame}{Как я связал запрос с событием}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{Журнал гостя-клиента}
+        Клиент 1 получил HTTP-ответы для `/` и контрольного пути.\par\vspace{0.35cm}
+        Метка `run` присутствует в запросе.
+      \end{block}
+      \begin{block}{Событие Suricata}
+        SID 9001100\par
+        HTTP status 200\par
+        Входной интерфейс enp5s0
+      \end{block}
+    \column{0.48\textwidth}
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{assets/runs/d80d1d7/sensor.png}
+  \end{columns}
+  \source{assets/runs/d80d1d7/guests.html; assets/runs/d80d1d7/sensor.html}
+\end{frame}
+
+\begin{frame}{Что записали счётчики XDP}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.43\textwidth}
+      \metric{Снимок до окна}{[0, 0, 0, 0, 0, 0, 0]}
+      \metric{Снимок после окна}{[7, 7, 0, 0, 0, 0, 0]}
+      \begin{block}{Завершение}
+        В журнале отмечено снятие привязки программы.
+      \end{block}
+    \column{0.55\textwidth}
+      \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{assets/runs/d80d1d7/sensor.png}
+  \end{columns}
+  \source{assets/runs/d80d1d7/sensor.html; README.md}
+\end{frame}
+
+\begin{frame}{Отдельная проверка сервисов opla-runtime}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \begin{block}{Что зафиксировано}
+        nginx: HTTP 200 и `OPLA\_NGINX\_HEALTH=1`\par\vspace{0.25cm}
+        Zabbix API: HTTP 200, версия 7.0.19\par\vspace{0.25cm}
+        pg\_isready: /var/run/postgresql:5432 принимает подключения\par\vspace{0.25cm}
+        Suricata: active/running в снимке systemd
+      \end{block}
+      \par\vspace{0.1cm}
+      {\footnotesize\color{Accent}Отдельный runtime-срез; другая проверка.}
+    \column{0.48\textwidth}
+      \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{assets/runs/d80d1d7/runtime.png}
+  \end{columns}
+  \source{assets/runs/d80d1d7/runtime.html}
+\end{frame}
+
+\begin{frame}{Как повторить и что результат не доказывает}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Одноразовый опыт}
+        \ttfamily\small
+        make deps-install\\
+        make check\\
+        make bpf\\
+        make three-vm
+      \end{block}
+      Debian/Ubuntu x86\_64, доступный `/dev/kvm`, права KVM, APT и модуль `e1000`.
+    \column{0.48\textwidth}
+      \begin{block}{Мои границы вывода}
+        \begin{itemize}
+          \item `make check` проверяет C-функцию в packet harness.
+          \item `make bpf` собирает объект, но не загружает его в ядро.
+          \item Этот прогон не измеряет эффективность защиты от произвольной атаки.
+          \item Для повторения нужны запуск VM и сверка новых журналов.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \source{README.md; docs/GUIDE.md}
+\end{frame}
+\end{document}
