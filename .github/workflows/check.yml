@@ -6,6 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
+  ansible-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ansible-core
+      - run: make ansible-check
   packet-check:
     runs-on: ubuntu-latest
     steps:

@@ -1,0 +1,110 @@
+---
+- name: Remove only packages recorded by the OPLA guest setup
+  hosts: all_opla_vms
+  become: true
+  gather_facts: false
+  vars:
+    opla_remove_guest_setup: false
+    opla_guest_receipt: "/var/lib/opla-security-lab-guest-{{ opla_lab_name }}-{{ opla_vm_name }}.json"
+  pre_tasks:
+    - name: Require explicit approval and a valid target identity
+      ansible.builtin.assert:
+        that:
+          - opla_remove_guest_setup | bool
+          - opla_lab_name is match('^[a-z][a-z0-9-]{0,23}$')
+          - opla_vm_name is match('^[a-z][a-z0-9-]{0,23}$')
+        fail_msg: Use the generated OPLA VM inventory and explicitly approve guest package removal.
+    - name: Inspect the package receipt without following links
+      ansible.builtin.stat:
+        path: "{{ opla_guest_receipt }}"
+        follow: false
+      register: opla_guest_receipt_stat
+    - name: Refuse unsafe receipt files
+      ansible.builtin.assert:
+        that:
+          - not opla_guest_receipt_stat.stat.exists or
+            (opla_guest_receipt_stat.stat.isreg | default(false) and
+             not (opla_guest_receipt_stat.stat.islnk | default(false)) and
+             opla_guest_receipt_stat.stat.uid == 0 and
+             opla_guest_receipt_stat.stat.mode == '0600' and
+             opla_guest_receipt_stat.stat.nlink == 1)
+        fail_msg: Package receipt is not a root-owned regular single-link file; nothing removed.
+  tasks:
+    - name: Read the package receipt
+      ansible.builtin.slurp:
+        src: "{{ opla_guest_receipt }}"
+      register: opla_guest_receipt_raw
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Validate receipt ownership, identity and transaction state
+      ansible.builtin.assert:
+        that:
+          - (opla_guest_receipt_raw.content | b64decode | from_json).owner == 'opla-security-lab'
+          - (opla_guest_receipt_raw.content | b64decode | from_json).schema_version == 1
+          - (opla_guest_receipt_raw.content | b64decode | from_json).state == 'configured'
+          - (opla_guest_receipt_raw.content | b64decode | from_json).lab_name == opla_lab_name
+          - (opla_guest_receipt_raw.content | b64decode | from_json).vm_name == opla_vm_name
+          - (opla_guest_receipt_raw.content | b64decode | from_json).managed_packages is sequence
+          - (opla_guest_receipt_raw.content | b64decode | from_json).managed_packages is not string
+          - (opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages is sequence
+          - (opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages is not string
+          - ((opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages | select('match', '^[a-z0-9][a-z0-9+.-]*(:[a-z0-9-]+)?$') | list | length) == ((opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages | length)
+          - ((opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages | unique | length) == ((opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages | length)
+          - ((opla_guest_receipt_raw.content | b64decode | from_json).managed_packages | unique | length) == ((opla_guest_receipt_raw.content | b64decode | from_json).managed_packages | length)
+          - ((opla_guest_receipt_raw.content | b64decode | from_json).managed_packages | intersect((opla_guest_receipt_raw.content | b64decode | from_json).baseline_packages) | length) == 0
+          - ((opla_guest_receipt_raw.content | b64decode | from_json).managed_packages | select('match', '^[a-z0-9][a-z0-9+.-]*(:[a-z0-9-]+)?$') | list | length) == ((opla_guest_receipt_raw.content | b64decode | from_json).managed_packages | length)
+        fail_msg: Receipt is unowned, incomplete, or does not match this guest; nothing removed.
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Load the recorded package set
+      ansible.builtin.set_fact:
+        opla_receipt: "{{ opla_guest_receipt_raw.content | b64decode | from_json }}"
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Read installed package facts
+      ansible.builtin.package_facts:
+        manager: auto
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Select only receipt packages that remain installed
+      ansible.builtin.set_fact:
+        opla_managed_installed: "{{ opla_receipt.managed_packages | intersect(ansible_facts.packages.keys() | list) | sort }}"
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Simulate removal of the exact owned package set
+      ansible.builtin.command:
+        argv: "{{ ['apt-get', '-s', 'purge', '--no-auto-remove', '--'] + opla_managed_installed }}"
+      register: opla_apt_removal_plan
+      changed_when: false
+      when: opla_guest_receipt_stat.stat.exists and opla_managed_installed | length > 0
+    - name: Parse APT's planned package removals
+      ansible.builtin.set_fact:
+        opla_planned_removals: "{{ opla_apt_removal_plan.stdout_lines | select('match', '^Remv ') | map('regex_replace', '^Remv ([^ ]+).*$', '\\1') | list | unique | sort }}"
+      when: opla_guest_receipt_stat.stat.exists and opla_managed_installed | length > 0
+    - name: Refuse package removal if APT would affect anything outside the receipt
+      ansible.builtin.assert:
+        that:
+          - opla_planned_removals == opla_managed_installed
+        fail_msg: APT removal plan differs from the OPLA receipt; packages and receipt were preserved.
+      when: opla_guest_receipt_stat.stat.exists and opla_managed_installed | length > 0
+    - name: Purge only receipt-owned packages without autoremove
+      ansible.builtin.apt:
+        name: "{{ opla_managed_installed }}"
+        state: absent
+        purge: true
+        autoremove: false
+      when: opla_guest_receipt_stat.stat.exists and opla_managed_installed | length > 0
+    - name: Verify the recorded packages are absent
+      ansible.builtin.package_facts:
+        manager: auto
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Keep the receipt if any owned package remains
+      ansible.builtin.assert:
+        that:
+          - (opla_receipt.managed_packages | intersect(ansible_facts.packages.keys() | list) | length) == 0
+        fail_msg: Some OPLA-recorded packages remain installed; receipt preserved for retry.
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Remove the exact OPLA package receipt
+      ansible.builtin.file:
+        path: "{{ opla_guest_receipt }}"
+        state: absent
+      when: opla_guest_receipt_stat.stat.exists
+    - name: Report that no OPLA package receipt was present
+      ansible.builtin.debug:
+        msg: No OPLA guest package receipt exists; no changes were made.
+      when: not opla_guest_receipt_stat.stat.exists

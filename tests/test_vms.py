@@ -40,6 +40,8 @@ class VMProfileTests(unittest.TestCase):
         lab_dir.mkdir(mode=0o700)
         inventory = vms.inventory(restored, lab_dir).read_text()
         self.assertIn("[all_opla_vms]", inventory)
+        self.assertIn("sensor opla_lab_name=opla-course opla_vm_name=sensor opla_role=sensor ", inventory)
+        self.assertIn("opla_hostname=opla-sensor opla_data_address=192.168.249.1/29", inventory)
         self.assertIn("[opla_sensor]\nsensor", inventory)
         self.assertIn("[opla_client]\nclient-a\nclient-b", inventory)
         self.assertIn("UserKnownHostsFile=", inventory)
