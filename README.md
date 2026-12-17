@@ -80,7 +80,7 @@ make uninstall   # выполнить оба шага последователь
 
 - [Презентация для защиты (PDF)](docs/defense/OPLA-defense.pdf) · [исходник XeLaTeX](docs/defense/defense.tex)
 - [Технический отчёт DOCX (30 страниц)](docs/semester-work.docx) · [его PDF (30 страниц)](docs/semester-work.pdf)
-- [Исходник LaTeX](docs/semester-work.tex) · [сборка LaTeX (43 страницы)](docs/semester-work-latex.pdf)
+- [Исходник LaTeX](docs/semester-work.tex) · [сборка LaTeX (43 страницы)](docs/semester-work-latex.pdf) · [SHA-256 файлов отчёта](docs/semester-work.sha256)
 - [C-программа XDP](xdp/xdp_ddos_protect.c)
 - [Сценарий трёх VM](deploy/three-vm/run.py)
 - [Проверка журналов](deploy/three-vm/verify.py)
