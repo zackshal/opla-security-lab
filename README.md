@@ -16,21 +16,36 @@
 
 ## Быстрый старт
 
+Склонируй репозиторий и перейди в его каталог. На Debian/Ubuntu установи зависимости, собери BPF-объект и выполни одноразовый трёхгостевой эксперимент:
+
 ```sh
+git clone https://github.com/zackshal/opla-security-lab.git
+cd opla-security-lab
 make deps-install
-make vm-check
 make check
 make bpf
 make three-vm
 ```
 
-`make vm-check` проверяет профиль и подготовленные SSH/Ansible файлы без запуска VM. `make check` запускает C-модуль в локальном packet harness; проверка не доказывает совместимость с verifier ядра. `make three-vm` требует настроенный KVM и запускает временных гостей. Для постоянных VM, требований к Debian cloud image и разбора результатов см. [руководство](docs/GUIDE.md).
+Потребуются Linux x86_64 с доступным `/dev/kvm`, QEMU и права пользователя на KVM. `make three-vm` запускает временных гостей и сохраняет журналы в `release-artifacts/`; этот сценарий не создаёт постоянные машины. `make check` запускает C-модуль в локальном packet harness, а `make bpf` компилирует BPF-объект: эти проверки сами по себе не доказывают загрузку программы ядром.
 
 ## Постоянные Debian VM
 
-Одноразовый `make three-vm` остаётся отдельным измерительным сценарием. Для постоянных VM с дисками, SSH и Ansible создай профиль командой `make vm-init`, укажи Debian cloud image и его SHA-256, SSH-ключ, имена VM, адреса лабораторной сети и ресурсы, затем выполни `make vm-up`. Гости используют отдельную management-сеть с SSH, привязанным только к `127.0.0.1`, и общую data-сеть, по умолчанию изолированную от внешней сети. `make vm-check` локально проверяет профиль, cloud-init и inventory без запуска гостей.
+Для собственных постоянных VM с дисками, именами, SSH и Ansible нужен Debian 13 amd64 cloud qcow2 image с cloud-init и OpenSSH, его проверенный SHA-256 и пара SSH-ключей. Образ и ключи пользователь подготавливает сам; проект их не скачивает и не подменяет digest. Затем:
 
-`make vm-ssh VM=sensor` открывает SSH, `make vm-inventory` создаёт Ansible inventory с группами по ролям, `make vm-stop` штатно выключает VM. Диски удаляются отдельно командой `make vm-destroy` с точным подтверждением. Профиль, подключение Ansible и ограничения playbook’ов описаны в [руководстве](docs/GUIDE.md#постоянные-vm).
+```sh
+make vm-check
+make vm-init
+# Отредактировать ~/.config/opla-security-lab/vms.toml:
+# путь и SHA-256 образа, SSH-ключи, имена, роли, ресурсы и адреса VM
+make vm-up
+make vm-status
+make vm-ssh VM=sensor
+make vm-inventory
+ansible -i "$(make -s vm-inventory)" all_opla_vms -m ansible.builtin.ping
+```
+
+Профиль позволяет менять состав и параметры гостей; адреса, имена и SSH-порты должны быть уникальны. SSH доступен только через loopback `127.0.0.1`, исходящий доступ гостям выключен по умолчанию. `make vm-check` проверяет профиль и генерацию конфигурации без загрузки VM; фактическое первое подключение подтверждается только после `vm-up` и успешного Ansible ping. `make vm-stop` останавливает гостей с сохранением дисков, `make vm-destroy` удаляет только файлы принадлежащей проекту VM-лаборатории после точного подтверждения. Подробности и границы playbook’ов — в [руководстве](docs/GUIDE.md#постоянные-vm).
 
 ## Удаление результатов и зависимостей
 
