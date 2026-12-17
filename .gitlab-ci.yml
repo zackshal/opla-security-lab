@@ -8,9 +8,10 @@ portable:
   stage: check
   script:
     - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends gcc libc6-dev linux-libc-dev make python3
+    - apt-get install -y -qq --no-install-recommends ansible-core gcc libc6-dev linux-libc-dev make python3
     - make check
     - make vm-check
+    - make ansible-check
 
 bpf-build:
   stage: check

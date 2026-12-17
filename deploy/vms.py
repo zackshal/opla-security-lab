@@ -446,7 +446,10 @@ def inventory(cfg: dict, lab_dir: Path) -> Path:
         known_hosts = str(lab_dir / "known_hosts")
         if any(c.isspace() for c in known_hosts) or "'" in known_hosts:
             fail("VM state path must not contain whitespace or single quotes for Ansible inventory")
-        hosts[vm["name"]] = (f"{vm['name']} ansible_host=127.0.0.1 ansible_port={vm['ssh_port']} "
+        hosts[vm["name"]] = (f"{vm['name']} opla_lab_name={cfg['lab_name']} "
+                     f"opla_vm_name={vm['name']} opla_role={vm['role']} "
+                     f"opla_hostname={vm['hostname']} opla_data_address={vm['address']} "
+                     f"ansible_host=127.0.0.1 ansible_port={vm['ssh_port']} "
                      f"ansible_user={cfg['ssh_user']} ansible_ssh_private_key_file={shlex.quote(key)} "
                      f"ansible_ssh_common_args={shlex.quote('-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=' + known_hosts)} "
                      "ansible_python_interpreter=/usr/bin/python3")

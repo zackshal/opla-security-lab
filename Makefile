@@ -1,10 +1,13 @@
-.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy
+.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy vm-configure vm-unconfigure ansible-check
 
 CC ?= cc
 CLANG ?= clang
 BPF_CFLAGS ?= -O2 -g -target bpf
 VM_CONFIG ?= $(HOME)/.config/opla-security-lab/vms.toml
 VM ?=
+PLAYBOOK ?= ansible/site.yml
+APPLY ?=
+ANSIBLE_ARGS ?=
 
 # Fast local check runs the actual XDP C function against deterministic stubs.
 check:
@@ -54,6 +57,19 @@ vm-stop:
 
 vm-destroy:
 	python3 deploy/vms.py destroy --config "$(VM_CONFIG)"
+
+# Guest changes require an explicit APPLY=1 confirmation. The inventory is generated from the saved VM profile.
+vm-configure:
+	@test "$(APPLY)" = 1 || { echo 'Set APPLY=1 to configure the selected guests.' >&2; exit 2; }
+	ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_apply_guest_setup=true $(ANSIBLE_ARGS) "$(PLAYBOOK)"
+
+vm-unconfigure:
+	@test "$(APPLY)" = 1 || { echo 'Set APPLY=1 to remove receipt-tracked OPLA guest packages.' >&2; exit 2; }
+	ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_remove_guest_setup=true ansible/uninstall.yml
+
+ansible-check:
+	ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook --syntax-check -i ansible/inventory/localhost.ini ansible/site.yml
+	ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook --syntax-check -i ansible/inventory/localhost.ini ansible/uninstall.yml
 
 # Installs only the declared Debian prerequisites and records newly installed packages.
 deps-install:
