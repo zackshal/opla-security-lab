@@ -33,7 +33,7 @@ three-vm:
 
 # Validate VM-profile parsing and generated SSH/Ansible configuration without booting guests.
 vm-check:
-	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_vms.py' -v
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v
 
 # Persistent SSH-capable VMs are separate from the disposable measurement run.
 vm-init:
