@@ -1,22 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="377" viewBox="0 0 1200 377" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif"><title id="title">Три роли и отдельные data/management сети</title><desc id="desc">Управление SSH отделено от защищаемой сети данных.</desc>
-<rect x="0" y="0" width="1200" height="377" fill="#090a10"/>
-<text x="36" y="58" fill="#f3f2ff" font-size="35" font-weight="700" text-anchor="start">Как устроен опыт</text>
-<rect x="36" y="89" width="355" height="176" fill="#11131d"/>
-<text x="58" y="132" fill="#4ad9d0" font-size="30" font-weight="700" text-anchor="start">attacker</text>
-<text x="58" y="172" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">Генерация конечного</text>
-<text x="58" y="204" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">тестового трафика</text>
-<text x="58" y="236" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">внутри лаборатории</text>
-<rect x="213" y="265" width="2" height="24" fill="#4ad9d0"/>
-<rect x="422" y="89" width="355" height="176" fill="#11131d"/>
-<text x="444" y="132" fill="#4ad9d0" font-size="30" font-weight="700" text-anchor="start">victim</text>
-<text x="444" y="172" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">HTTP-сервис, XDP</text>
-<text x="444" y="204" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">и Suricata</text>
-<rect x="599" y="265" width="2" height="24" fill="#4ad9d0"/>
-<rect x="808" y="89" width="355" height="176" fill="#11131d"/>
-<text x="830" y="132" fill="#4ad9d0" font-size="30" font-weight="700" text-anchor="start">client</text>
-<text x="830" y="172" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">Независимая</text>
-<text x="830" y="204" fill="#f3f2ff" font-size="23" font-weight="400" text-anchor="start">проверка HTTP</text>
-<rect x="985" y="265" width="2" height="24" fill="#4ad9d0"/>
-<rect x="213" y="288" width="774" height="2" fill="#4ad9d0"/>
-<text x="600" y="343" fill="#a7a5bc" font-size="25" font-weight="400" text-anchor="middle">Управление SSH отделено от защищаемой сети данных.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Два режима виртуального стенда OPLA</title>
+<desc id="desc">Одноразовый make three-vm соединяет временный сервер и двух клиентов в изолированной сети QEMU. Постоянный make vm-up создаёт от одной до шестнадцати Debian VM с отдельными data и management сетями; SSH доступен через loopback хоста, исходящий доступ выключен по умолчанию.</desc>
+<rect width="1200" height="660" fill="#090a10"/>
+<text x="36" y="52" fill="#f3f2ff" font-size="34" font-weight="700">Два режима виртуального стенда</text>
+<rect x="36" y="78" width="1128" height="248" fill="#11131d" stroke="#303653"/>
+<text x="58" y="115" fill="#4ad9d0" font-size="24" font-weight="700">make three-vm · одноразовый эксперимент</text>
+<rect x="58" y="139" width="300" height="112" fill="#090a10" stroke="#303653"/>
+<rect x="450" y="139" width="300" height="112" fill="#090a10" stroke="#303653"/>
+<rect x="842" y="139" width="300" height="112" fill="#090a10" stroke="#303653"/>
+<text x="78" y="174" fill="#4ad9d0" font-size="23" font-weight="700">Сервер</text>
+<text x="78" y="207" fill="#f3f2ff" font-size="18">BusyBox HTTP · Suricata · XDP</text>
+<text x="470" y="174" fill="#4ad9d0" font-size="23" font-weight="700">Клиент 1</text>
+<text x="470" y="207" fill="#f3f2ff" font-size="18">страница и контрольный путь</text>
+<text x="862" y="174" fill="#4ad9d0" font-size="23" font-weight="700">Клиент 2</text>
+<text x="862" y="207" fill="#f3f2ff" font-size="18">HTTP-запросы</text>
+<path d="M208 252v27h784v-27M600 251v28M358 195h92M750 195h92" fill="none" stroke="#4ad9d0" stroke-width="2"/>
+<text x="600" y="309" fill="#a7a5bc" font-size="18" text-anchor="middle">Временные initramfs · внутренняя сеть QEMU · журналы в release-artifacts/</text>
+<rect x="36" y="348" width="1128" height="276" fill="#11131d" stroke="#303653"/>
+<text x="58" y="386" fill="#4ad9d0" font-size="24" font-weight="700">make vm-up · постоянные Debian VM</text>
+<rect x="58" y="412" width="330" height="125" fill="#090a10" stroke="#303653"/>
+<rect x="435" y="412" width="330" height="125" fill="#090a10" stroke="#303653"/>
+<rect x="812" y="412" width="330" height="125" fill="#090a10" stroke="#303653"/>
+<text x="78" y="448" fill="#f3f2ff" font-size="20" font-weight="700">1–16 гостей по TOML-профилю</text>
+<text x="78" y="481" fill="#a7a5bc" font-size="17">имена · роли · ресурсы · qcow2</text>
+<text x="455" y="448" fill="#f3f2ff" font-size="20" font-weight="700">Data NIC</text>
+<text x="455" y="481" fill="#a7a5bc" font-size="17">локальный multicast между VM</text>
+<text x="832" y="448" fill="#f3f2ff" font-size="20" font-weight="700">Management NIC</text>
+<text x="832" y="481" fill="#a7a5bc" font-size="17">SSH host forward на 127.0.0.1</text>
+<path d="M388 474h47M765 474h47" stroke="#4ad9d0" stroke-width="2"/>
+<text x="600" y="582" fill="#a7a5bc" font-size="18" text-anchor="middle">Исходящий доступ выключен по умолчанию · cloud image и SHA-256 задаёт пользователь</text>
 </svg>

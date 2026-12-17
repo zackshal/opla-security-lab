@@ -2,7 +2,7 @@
 
 Я изучаю виртуализацию и eBPF/XDP на изолированном стенде из трёх временных KVM-гостей. Этот репозиторий оставляет основной маршрут опыта коротким: собрать программу, запустить стенд, сопоставить HTTP-ответы, счётчики XDP и событие Suricata.
 
-![Три роли и отдельные сети](docs/figures/topology.svg)
+![Одноразовый опыт из трёх гостей и отдельный режим постоянных Debian VM](docs/figures/topology.svg)
 
 ## Состав стенда
 
@@ -20,6 +20,7 @@
 
 ```sh
 git clone https://github.com/zackshal/opla-security-lab.git
+# Либо GitLab: git clone https://gitlab.com/k3rnel_co0n/opla-security-lab.git
 cd opla-security-lab
 make deps-install
 make check
@@ -69,6 +70,7 @@ make uninstall   # выполнить оба шага последователь
 
 ## Код и материалы
 
+- [Технический отчёт DOCX](docs/semester-work.docx) · [PDF](docs/semester-work.pdf) · [исходник LaTeX](docs/semester-work.tex)
 - [C-программа XDP](xdp/xdp_ddos_protect.c)
 - [Сценарий трёх VM](deploy/three-vm/run.py)
 - [Проверка журналов](deploy/three-vm/verify.py)
