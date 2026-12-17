@@ -19,8 +19,9 @@
 Склонируй репозиторий и перейди в его каталог. На Debian/Ubuntu установи зависимости, собери BPF-объект и выполни одноразовый трёхгостевой эксперимент:
 
 ```sh
-git clone https://github.com/zackshal/opla-security-lab.git
-# Либо GitLab: git clone https://gitlab.com/k3rnel_co0n/opla-security-lab.git
+git clone --branch semester/core-small --single-branch https://github.com/zackshal/opla-security-lab.git
+# Либо GitLab:
+# git clone --branch semester/core-small --single-branch https://gitlab.com/k3rnel_co0n/opla-security-lab.git
 cd opla-security-lab
 make deps-install
 make check
@@ -36,6 +37,7 @@ make three-vm
 
 ```sh
 make vm-check
+make ansible-check
 make vm-init
 # Отредактировать ~/.config/opla-security-lab/vms.toml:
 # путь и SHA-256 образа, SSH-ключи, имена, роли, ресурсы и адреса VM
@@ -46,9 +48,14 @@ make vm-inventory
 ansible -i "$(make -s vm-inventory)" all_opla_vms -m ansible.builtin.ping
 make vm-configure APPLY=1
 make vm-unconfigure APPLY=1
+make vm-stop
+make vm-destroy
+make vm-profile-remove
 ```
 
-Профиль позволяет менять состав и параметры гостей; адреса, имена и SSH-порты должны быть уникальны. SSH доступен только через loopback `127.0.0.1`, исходящий доступ гостям выключен по умолчанию. `make vm-check` проверяет профиль и генерацию конфигурации без загрузки VM; фактическое первое подключение подтверждается только после `vm-up` и успешного Ansible ping. Встроенный `ansible/site.yml` устанавливает небольшие пакеты инструментов по роли гостя и записывает системную квитанцию о новых пакетах. Установка в гостях требует доступа гостевых VM к настроенным APT-репозиториям: включи `internet_access = true` в профиле до `vm-up` или используй собственный playbook с локальным источником пакетов. Свою настройку можно передать как `make vm-configure APPLY=1 PLAYBOOK=ansible/my-setup.yml`; для неё пользователь сам готовит парный cleanup playbook. `make vm-unconfigure APPLY=1` снимает только пакеты, указанные в квитанции встроенного playbook, и отказывается, если APT планирует затронуть чужие пакеты. `make vm-stop` останавливает гостей с сохранением дисков, `make vm-destroy` удаляет принадлежащие проекту VM-файлы после точного подтверждения. Подробности и ограничения — в [руководстве](docs/GUIDE.md#постоянные-vm).
+`make deps-install` включает `ansible-core`; он требует sudo и доступа к настроенным APT-репозиториям. Перед запуском гостей `make ansible-check` проверяет синтаксис встроенных playbook’ов без подключения к VM. Профиль позволяет менять состав и параметры гостей; адреса, имена и SSH-порты должны быть уникальны. SSH доступен только через loopback `127.0.0.1`, исходящий доступ гостям выключен по умолчанию. `make vm-check` запускает offline-тесты профиля и генерации конфигурации без загрузки VM; фактическое первое подключение подтверждается только после `vm-up` и успешного Ansible ping. Встроенный `ansible/site.yml` устанавливает небольшие пакеты инструментов по роли гостя и записывает системную квитанцию о новых пакетах. Установка в гостях требует доступа гостевых VM к настроенным APT-репозиториям: включи `internet_access = true` в профиле до `vm-up` или используй собственный playbook с локальным источником пакетов. Свою настройку можно передать как `make vm-configure APPLY=1 PLAYBOOK=ansible/my-setup.yml`; для неё пользователь сам готовит парный cleanup playbook. `make vm-unconfigure APPLY=1` снимает только пакеты, указанные в квитанции встроенного playbook, и отказывается, если APT планирует затронуть чужие пакеты. `make vm-stop` останавливает гостей с сохранением дисков, `make vm-destroy` удаляет принадлежащие проекту VM-файлы после точного подтверждения. Подробности и ограничения — в [руководстве](docs/GUIDE.md#постоянные-vm).
+
+После удаления всех VM можно удалить созданный профиль командой `make vm-profile-remove`; она требует фразу `DELETE OPLA PROFILE <lab_name>`, сохраняет родительский каталог конфигурации и блокируется при оставшихся файлах VM. Базовый образ, SSH-ключи, установленные вручную зависимости, пользовательские Ansible-изменения и неизвестные файлы этой командой не удаляются.
 
 ## Удаление результатов и зависимостей
 
@@ -70,10 +77,19 @@ make uninstall   # выполнить оба шага последователь
 
 Эти наблюдения подтверждают прохождение данного сценария. Они не показывают эффективность защиты от произвольной атаки и не являются полной LIVE-приёмкой.
 
+## Снимок служб отдельной VM
+
+В отдельном наблюдении `opla-runtime` 16 декабря сохранён выборочный вывод `systemctl show`: `suricata.service`, `nginx.service`, `ssh.service` и `apache2.service` имели состояние `active/running`. У `postgresql.service` было `active/exited`, а экземпляр `postgresql@17-main.service` был `active/running`; отдельно зафиксирован ответ `accepting connections`. В том же наборе записаны `nginx HTTP 200`, строка `OPLA_NGINX_HEALTH=1` и ответ Zabbix API `7.0.19` с HTTP 200. Временный `opla-measure-http.service` на момент снимка был `inactive/dead`.
+
+![Оформленный снимок сохранённого вывода systemctl и проверок nginx/Zabbix](assets/runs/d80d1d7/runtime.png)
+
+Это оформленное изображение сохранённой записи, а не новый снимок трёх KVM-гостей. Доступны [исходная HTML-запись](assets/runs/d80d1d7/runtime.html), [проверка nginx и Zabbix](assets/runs/d80d1d7/services.txt) и отдельное [изображение HTTP-страницы nginx](assets/runs/d80d1d7/nginx.png). Данные относятся к выбранным моментам наблюдения; они не подтверждают непрерывное состояние служб вне этих измерений.
+
 ## Код и материалы
 
 - [Презентация для защиты (PDF)](docs/defense/OPLA-defense.pdf) · [исходник XeLaTeX](docs/defense/defense.tex)
-- [Технический отчёт DOCX](docs/semester-work.docx) · [PDF](docs/semester-work.pdf) · [исходник LaTeX](docs/semester-work.tex)
+- [Технический отчёт DOCX (29 страниц)](docs/semester-work.docx) · [его PDF (29 страниц)](docs/semester-work.pdf)
+- [Исходник LaTeX](docs/semester-work.tex) · [сборка LaTeX (44 страницы)](docs/semester-work-latex.pdf) · [SHA-256 файлов отчёта](docs/semester-work.sha256)
 - [C-программа XDP](xdp/xdp_ddos_protect.c)
 - [Сценарий трёх VM](deploy/three-vm/run.py)
 - [Проверка журналов](deploy/three-vm/verify.py)
