@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "program_id": 53,
+    "stats_delta": [
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "detached": true,
+    "profile": "KVM HTTP + Suricata + XDP generic",
+    "full_live": "BLOCKED",
+    "fdb": {
+      "server_port": "vnet12",
+      "dynamic_server_delta": 1,
+      "raw_unchanged": false,
+      "client_absent": true
+    },
+    "run": "1797439257-kvm"
+  },
+  "verified": {
+    "run": "1797439257-kvm",
+    "interface": "enp5s0",
+    "flow_id": 2248268071406675,
+    "tx_id": 0,
+    "sid": 9001100,
+    "http_status": 200,
+    "timestamps": {
+      "alert": "2026-12-16T11:41:11.327627-0500",
+      "http": "2026-12-16T11:41:11.328824-0500"
+    },
+    "client_replies": 2,
+    "qemu_exit": 0,
+    "macvtap_removed": true,
+    "fdb_unchanged": false
+  },
+  "source": "client-TnJEL9LL",
+  "window": [
+    {
+      "phase": "before",
+      "id": 53,
+      "utc": 1797439266.86053,
+      "stats": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "after",
+      "id": 53,
+      "utc": 1797439311.8609455,
+      "stats": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "detached"
+    }
+  ],
+  "sha256": {
+    "xdp_ddos_protect.c": "abfe57194ca90c84a51e20739c04470cebbb9aee1186826eb1512af5c687b0bb",
+    "xdp-window.c": "28da6e0b9d9264f0310e348e6a4d1c72a943724ce52c10ed8e99b79d3ff1b28d",
+    "target.o": "4856645f1ea8559b064d449bb4786d22a1b5b0617618a2d08ab7d24bcc492819",
+    "window": "9439931c504f566baf1adf641826edb914a2cfac96720f70361535f94aff3f63"
+  },
+  "source_commit": "e91fe08b46b4721396d262207fbe4d1016e9cb81",
+  "window_source_commit": "2c13fbc7989f9724252cbc36d4480b33d2c400e8",
+  "client": [
+    "CLIENT_BOOT_OK 6.12.121+deb13-amd64 2c78438f-82ce-47c9-a8f1-c06f969c7a8f",
+    "CLIENT_REPLY_OK /",
+    "CLIENT_REPLY_OK /__opla_block_test__?run=1797439257-kvm",
+    "CLIENT_HTTP_OK"
+  ]
+}
