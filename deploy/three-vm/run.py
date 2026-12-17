@@ -8,6 +8,7 @@ if os.geteuid()==0: raise SystemExit("Use an unprivileged account")
 base=Path("release-artifacts").resolve()
 base.mkdir(exist_ok=True)
 out=Path(tempfile.mkdtemp(prefix="three-",dir=base))
+(out/".opla-owned").write_text("opla-three-vm-v1\n")
 print(out,flush=True)
 tag=uuid.uuid4().hex
 kernel=Path("/boot/vmlinuz-"+os.uname().release)

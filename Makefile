@@ -1,24 +1,81 @@
-.PHONY: check bpf three-vm clean
+.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy
 
 CC ?= cc
 CLANG ?= clang
 BPF_CFLAGS ?= -O2 -g -target bpf
+VM_CONFIG ?= $(HOME)/.config/opla-security-lab/vms.toml
+VM ?=
 
 # Fast local check runs the actual XDP C function against deterministic stubs.
 check:
-	$(CC) -O2 -Wall -Wextra -Werror -Wno-unknown-pragmas -Itests/stubs tests/packet_harness.c -o /tmp/opla-xdp-check
-	/tmp/opla-xdp-check
-	rm -f /tmp/opla-xdp-check
+	@tmp=$$(mktemp /tmp/opla-xdp-check.XXXXXX); trap 'rm -f -- "$$tmp"' EXIT; \
+	$(CC) -O2 -Wall -Wextra -Werror -Wno-unknown-pragmas -Itests/stubs tests/packet_harness.c -o "$$tmp"; \
+	"$$tmp"
 
 # Compile the kernel object. Loading it is a separate, explicit lab operation.
 bpf:
 	mkdir -p release-artifacts
+	@if [ -e release-artifacts/xdp_ddos_protect.o ] || [ -e release-artifacts/xdp_ddos_protect.o.opla-owned ]; then \
+	  test -f release-artifacts/xdp_ddos_protect.o && ! test -L release-artifacts/xdp_ddos_protect.o && \
+	  test -f release-artifacts/xdp_ddos_protect.o.opla-owned && ! test -L release-artifacts/xdp_ddos_protect.o.opla-owned && \
+	  grep -qx opla-bpf-object-v1 release-artifacts/xdp_ddos_protect.o.opla-owned || \
+	  { echo 'Refusing unmarked existing BPF output.' >&2; exit 2; }; \
+	fi
 	$(CLANG) $(BPF_CFLAGS) -I/usr/include/$(shell $(CC) -dumpmachine) -c xdp/xdp_ddos_protect.c -o release-artifacts/xdp_ddos_protect.o
+	printf '%s\n' opla-bpf-object-v1 > release-artifacts/xdp_ddos_protect.o.opla-owned
 
 # Starts three temporary KVM guests and writes their serial logs under release-artifacts/.
 three-vm:
 	python3 deploy/three-vm/run.py
 
+# Validate VM-profile parsing and generated SSH/Ansible configuration without booting guests.
+vm-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_vms.py' -v
+
+# Persistent SSH-capable VMs are separate from the disposable measurement run.
+vm-init:
+	python3 deploy/vms.py init --config "$(VM_CONFIG)"
+
+vm-up:
+	python3 deploy/vms.py up --config "$(VM_CONFIG)"
+
+vm-status:
+	python3 deploy/vms.py status --config "$(VM_CONFIG)"
+
+vm-inventory:
+	python3 deploy/vms.py inventory --config "$(VM_CONFIG)"
+
+vm-ssh:
+	@test -n "$(VM)" || { echo 'Set VM=name (for example VM=sensor)' >&2; exit 2; }
+	python3 deploy/vms.py ssh "$(VM)" --config "$(VM_CONFIG)"
+
+vm-stop:
+	python3 deploy/vms.py stop --config "$(VM_CONFIG)"
+
+vm-destroy:
+	python3 deploy/vms.py destroy --config "$(VM_CONFIG)"
+
+# Installs only the declared Debian prerequisites and records newly installed packages.
+deps-install:
+	bash deploy/three-vm/dependencies.sh install
+
+# Removes tracked packages only if APT's plan contains no unowned removals.
+deps-remove:
+	bash deploy/three-vm/dependencies.sh remove
+
+# Deletes only marked run outputs and the generated BPF object.
+purge:
+	bash deploy/three-vm/purge.sh
+
+# Full uninstall is two explicit, separately confirmed operations.
+uninstall:
+	$(MAKE) --no-print-directory purge
+	$(MAKE) --no-print-directory deps-remove
+
 clean:
-	rm -f release-artifacts/xdp_ddos_protect.o
+	@if [ -e release-artifacts/xdp_ddos_protect.o.opla-owned ]; then \
+	  test -f release-artifacts/xdp_ddos_protect.o.opla-owned && ! test -L release-artifacts/xdp_ddos_protect.o.opla-owned && \
+	  grep -qx opla-bpf-object-v1 release-artifacts/xdp_ddos_protect.o.opla-owned && \
+	  rm -f -- release-artifacts/xdp_ddos_protect.o release-artifacts/xdp_ddos_protect.o.opla-owned; \
+	fi
 	-rmdir release-artifacts 2>/dev/null
