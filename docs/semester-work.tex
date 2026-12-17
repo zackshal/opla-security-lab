@@ -351,6 +351,12 @@ VM 3 & Корневая страница & 5 \\ \hline
 \endgroup
 Для nginx центральные значения упорядоченной выборки равны 1,380 и 1,546. Их полусумма составляет 1,463. Для Zabbix расчёт по значениям 96,781 и 103,925 даёт 100,353. Различие нельзя приписать стоимости XDP. Точки наблюдения выполняют разные операции.
 
+В той же отдельной VM `opla-runtime` сохранён выборочный вывод `systemctl show`. `suricata.service`, `nginx.service`, `ssh.service` и `apache2.service` имели состояние `active/\allowbreak{}running`. У `postgresql.service` было `active/\allowbreak{}exited`; экземпляр `postgresql@17-main.service` имел состояние `active/\allowbreak{}running`, а проверка сокета вернула `accepting connections`. Временная `opla-measure-http.service` на момент снимка была `inactive/\allowbreak{}dead`. Это состояние зафиксировано после временной проверки HTTP и не относится к запуску трёх новых KVM-гостей.
+
+\begin{center}\includegraphics[width=.88\linewidth]{figures/runtime-summary.png}\\ Рисунок 6. Сохранённые состояния служб и проверки HTTP/API\end{center}
+
+Изображение представляет собой оформленный вид сохранённой записи, а не прямой снимок экрана терминала. В записи той же VM отдельно зафиксированы `nginx HTTP 200`, контрольная строка `OPLA\_NGINX\_HEALTH=1` и версия Zabbix API `7.0.19` с HTTP 200.
+
 После перезагрузки установленной машины получены версия API Zabbix 7.0.19 и ожидаемая контрольная строка nginx. Эти результаты относятся к прежней конфигурации. В трёх новых образах использовался отдельный HTTP-сервис BusyBox.
 \clearpage\section{Обсуждение и ограничения}
 

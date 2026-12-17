@@ -76,11 +76,19 @@ make uninstall   # выполнить оба шага последователь
 
 Эти наблюдения подтверждают прохождение данного сценария. Они не показывают эффективность защиты от произвольной атаки и не являются полной LIVE-приёмкой.
 
+## Снимок служб отдельной VM
+
+В отдельном наблюдении `opla-runtime` 16 декабря сохранён выборочный вывод `systemctl show`: `suricata.service`, `nginx.service`, `ssh.service` и `apache2.service` имели состояние `active/running`. У `postgresql.service` было `active/exited`, а экземпляр `postgresql@17-main.service` был `active/running`; отдельно зафиксирован ответ `accepting connections`. В том же наборе записаны `nginx HTTP 200`, строка `OPLA_NGINX_HEALTH=1` и ответ Zabbix API `7.0.19` с HTTP 200. Временный `opla-measure-http.service` на момент снимка был `inactive/dead`.
+
+![Оформленный снимок сохранённого вывода systemctl и проверок nginx/Zabbix](assets/runs/d80d1d7/runtime.png)
+
+Это оформленное изображение сохранённой записи, а не новый снимок трёх KVM-гостей. Доступны [исходная HTML-запись](assets/runs/d80d1d7/runtime.html), [проверка nginx и Zabbix](assets/runs/d80d1d7/services.txt) и отдельное [изображение HTTP-страницы nginx](assets/runs/d80d1d7/nginx.png). Данные относятся к выбранным моментам наблюдения; они не подтверждают непрерывное состояние служб вне этих измерений.
+
 ## Код и материалы
 
 - [Презентация для защиты (PDF)](docs/defense/OPLA-defense.pdf) · [исходник XeLaTeX](docs/defense/defense.tex)
-- [Технический отчёт DOCX (30 страниц)](docs/semester-work.docx) · [его PDF (30 страниц)](docs/semester-work.pdf)
-- [Исходник LaTeX](docs/semester-work.tex) · [сборка LaTeX (43 страницы)](docs/semester-work-latex.pdf) · [SHA-256 файлов отчёта](docs/semester-work.sha256)
+- [Технический отчёт DOCX (29 страниц)](docs/semester-work.docx) · [его PDF (29 страниц)](docs/semester-work.pdf)
+- [Исходник LaTeX](docs/semester-work.tex) · [сборка LaTeX (44 страницы)](docs/semester-work-latex.pdf) · [SHA-256 файлов отчёта](docs/semester-work.sha256)
 - [C-программа XDP](xdp/xdp_ddos_protect.c)
 - [Сценарий трёх VM](deploy/three-vm/run.py)
 - [Проверка журналов](deploy/three-vm/verify.py)
