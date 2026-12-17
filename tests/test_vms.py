@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 from deploy import vms
@@ -58,6 +59,30 @@ class VMProfileTests(unittest.TestCase):
         self.config.write_text(self.config.read_text().replace("ssh_port = 2223", "ssh_port = 2222"))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             vms.load_config(self.config)
+
+    def test_launch_keeps_ssh_and_data_network_inside_local_lab(self):
+        profile, _ = vms.load_config(self.config)
+        lab_dir = self.root / "state" / profile["lab_name"]
+        lab_dir.mkdir(parents=True)
+        runtime_root = self.root / "runtime"
+        files = vms.vm_paths(lab_dir, runtime_root, profile["vm"][0])
+        commands = []
+
+        def fake_run(args, **kwargs):
+            commands.append(args)
+            if args[0] == "cloud-localds":
+                Path(args[2]).touch()
+
+        with patch.object(vms, "cloud_files"), patch.object(vms, "run", side_effect=fake_run), \
+             patch.object(vms, "create_disk"), patch.object(vms, "running", side_effect=(False, True)):
+            vms.launch(profile, profile["vm"][0], files, self.root / "base.qcow2")
+
+        qemu = commands[-1]
+        qemu_args = " ".join(qemu)
+        self.assertIn("restrict=on", qemu_args)
+        self.assertIn("hostfwd=tcp:127.0.0.1:2221-:22", qemu_args)
+        self.assertIn("mcast=239.255.", qemu_args)
+        self.assertIn("localaddr=127.0.0.1", qemu_args)
 
 
 if __name__ == "__main__":
