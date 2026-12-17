@@ -1,0 +1,140 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage[a4paper,left=25mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,booktabs,longtable}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,pdftitle={Изучение XDP/eBPF на виртуальном стенде},pdfauthor={Шалашов Захар}}
+\setstretch{1.25}
+\sloppy
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{3pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Учебный стенд OPLA}\fancyhead[R]{XDP/eBPF и KVM}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{35mm}
+{\Large Учебная работа по виртуализации и сетевой безопасности\par}
+\vspace{18mm}
+{\huge\bfseries Изучение eBPF/XDP\par}
+\vspace{4mm}
+{\huge\bfseries на виртуальном стенде KVM\par}
+\vspace{20mm}
+{\large Технический отчёт по исходному коду и сохранённым проверкам\par}
+\vfill
+\begin{flushright}
+Автор: Шалашов Захар\\
+Ревизия проекта: 4607572947e7a04f1b37ba77f550676013e09cc2\\
+Материалы: README.md, docs/COURSE.md, docs/REFERENCE.md, docs/GUIDE.md
+\end{flushright}
+\vfill
+{\large 2026\par}
+\end{titlepage}
+\pagenumbering{roman}
+\section*{Аннотация}
+В отчёте описан учебный проект для изучения виртуализации KVM, обработки IPv4/TCP в XDP/eBPF и сопоставления наблюдений на нескольких уровнях. Рассмотрены два разных режима: кратковременный трёхгостевой сценарий с initramfs и отдельный менеджер постоянных Debian VM с пользовательским профилем, SSH и Ansible inventory. Приведены фрагменты сохранённого запуска \texttt{d80d1d7} и результаты локальных проверок ревизии \texttt{4607572}. Архивные материалы не считаются повторным запуском текущей версии; запуск постоянных VM, подключение по SSH и Ansible ping в рамках этой проверки не выполнялись.
+
+\noindent\textbf{Ключевые слова:} KVM, eBPF, XDP, BPF map, Suricata, QEMU, cloud-init, воспроизводимость.
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\section{Учебная цель и границы}
+Я разбирался, как виртуальные машины позволяют отделить тестовый сетевой сценарий от физической сети хоста и как программа XDP принимает решение на раннем пути обработки пакета. В центре работы -- проверка границ заголовков, ограниченное состояние в BPF map и сопоставление результата обработки с HTTP-ответом и событием Suricata.
+
+Это учебный стенд, а не измерение промышленной производительности. Локальный C harness запускает функцию XDP со stub-функциями карт и часов. Такой тест помогает проверять ветви C-кода, но не заменяет загрузку BPF-объекта в ядро и проверку kernel verifier. Сохранённые журналы относятся к указанным в них запускам и не доказывают, что любой последующий commit дал тот же результат.
+
+\section{Архитектура стенда}
+Репозиторий содержит два отдельных сценария. \texttt{make three-vm} запускает временные QEMU-гости: сервер с BusyBox HTTP, Suricata и XDP, а также двух клиентов. Их initramfs и журналы создаются на время запуска; записи попадают в \texttt{release-artifacts/}. Режим не создаёт постоянные диски.
+
+\texttt{make vm-up} запускает другой режим: от одной до шестнадцати постоянных Debian cloud VM по TOML-профилю. Пользователь задаёт имена, роли, адреса, размеры CPU/памяти/диска и SSH-порты. Management-интерфейс использует SSH-перенаправление только на \texttt{127.0.0.1}; data-интерфейсы соединяются локальным multicast. Исходящий доступ выключен по умолчанию. Базовый образ и его SHA-256 предоставляет пользователь.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/topology.png}
+\caption{Два режима виртуального стенда. Схема подготовлена по README.md и deploy/vms.py.}
+\end{figure}
+
+\section{Путь пакета и логика XDP}
+В исходном коде область обработки ограничена новыми TCP SYN по IPv4. Остальные протоколы и виды пакетов обрабатываются отдельными проверками. До чтения полей выполняются проверки границ Ethernet/IP/TCP заголовков; отдельно рассматриваются фрагменты и VLAN. Состояние ограничено размером карты \texttt{MAX\_SOURCES}; при совпадении индекса разных адресов сохранённое состояние может быть заменено.
+
+\begin{longtable}{p{0.25\linewidth}p{0.67\linewidth}}
+\toprule Карта & Назначение по docs/REFERENCE.md \\
+\midrule
+\texttt{syn\_windows} & Ограниченное состояние окна и политики порт-сканирования \\
+\texttt{xdp\_policy} & Режим наблюдения/блокировки и два доверенных адреса \\
+\texttt{xdp\_stats} & Накопительные per-CPU счётчики \\
+\bottomrule
+\end{longtable}
+
+Индексы \texttt{xdp\_stats}: 0 -- SYN; 1 -- пропуск по rate policy; 2 -- drop; 3 -- резерв карты; 4 -- TCP-фрагмент; 5 -- достижение порога scan policy; 6 -- drop scan policy. Событие scan-drop также учитывается в общем drop. Счётчики относятся ко всему интерфейсу и временному окну; сами по себе они не определяют, какой именно клиент отправил пакет.
+
+\section{Воспроизведение}
+Для одноразового опыта нужны Linux x86\_64, доступ текущего пользователя к \texttt{/dev/kvm}, QEMU, модуль \texttt{e1000} для работающего ядра, а также инструменты из \texttt{deploy/three-vm/dependencies.sh}. На Debian команда \texttt{make deps-install} выполняет \texttt{sudo apt-get update} и устанавливает отсутствовавшие пакеты; нужны sudo и доступ к APT-репозиториям. Эта команда не настраивает права доступа к KVM.
+
+\begin{lstlisting}
+make check
+make bpf
+make three-vm
+\end{lstlisting}
+
+\texttt{make check} исполняет C packet harness; \texttt{make bpf} компилирует объект; \texttt{make three-vm} выполняет QEMU-сценарий и автоматическую сверку журналов. Наличие успешного C-теста или собранного объекта не означает, что VM действительно загружены либо BPF-программа прикреплена в ядре.
+
+\section{Сохранённое наблюдение d80d1d7}
+В репозитории сохранены фрагменты serial-журналов трёх гостей и EVE-событие с одним и тем же значением \texttt{run}. В логах указаны версия ядра гостей \texttt{6.12.121+deb13-amd64}, три разных boot ID и HTTP-ответы клиентов. В записи EVE указаны интерфейс \texttt{enp5s0}, источник \texttt{192.168.249.2}, назначение \texttt{192.168.249.1:8080}, SID \texttt{9001100}, контрольный URL и HTTP status 200.
+
+Снимок счётчиков в артефакте содержит начальный вектор \texttt{[0, 0, 0, 0, 0, 0, 0]} и конечный \texttt{[7, 7, 0, 0, 0, 0, 0]}; затем зафиксировано \texttt{detached}. Поскольку это интерфейсные счётчики, совпадение временного окна с HTTP-запросом не делает счётчик доказательством отдельного пакета клиента. Эти строки описывают сохранённый запуск, а не повторный запуск текущей ревизии.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.96\linewidth]{../assets/runs/d80d1d7/guests.png}
+\caption{Фрагменты serial-вывода трёх гостей из сохранённого набора d80d1d7.}
+\end{figure}
+\begin{figure}[ht]
+\centering\includegraphics[width=0.96\linewidth]{../assets/runs/d80d1d7/sensor.png}
+\caption{Поля события Suricata и снимки интерфейсных XDP-счётчиков из сохранённого набора.}
+\end{figure}
+
+\section{Менеджер постоянных VM}
+Менеджер создаёт qcow2 overlay поверх выбранного Debian cloud image, генерирует cloud-init и inventory, запускает QEMU от непривилегированного пользователя и ожидает готовности SSH. Профиль проверяет digest базового образа при запуске. Имя лаборатории и каталог состояния ограничивают область принадлежащих проекту файлов. \texttt{make vm-stop} сохраняет диски; \texttt{make vm-destroy} требует точную фразу и удаляет только распознанные файлы лаборатории. Базовый образ и SSH-ключи остаются вне этого удаления.
+
+Порядок первого запуска требует ручного ввода пути и SHA-256 доверенного Debian 13 amd64 cloud qcow2-образа, а также SSH-ключей. Затем выполняются \texttt{make vm-check}, \texttt{make vm-init}, редактирование TOML, \texttt{make vm-up} и проверка:
+\begin{lstlisting}
+ansible -i "$(make -s vm-inventory)" all_opla_vms -m ansible.builtin.ping
+\end{lstlisting}
+
+\texttt{vm-check} не запускает гостей. Для текущей ревизии unit-тесты проверяют профиль, cloud-init, inventory и формируемые сетевые флаги, но это не заменяет реальный запуск Debian VM, SSH и Ansible.
+
+\section{Результаты текущей ревизии}
+Для ревизии \texttt{4607572} локально выполнены \texttt{make check} и \texttt{make vm-check}; четыре теста профиля завершились успешно. Отдельно локально выполнена компиляция BPF-объекта; команда не прикрепляла его к интерфейсу. GitHub Actions для этой ревизии завершили packet-check и bpf-build со статусом success. GitLab runner не смог получить исходники: журналы предыдущих pipeline показывают отказ соединения с \texttt{gitlab.com:443} до начала скриптов job. Поэтому статусы GitLab не являются свидетельством провала тестов проекта и не подтверждают их успешный запуск.
+
+\section{Ограничения и непроверенные пункты}
+\begin{itemize}
+\item Сохранённый опыт \texttt{d80d1d7} не повторялся на текущем commit; он представлен как архивное доказательство.
+\item Новые постоянные Debian VM не загружались; SSH и Ansible ping для них не выполнялись.
+\item Kernel verifier и прикрепление текущего BPF-объекта к интерфейсу в рамках текущей проверки не выполнялись.
+\item GitLab CI заблокирован на этапе получения исходников runner-ом; проверка требует восстановления сетевого доступа runner к GitLab и нового pipeline.
+\item Исходное задание кафедры и её требования к титульному листу отсутствуют в этой копии материалов. Документ является техническим отчётом по репозиторию, а не подтверждённым оформлением по локальному ГОСТ или шаблону кафедры.
+\end{itemize}
+
+\section{Заключение}
+Работа помогает проследить связку между структурой пакета, ограниченным состоянием XDP, HTTP-ответом, событием Suricata и изоляцией QEMU. Сохранённый запуск демонстрирует один конкретный сценарий, а локальные тесты -- поведение выбранных ветвей C и генерацию конфигурации постоянных VM. Они отвечают на разные вопросы и не подменяют друг друга. Для воспроизводимой проверки нового режима следующий измеримый шаг -- предоставить проверенный cloud image, запустить его на доступном KVM-хосте и сохранить вывод SSH/Ansible вместе с commit и digest образа.
+
+\section*{Источники и материалы}
+\begin{enumerate}
+\item README.md -- описание проекта, quick start и пределы архивного результата.
+\item docs/COURSE.md -- учебные вопросы и практическое задание.
+\item docs/REFERENCE.md -- карты, счётчики и границы packet path.
+\item docs/GUIDE.md -- требования и процедуры воспроизведения.
+\item xdp/xdp\_ddos\_protect.c и tests/packet\_harness.c -- реализация и локальный C harness.
+\item assets/runs/d80d1d7/ -- сохранённые снимки и фрагменты результатов; относятся к указанному архивному запуску.
+\end{enumerate}
+\end{document}
