@@ -102,6 +102,13 @@ class LiveAcceptanceContracts(unittest.TestCase):
         self.assertRegex(github, r"python3-yaml qemu-utils jq")
         self.assertRegex(gitlab, r"python3-yaml qemu-utils jq")
 
+    def test_portable_ci_jobs_install_report_export_test_dependencies(self):
+        github = self.read(".github/workflows/check.yml")
+        gitlab = self.read(".gitlab-ci.yml")
+        for workflow in (github, gitlab):
+            self.assertIn("python3-docx", workflow)
+            self.assertIn("python3-matplotlib", workflow)
+
     def test_dry_run_never_enters_host_or_lifecycle_probes(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "live-output"
