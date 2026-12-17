@@ -1,8 +1,10 @@
-.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall
+.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy
 
 CC ?= cc
 CLANG ?= clang
 BPF_CFLAGS ?= -O2 -g -target bpf
+VM_CONFIG ?= $(HOME)/.config/opla-security-lab/vms.toml
+VM ?=
 
 # Fast local check runs the actual XDP C function against deterministic stubs.
 check:
@@ -25,6 +27,33 @@ bpf:
 # Starts three temporary KVM guests and writes their serial logs under release-artifacts/.
 three-vm:
 	python3 deploy/three-vm/run.py
+
+# Validate VM-profile parsing and generated SSH/Ansible configuration without booting guests.
+vm-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_vms.py' -v
+
+# Persistent SSH-capable VMs are separate from the disposable measurement run.
+vm-init:
+	python3 deploy/vms.py init --config "$(VM_CONFIG)"
+
+vm-up:
+	python3 deploy/vms.py up --config "$(VM_CONFIG)"
+
+vm-status:
+	python3 deploy/vms.py status --config "$(VM_CONFIG)"
+
+vm-inventory:
+	python3 deploy/vms.py inventory --config "$(VM_CONFIG)"
+
+vm-ssh:
+	@test -n "$(VM)" || { echo 'Set VM=name (for example VM=sensor)' >&2; exit 2; }
+	python3 deploy/vms.py ssh "$(VM)" --config "$(VM_CONFIG)"
+
+vm-stop:
+	python3 deploy/vms.py stop --config "$(VM_CONFIG)"
+
+vm-destroy:
+	python3 deploy/vms.py destroy --config "$(VM_CONFIG)"
 
 # Installs only the declared Debian prerequisites and records newly installed packages.
 deps-install:

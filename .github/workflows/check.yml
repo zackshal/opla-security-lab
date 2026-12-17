@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make check
+      - run: make vm-check
   bpf-build:
     runs-on: ubuntu-latest
     steps:
