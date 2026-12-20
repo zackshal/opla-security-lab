@@ -1,4 +1,4 @@
-.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-profile-remove vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy vm-configure vm-unconfigure ansible-check
+.PHONY: check bpf three-vm full-live submission-check clean purge deps-install deps-remove uninstall vm-check vm-init vm-profile-remove vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy vm-configure vm-unconfigure vm-accept ansible-check
 
 CC ?= cc
 CLANG ?= clang
@@ -31,6 +31,14 @@ bpf:
 three-vm:
 	python3 deploy/three-vm/run.py
 
+# Bounded live acceptance: isolated QEMU data network, Suricata, SKB/XDP,
+# HTTP, SYN/scan, counter/EVE correlation, detach and cleanup gates.
+full-live:
+	python3 deploy/three-vm/run.py
+
+submission-check:
+	bash deploy/submission-check.sh
+
 # Validate VM-profile parsing and generated SSH/Ansible configuration without booting guests.
 vm-check:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v
@@ -44,6 +52,9 @@ vm-profile-remove:
 
 vm-up:
 	python3 deploy/vms.py up --config "$(VM_CONFIG)"
+
+vm-accept:
+	bash deploy/vm-accept.sh
 
 vm-status:
 	python3 deploy/vms.py status --config "$(VM_CONFIG)"
@@ -64,11 +75,11 @@ vm-destroy:
 # Guest changes require an explicit APPLY=1 confirmation. The inventory is generated from the saved VM profile.
 vm-configure:
 	@test "$(APPLY)" = 1 || { echo 'Set APPLY=1 to configure the selected guests.' >&2; exit 2; }
-	ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_apply_guest_setup=true $(ANSIBLE_ARGS) "$(PLAYBOOK)"
+	uv run --with ansible-core --no-project -- ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_apply_guest_setup=true $(ANSIBLE_ARGS) "$(PLAYBOOK)"
 
 vm-unconfigure:
 	@test "$(APPLY)" = 1 || { echo 'Set APPLY=1 to remove receipt-tracked OPLA guest packages.' >&2; exit 2; }
-	ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_remove_guest_setup=true ansible/uninstall.yml
+	uv run --with ansible-core --no-project -- ansible-playbook -i "$$(python3 deploy/vms.py inventory --config "$(VM_CONFIG)")" -e opla_remove_guest_setup=true ansible/uninstall.yml
 
 ansible-check:
 	ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook --syntax-check -i ansible/inventory/localhost.ini ansible/site.yml

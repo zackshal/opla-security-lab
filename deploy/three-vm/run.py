@@ -18,6 +18,7 @@ def digest(p):
 def build(tmp):
     sp.check_call(["cc","-O2","-I"+str(inc),"deploy/measure/xdp-window.c","-l:libbpf.so.1","-o",tmp/"window"])
     sp.check_call(["clang","-I"+str(inc),"-I/usr/include/x86_64-linux-gnu","-O2","-g","-target","bpf","-c","xdp/xdp_ddos_protect.c","-o",tmp/"target.o"])
+    sp.check_call(["cc","-O2","-static","deploy/three-vm/synscan.c","-o",tmp/"synscan"])
     ko=lzma.decompress(Path(sp.check_output(["modinfo","-n","e1000"],text=True).strip()).read_bytes())
     for i in (1,2,3):
         root=tmp/str(i)
@@ -25,7 +26,8 @@ def build(tmp):
             (root/sub).mkdir(parents=True)
         def binary(p,name):
             shutil.copy(p,root/name)
-            for lib in re.findall(r'(/[^ ]+) \(',sp.check_output(["ldd",p],text=True)):
+            ldd=sp.run(["ldd",str(p)],text=True,capture_output=True)
+            for lib in re.findall(r'(/[^ ]+) \(',ldd.stdout if ldd.returncode==0 else ""):
                 dest=root/lib.strip().lstrip("/")
                 dest.parent.mkdir(exist_ok=True,parents=True)
                 shutil.copy(lib,dest)
@@ -48,6 +50,9 @@ def build(tmp):
             rule,=[s for s in rules if "sid:9001100;" in s and s.startswith("alert http ")]
             (root/"marker.rules").write_text(rule+"\n")
             for p in ("index.html","__opla_block_test__"): (root/"www"/p).write_text("OPLA_OK\n")
+        else:
+            (root/"usr/bin").mkdir(parents=True, exist_ok=True)
+            binary(tmp/"synscan","usr/bin/synscan")
         with (tmp/f"{i}.gz").open("wb") as fd:
             sp.run(["bash","-eo","pipefail","-c","find . -print0 | cpio --null -o -H newc --quiet | gzip -1"],cwd=root,stdout=fd,check=True)
 def launch(tmp):
@@ -85,4 +90,6 @@ with tempfile.TemporaryDirectory(dir=out) as name:
     build(tmp)
     (out/"manifest.json").write_text(json.dumps(dict(tag=tag,kernel=digest(kernel),images=[digest(tmp/f"{i}.gz") for i in (1,2,3)],qemu=sp.check_output(["qemu-system-x86_64","--version"],text=True).splitlines()[0]),indent=2))
     launch(tmp)
-sp.check_call(["python3",src/"verify.py",out])
+verified=sp.run(["python3",src/"verify.py",out],check=True,text=True,capture_output=True)
+(out/"acceptance.json").write_text(verified.stdout)
+print(verified.stdout,end="")

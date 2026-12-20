@@ -33,5 +33,6 @@ else
     if test "$r" = 2 && test "$i" = 2; then break; fi
     sleep 1
   done
+  if test "$r" = 3; then /usr/bin/synscan; fi
 fi
 echo FINISHED "$r"

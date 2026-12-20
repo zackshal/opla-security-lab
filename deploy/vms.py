@@ -22,6 +22,8 @@ RUNTIME_MARKER = "opla-persistent-vms-runtime-v1"
 PROFILE_MARKER = "opla-persistent-vms-profile-v1"
 DEFAULT_CONFIG = Path.home() / ".config/opla-security-lab/vms.toml"
 QEMU = "qemu-system-x86_64"
+OVMF_CODE = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+OVMF_VARS = "/usr/share/OVMF/OVMF_VARS_4M.fd"
 
 
 def fail(message: str) -> None:
@@ -30,6 +32,21 @@ def fail(message: str) -> None:
 
 def run(args: list[str], **kwargs) -> subprocess.CompletedProcess:
     return subprocess.run(args, check=True, text=True, **kwargs)
+
+
+def ensure_ssh_agent(private_key: Path) -> None:
+    """Start a user agent when needed and load the configured key once."""
+    probe = subprocess.run(["ssh-add", "-l"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+    listed = probe.returncode == 0
+    if not listed:
+        if probe.returncode not in (1,):
+            result = run(["ssh-agent", "-s"], capture_output=True)
+            for name in ("SSH_AUTH_SOCK", "SSH_AGENT_PID"):
+                match = re.search(rf"{name}=([^;]+);", result.stdout)
+                if match:
+                    os.environ[name] = match.group(1)
+        run(["ssh-add", str(private_key)])
 
 
 def toml_scalar(value) -> str:
@@ -325,7 +342,8 @@ def vm_paths(lab_dir: Path, runtime_root: Path, vm: dict) -> dict[str, Path]:
     runtime_lab = runtime_path(lab_dir, runtime_root)
     return {"disk": lab_dir / f"{stem}.qcow2", "seed": lab_dir / f"{stem}.seed.iso",
             "user": lab_dir / f"{stem}.user-data", "network": lab_dir / f"{stem}.network-config",
-            "meta": lab_dir / f"{stem}.meta-data", "serial": lab_dir / f"{stem}.serial.log",
+            "meta": lab_dir / f"{stem}.meta-data", "uefi": lab_dir / f"{stem}.uefi-vars.fd",
+            "serial": lab_dir / f"{stem}.serial.log",
             "pid": runtime_lab / f"{stem}.pid", "qmp": runtime_lab / f"{stem}.sock"}
 
 
@@ -390,14 +408,18 @@ def cloud_files(cfg: dict, vm: dict, files: dict[str, Path]) -> None:
         fail(f"unsupported or malformed SSH public key: {key_path}")
     quote = json.dumps
     user_data = ("#cloud-config\n" f"hostname: {vm['hostname']}\nmanage_etc_hosts: true\n"
-                 "ssh_pwauth: false\ndisable_root: true\nusers:\n"
-                 f"  - name: {cfg['ssh_user']}\n    groups: [sudo]\n    shell: /bin/bash\n"
-                 "    lock_passwd: true\n    sudo: ['ALL=(ALL) NOPASSWD:ALL']\n"
-                 f"    ssh_authorized_keys:\n      - {quote(key)}\n")
+                 "ssh_pwauth: false\ndisable_root: true\nusers: [default]\n"
+                 f"ssh_authorized_keys:\n  - {quote(key)}\n"
+                 "write_files:\n"
+                 f"  - path: /tmp/opla-authorized-key\n    permissions: '0600'\n    content: {quote(key)}\n"
+                 "runcmd:\n"
+                 f"  - [sh, -c, \"id -u {cfg['ssh_user']} >/dev/null 2>&1 || useradd --create-home --user-group --shell /bin/bash {cfg['ssh_user']}; "
+                 f"install -d -m 700 -o {cfg['ssh_user']} -g {cfg['ssh_user']} /home/{cfg['ssh_user']}/.ssh; "
+                 f"install -m 600 -o {cfg['ssh_user']} -g {cfg['ssh_user']} /tmp/opla-authorized-key /home/{cfg['ssh_user']}/.ssh/authorized_keys\"]\n")
     network_data = ("version: 2\nethernets:\n  management:\n"
-                    f"    match:\n      macaddress: {vm['management_mac']}\n    set-name: mgmt0\n"
+                    f"    match:\n      macaddress: \"{vm['management_mac']}\"\n    set-name: mgmt0\n"
                     "    dhcp4: true\n    dhcp6: false\n    optional: true\n  laboratory:\n"
-                    f"    match:\n      macaddress: {vm['data_mac']}\n    set-name: lab0\n"
+                    f"    match:\n      macaddress: \"{vm['data_mac']}\"\n    set-name: lab0\n"
                     f"    addresses: [{vm['address']}]\n    dhcp4: false\n    dhcp6: false\n    optional: true\n")
     files["user"].write_text(user_data)
     files["network"].write_text(network_data)
@@ -442,6 +464,11 @@ def launch(cfg: dict, vm: dict, files: dict[str, Path], image: Path) -> None:
         run(["cloud-localds", f"--network-config={files['network']}", str(files["seed"]),
              str(files["user"]), str(files["meta"])])
         files["seed"].chmod(0o600)
+    if not files["uefi"].exists():
+        if not Path(OVMF_CODE).is_file() or not Path(OVMF_VARS).is_file():
+            fail(f"UEFI firmware is required: install {OVMF_CODE} and {OVMF_VARS}")
+        shutil.copyfile(OVMF_VARS, files["uefi"])
+        files["uefi"].chmod(0o600)
     create_disk(vm, files, image)
     net = ["-netdev", f"user,id=mgmt,restrict={'off' if cfg.get('internet_access', False) else 'on'},hostfwd=tcp:127.0.0.1:{vm['ssh_port']}-:22",
            "-device", f"virtio-net-pci,netdev=mgmt,mac={vm['management_mac']}",
@@ -451,8 +478,11 @@ def launch(cfg: dict, vm: dict, files: dict[str, Path], image: Path) -> None:
                "-smp", str(vm["vcpus"]), "-m", str(vm["memory_mib"]), "-nodefaults", "-display", "none",
                "-monitor", "none", "-serial", f"file:{files['serial']}", "-no-reboot", "-daemonize",
                "-pidfile", str(files["pid"]), "-qmp", f"unix:{files['qmp']},server=on,wait=off",
-               "-drive", f"file={files['disk']},if=virtio,format=qcow2",
+               "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+               "-drive", f"if=pflash,format=raw,file={files['uefi']}",
                "-device", "virtio-scsi-pci,id=scsi0",
+               "-drive", f"file={files['disk']},if=none,id=disk,format=qcow2",
+               "-device", "scsi-hd,drive=disk",
                "-drive", f"file={files['seed']},if=none,id=seed,format=raw,readonly=on",
                "-device", "scsi-cd,drive=seed", *net]
     try:
@@ -544,6 +574,7 @@ def prepare(cfg: dict, lab_dir: Path) -> Path:
     private_key = Path(cfg["ssh_private_key"]).expanduser()
     if not public_key.is_file() or not private_key.is_file():
         fail("SSH public/private key files are missing")
+    ensure_ssh_agent(private_key)
     private_key_text = str(private_key)
     if any(c.isspace() for c in private_key_text) or "'" in private_key_text:
         fail("SSH key paths must not contain whitespace or single quotes")
@@ -563,7 +594,7 @@ def prepare(cfg: dict, lab_dir: Path) -> Path:
 
 def wait_for_ssh(cfg: dict, vm: dict, lab_dir: Path) -> None:
     key = str(Path(cfg["ssh_private_key"]).expanduser())
-    command = ["ssh", "-i", key, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+    command = ["ssh", "-i", key, "-o", "BatchMode=yes",
                "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={lab_dir / 'known_hosts'}",
                "-o", "ConnectTimeout=3",
                "-p", str(vm["ssh_port"]), f"{cfg['ssh_user']}@127.0.0.1", "true"]
@@ -649,7 +680,7 @@ def main() -> None:
             files = vm_paths(lab_dir, runtime_root, vm)
             if not running(files, vm):
                 fail(f"{vm['name']} is not running; run make vm-up first")
-            os.execvp("ssh", ["ssh", "-i", str(Path(cfg["ssh_private_key"]).expanduser()), "-o", "IdentitiesOnly=yes",
+            os.execvp("ssh", ["ssh", "-i", str(Path(cfg["ssh_private_key"]).expanduser()),
                                "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={lab_dir / 'known_hosts'}",
                                "-p", str(vm["ssh_port"]),
                                f"{cfg['ssh_user']}@127.0.0.1"])
@@ -664,7 +695,7 @@ def main() -> None:
                 fail("ownership marker changed; VM disks retained")
             expected = {".opla-owned", "config.sha256", "config.toml", "inventory.ini", "ssh-key.sha256", "known_hosts"}
             expected.update(path.name for vm in cfg["vm"] for key, path in vm_paths(lab_dir, runtime_root, vm).items()
-                            if key in ("disk", "seed", "user", "network", "meta", "serial"))
+                            if key in ("disk", "seed", "user", "network", "meta", "uefi", "serial"))
             for entry in lab_dir.iterdir():
                 if entry.name not in expected or entry.is_symlink() or not entry.is_file() or entry.stat().st_uid != os.getuid():
                     fail(f"unrecognized VM state entry; nothing removed: {entry}")
