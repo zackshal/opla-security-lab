@@ -1,0 +1,2 @@
+# Serial output is hashed byte for byte, including CRLF.
+**/*.log binary

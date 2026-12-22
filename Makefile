@@ -106,3 +106,9 @@ full-live:
 
 verify-live:
 	@python3 deploy/three-vm/suite.py --verify "$$SUITE_DIR"
+	@python3 deploy/extended/test_replay.py
+
+.PHONY: extended-live
+extended-live:
+	@test "$(LIVE_ACCEPTANCE)" = 1 || { echo "Requires LIVE_ACCEPTANCE=1"; exit 2; }
+	@python3 deploy/extended/run.py --run

@@ -1,0 +1,31 @@
+BOOT 1 6.12.122+deb13-amd64 e21011e2-8143-43f9-aec3-84f7a2139c4f
+192.168.249.0/29 dev enp5s0 scope link  src 192.168.249.1 
+This is Suricata version 7.0.10 RELEASE
+[1;33mNotice[0m: [32msuricata[0m: [33mThis is Suricata version 7.0.10 RELEASE running in SYSTEM mode[0m
+[33mInfo[0m: [32mcpu[0m: CPUs/cores online: 1[0m
+[33mInfo[0m: [32msuricata[0m: Setting engine mode to IDS mode by default[0m
+[33mInfo[0m: [32msuricata[0m: No 'host-mode': suricata is in IDS mode, using default setting 'sniffer-only'[0m
+[33mInfo[0m: [32mlogopenfile[0m: eve-log output device (regular) initialized: eve.json[0m
+[33mInfo[0m: [32mdetect[0m: 1 rule files processed. 1 rules successfully loaded, 0 rules failed, 0[0m
+[33mInfo[0m: [32mthreshold-config[0m: Threshold config parsed: 0 rule(s) found[0m
+[33mInfo[0m: [32mdetect[0m: 1 signatures processed. 0 are IP-only rules, 0 are inspecting packet payload, 1 inspect application layer, 0 are decoder event only[0m
+[33mInfo[0m: [32mrunmodes[0m: enp5s0: creating 1 thread[0m
+[33mInfo[0m: [32mioctl[0m: enp5s0: MTU 1500[0m
+[1;33mNotice[0m: [32mthreads[0m: [33mThreads created -> W: 1 FM: 1 FR: 1   Engine started.[0m
+{"phase":"before","id":6,"utc":1797981135.952251822,"stats":[0,0,0,0,0,0,0]}
+{"phase":"after","id":6,"utc":1797981180.955882088,"stats":[9,8,1,0,0,0,0]}
+{"phase":"detached"}
+[1;33mNotice[0m: [32msuricata[0m: [33mSignal Received.  Stopping engine.[0m
+[33mInfo[0m: [32msuricata[0m: time elapsed 48.415s[0m
+[1;33mNotice[0m: [32mdevice[0m: [33menp5s0: packets: 110, drops: 0 (0.00%), invalid chksum: 0[0m
+{"timestamp":"2026-12-22T23:12:20.031531+0000","flow_id":1257981339217278,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.2","src_port":46032,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:20.034982+0000","flow_id":1273496247942279,"in_iface":"enp5s0","event_type":"alert","src_ip":"192.168.249.2","src_port":46042,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"alert":{"action":"allowed","gid":1,"signature_id":9001100,"rev":1,"signature":"OPLA harmless IDS acceptance marker","category":"","severity":3},"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/__opla_block_test__?run=d80c214d815f4025a3c033fde0fec858","http_user_agent":"Wget","http_method":"GET","protocol":"HTTP/1.1","status":200,"length":0},"app_proto":"http","direction":"to_server","flow":{"pkts_toserver":4,"pkts_toclient":4,"bytes_toserver":409,"bytes_toclient":462,"start":"2026-12-22T23:12:20.034364+0000","src_ip":"192.168.249.2","dest_ip":"192.168.249.1","src_port":46042,"dest_port":8080}}
+{"timestamp":"2026-12-22T23:12:20.035111+0000","flow_id":1273496247942279,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.2","src_port":46042,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/__opla_block_test__?run=d80c214d815f4025a3c033fde0fec858","http_user_agent":"Wget"}}
+{"timestamp":"2026-12-22T23:12:20.049010+0000","flow_id":1322543470312382,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.3","src_port":45082,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:22.058958+0000","flow_id":1933294771856070,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.3","src_port":45092,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:24.047051+0000","flow_id":198720773582181,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.2","src_port":46058,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:24.069985+0000","flow_id":11020787109703,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.3","src_port":45102,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:26.083998+0000","flow_id":625772171689529,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.3","src_port":45108,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:12:28.090677+0000","flow_id":1230595359722369,"in_iface":"enp5s0","event_type":"http","src_ip":"192.168.249.3","src_port":51168,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+FINISHED 1
+[   50.481712] reboot: Power down
