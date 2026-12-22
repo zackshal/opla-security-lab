@@ -1,5 +1,6 @@
 """Offline regression checks for the recorded extended run."""
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +23,20 @@ def replay(path):
 
 
 class ExtendedReplay(unittest.TestCase):
+    def test_independent_repeat(self):
+        repeat = RECORD.with_name('extended-repeat-20261223')
+        result = replay(repeat)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((RECORD/'sources.json').read_bytes(), (repeat/'sources.json').read_bytes())
+        boots, tags = set(), set()
+        for root in (RECORD, repeat):
+            for profile in ('ips', 'nginx', 'limit'):
+                data = json.loads((root/profile/'verification.json').read_text())
+                boots.update(data['boots'])
+                tags.add(data['tag'])
+        self.assertEqual(len(boots), 18)
+        self.assertEqual(len(tags), 6)
+
     def test_repeat_without_mutation(self):
         before = snapshot(RECORD)
         first = replay(RECORD)

@@ -107,6 +107,7 @@ full-live:
 verify-live:
 	@python3 deploy/three-vm/suite.py --verify "$$SUITE_DIR"
 	@python3 deploy/extended/test_replay.py
+	@python3 deploy/extended/ports.py --verify docs/evidence/ports-20261223
 
 .PHONY: extended-live
 extended-live:

@@ -1,0 +1,24 @@
+{
+  "tag": "d1880de3db2042708f4d44099a43cc30",
+  "boots": [
+    "87f6cf7d-0d0a-4052-a29a-7c8658fbffca",
+    "f8c4a875-fc71-4c0e-8f29-0f6282a4fa1c",
+    "80ab9c3e-ae1e-46bb-a39f-ed2099239701"
+  ],
+  "logs": [
+    "709b79bd947acc2ea084756ec375ea5dee70bbbec63aa8e96ff10b9ef92b9c66",
+    "7ee50824f373c323225b4f851c9e96aee991418fba7285cae3d76c83c1b55173",
+    "f9dd8a83be55c85f18b7086bcf3d562a01818fe088c06e8b394859477f7d73dc"
+  ],
+  "profile": "ips",
+  "detail": {
+    "sid": 9001200,
+    "flow": 380435811200177,
+    "blocked": {
+      "9001201": 990774435337256,
+      "9001202": 1862043093957543
+    }
+  },
+  "status": "PASS",
+  "full_live": "BLOCKED"
+}

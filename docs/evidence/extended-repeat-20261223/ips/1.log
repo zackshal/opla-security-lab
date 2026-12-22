@@ -1,0 +1,31 @@
+BOOT 1 6.12.122+deb13-amd64 87f6cf7d-0d0a-4052-a29a-7c8658fbffca
+192.168.249.0/29 dev enp5s0 scope link  src 192.168.249.1 
+This is Suricata version 7.0.10 RELEASE
+[1;33mNotice[0m: [32msuricata[0m: [33mThis is Suricata version 7.0.10 RELEASE running in SYSTEM mode[0m
+[33mInfo[0m: [32mcpu[0m: CPUs/cores online: 1[0m
+[33mInfo[0m: [32mnfq[0m: NFQ running in standard ACCEPT/DROP mode[0m
+[33mInfo[0m: [32msuricata[0m: No 'host-mode': suricata is in IPS mode, using default setting 'router'[0m
+[33mInfo[0m: [32mlogopenfile[0m: eve-log output device (regular) initialized: eve.json[0m
+[33mInfo[0m: [32mdetect[0m: 1 rule files processed. 3 rules successfully loaded, 0 rules failed, 0[0m
+[33mInfo[0m: [32mthreshold-config[0m: Threshold config parsed: 0 rule(s) found[0m
+[33mInfo[0m: [32mdetect[0m: 3 signatures processed. 0 are IP-only rules, 0 are inspecting packet payload, 3 inspect application layer, 0 are decoder event only[0m
+[33mInfo[0m: [32mnfq[0m: binding this thread 0 to queue '0'[0m
+[33mInfo[0m: [32mnfq[0m: setting queue length to 4096[0m
+[33mInfo[0m: [32mnfq[0m: setting nfnl bufsize to 6144000[0m
+[1;33mNotice[0m: [32mthreads[0m: [33mThreads created -> RX: 1 W: 1 TX: 1 FM: 1 FR: 1   Engine started.[0m
+READY-ips
+[1;33mNotice[0m: [32msuricata[0m: [33mSignal Received.  Stopping engine.[0m
+[33mInfo[0m: [32msuricata[0m: time elapsed 21.745s[0m
+[1;33mNotice[0m: [32mnfq[0m: [33m(RX-NFQ#0) Treated: Pkts 72, Bytes 6210, Errors 0[0m
+[1;33mNotice[0m: [32mnfq[0m: [33m(RX-NFQ#0) Verdict: Accepted 59, Dropped 13, Replaced 0[0m
+{"timestamp":"2026-12-22T23:14:48.971604+0000","flow_id":224986039159964,"event_type":"http","src_ip":"192.168.249.3","src_port":49800,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:14:49.018257+0000","flow_id":353534778053365,"event_type":"http","src_ip":"192.168.249.2","src_port":56384,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:14:49.023828+0000","flow_id":380435811200177,"event_type":"alert","src_ip":"192.168.249.2","src_port":56394,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"alert":{"action":"blocked","gid":1,"signature_id":9001200,"rev":1,"signature":"OPLA harmless IPS acceptance marker","category":"","severity":3},"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/__opla_block_test__?run=d1880de3db2042708f4d44099a43cc30","http_user_agent":"Wget","http_method":"GET","protocol":"HTTP/1.1","length":0},"app_proto":"http","direction":"to_server","flow":{"pkts_toserver":3,"pkts_toclient":1,"bytes_toserver":301,"bytes_toclient":60,"start":"2026-12-22T23:14:49.023041+0000","src_ip":"192.168.249.2","dest_ip":"192.168.249.1","src_port":56394,"dest_port":8080}}
+{"timestamp":"2026-12-22T23:14:49.980173+0000","flow_id":541345299397471,"event_type":"http","src_ip":"192.168.249.3","src_port":49802,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:14:49.986393+0000","flow_id":289412540228534,"event_type":"http","src_ip":"192.168.249.3","src_port":49818,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T23:14:51.034864+0000","flow_id":990774435337256,"event_type":"alert","src_ip":"192.168.249.2","src_port":56406,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"alert":{"action":"blocked","gid":1,"signature_id":9001201,"rev":1,"signature":"OPLA block raw path traversal","category":"","severity":3},"http":{"hostname":"192.168.249.1","url":"/opla/../index.html","http_method":"GET","protocol":"HTTP/1.1","length":0},"app_proto":"http","direction":"to_server","flow":{"pkts_toserver":3,"pkts_toclient":1,"bytes_toserver":240,"bytes_toclient":60,"start":"2026-12-22T23:14:51.034074+0000","src_ip":"192.168.249.2","dest_ip":"192.168.249.1","src_port":56406,"dest_port":8080}}
+{"timestamp":"2026-12-22T23:14:54.041197+0000","flow_id":1862043093957543,"event_type":"alert","src_ip":"192.168.249.2","src_port":56412,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"alert":{"action":"blocked","gid":1,"signature_id":9001202,"rev":1,"signature":"OPLA block CONNECT on static HTTP service","category":"","severity":3},"http":{"hostname":"192.168.249.1","http_port":8080,"url":"192.168.249.1:8080","http_method":"CONNECT","protocol":"HTTP/1.1","length":0},"app_proto":"http","direction":"to_server","flow":{"pkts_toserver":3,"pkts_toclient":1,"bytes_toserver":243,"bytes_toclient":60,"start":"2026-12-22T23:14:54.040324+0000","src_ip":"192.168.249.2","dest_ip":"192.168.249.1","src_port":56412,"dest_port":8080}}
+{"timestamp":"2026-12-22T23:14:57.046565+0000","flow_id":473100404014939,"event_type":"http","src_ip":"192.168.249.2","src_port":39146,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+CLEAN-ips
+FINISHED 1
+[   23.825824] reboot: Power down

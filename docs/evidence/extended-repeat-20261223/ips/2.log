@@ -1,0 +1,13 @@
+BOOT 2 6.12.122+deb13-amd64 f8c4a875-fc71-4c0e-8f29-0f6282a4fa1c
+192.168.249.0/29 dev eth0 scope link  src 192.168.249.2 
+OK 2 before
+Connecting to 192.168.249.1:8080 (192.168.249.1:8080)
+wget: download timed out
+DENIED-ips
+Terminated
+NO-REPLY GET
+Terminated
+NO-REPLY CONNECT
+OK 2 after
+FINISHED 2
+[   11.763156] reboot: Power down

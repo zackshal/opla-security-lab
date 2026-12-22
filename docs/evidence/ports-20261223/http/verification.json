@@ -1,0 +1,30 @@
+{
+  "tag": "eba9d5080da64976bc1d03023c071996",
+  "boots": [
+    "a6c35991-4b4b-4ae3-9333-dfaf03e1b272",
+    "aa3ffcca-9a48-4519-8793-89eae6626eae",
+    "5771c652-4372-4c0b-aa33-7bd7f8692b88"
+  ],
+  "logs": [
+    "254842007ca4642f7df9a3754eee0a36ccd06c2d801652945ec0fdc4fbb2fda4",
+    "02f70d89e50e29a0f95d9470bfb01ae2af6cdc9d8d6d78e4ea4be432632524e7",
+    "88adb0266157bcaacb5c161df65aa8f93bebb3fff9efa2043940686bab086d33"
+  ],
+  "start": 1797981399.941784,
+  "duration": 45.00198268890381,
+  "delta": [
+    7,
+    7,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "program": 6,
+  "flow": 1164843739839327,
+  "detached": true,
+  "profile": "isolated HTTP",
+  "http_limit": "NOT TESTED",
+  "full_live": "BLOCKED"
+}
