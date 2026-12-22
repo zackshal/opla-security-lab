@@ -1,0 +1,18 @@
+set -eu
+url=http://192.168.249.1:8080
+ok() {
+    wget -T 3 -q -O /reply "$url/"
+    test "$(cat /reply)" = OPLA_OK
+    echo "OK $r $1"
+}
+ok before
+if test "$r" = 2; then
+    if wget -T 2 -O /probe "$url/__opla_block_test__?run=$(cat /tag)" 2>/err; then exit 1; fi
+    cat /err
+    grep -q 'timed out' /err
+    echo DENIED-ips
+else
+    sleep 1
+    ok control
+fi
+ok after

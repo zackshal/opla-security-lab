@@ -1,0 +1,187 @@
+{
+  "schema_version": 2,
+  "scenario": "isolated HTTP, XDP limit, IPS marker, nginx",
+  "context": {
+    "started": "2026-12-22T17:50:06.817280+00:00",
+    "sources": {
+      "init": "224fcc4191567ba6a43f4fe598af14357477abdb82be76ae01030a5e8c3e8ecd",
+      "inline-client": "efbbede7f0417092d76f62ae96b4271ca7ba7c7ce997708a40a8360c20846078",
+      "inline-service": "c290996220561309d7a883ca319e7a071c1025557b67a6ee213ef0c17a598db9",
+      "layers.py": "78846447354f46e563b8d8508bd479562cf6379746c4ea9c20562f2e88ac4e12",
+      "nginx-client": "2f91582e1a70e13224caf4a16f5ae2657a7b32c2f2c6cdd33f11a1e17bbf8464",
+      "nginx-service": "c665e3d40fb564189f657fdf28154271792de9b99730bb83dd5c2a5daf440c6d",
+      "nginx.conf": "42926e795913428a70e32f1ba8b724dfad109640de22d8d770d193a4f9dfe2e3",
+      "run.py": "dada6cb5639df6213511aa1297686e7948ac7ab8d6941861a8ddce3b97ab5615",
+      "sensor.yaml": "0c355c32c53d90e1c80b7f1e90fe30b2ab039b456b533a1cd32945ca02b35a8c",
+      "service": "8945fb41f7f3d2cdb6212ce9a9bf75aa01a66b5783a441ff5fbf016c93d0ad54",
+      "suite.py": "4cd45e17e7e39f1eaaf2aa91539d26bc809984b0db414b20da7b44dfc10d24e9",
+      "verify.py": "5956e7d5448ec619a6acc773ddc2eaacd860c108d7508224f652c13c64233d60",
+      "xdp-window.c": "28da6e0b9d9264f0310e348e6a4d1c72a943724ce52c10ed8e99b79d3ff1b28d",
+      "opla-l7.conf": "b872f595627856f969d65051fd2786e5d230219789cded5e98459d04fa667d2c",
+      "ips.rules": "9f676bd4ac2340633f2043b36f209942f8e97fb6d260f2f385015e1ec1a63cc4",
+      "opla.rules": "b5fc2d14dd80995c20996645e8f5e6801b8dcbab25065d6a23794db0520cc581",
+      "xdp_ddos_protect.c": "495e50dcc6c39f0c40cc3ce34778e1daebc432bf4f0bfe2497afc16e66f62d52"
+    },
+    "revision": "bd06294053a279e0c39af0311800f3ae9c3b31ac",
+    "dirty": true
+  },
+  "profiles": {
+    "http": {
+      "tag": "805105bfe70b4d48a3a61d495bd1bbee",
+      "boots": [
+        "9a28a1c6-4ee9-42fb-b508-e6e863a9c296",
+        "3612386e-e40d-485f-90c8-ac57d8f6a57c",
+        "6e696a42-7b1e-4a01-bb86-eadc0c1b60f1"
+      ],
+      "logs": [
+        "ec2911167dd3013e88ef6002242a5a04d9d3b57bfb5af87d0ebccab1fed9c2e2",
+        "13637732fcb1a4b08e16d7fe0a3ddfc0c8d84de5ad01a5b1702adc03ac8c5b5b",
+        "4a084b036a4910180d2ac2d115e151b8662791e2b5964d1bb85a4a961920792c"
+      ],
+      "start": 1797961810.9475906,
+      "duration": 45.00298881530762,
+      "delta": [
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "program": 6,
+      "flow": 2078681552605357,
+      "detached": true,
+      "profile": "isolated HTTP",
+      "http_limit": "NOT TESTED"
+    },
+    "limit": {
+      "tag": "07bbd8b5049c46799d2500ee3474e5ab",
+      "boots": [
+        "0d0aa177-d917-4015-b480-576dc22b39c8",
+        "abdca614-60b0-4286-8822-e853e0be544d",
+        "d02e1354-2345-495c-99fb-66432d517d01"
+      ],
+      "logs": [
+        "7a53c00f23f7a5ac457cc58cd392403c4a161c1d9db1c34b53d3db11d5d447c3",
+        "46c71d42788af79e657f7473a42116d0db8c79d8c172b8930510d0ccefb8201d",
+        "93dcab5e6607ea92fd8ccb078889ad6a1dec5b50ca436eba35a1e2245ab59704"
+      ],
+      "start": 1797961862.9439871,
+      "duration": 45.00436735153198,
+      "delta": [
+        9,
+        8,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "program": 6,
+      "flow": 817640533512735,
+      "detached": true,
+      "profile": "HTTP rate limit",
+      "http_limit": "PASS"
+    },
+    "ips": {
+      "tag": "7c9311b49fbd4e6993539bbba46f7486",
+      "boots": [
+        "03c86a11-e8a4-440c-8783-56f90e54e153",
+        "9897d991-05f8-4a8c-9b78-43950c20eea2",
+        "1ee0d5e3-f6f6-44ed-805e-b70c3b4570b5"
+      ],
+      "logs": [
+        "05122bb95722cfe292283975f9469e6dc779f3819072106788eaf9dc5b828e0b",
+        "bea2e6873c8bb8ee81796a604ac4bf87d5f97c15f982ce9c15da080e7cae7c93",
+        "ef29e8898cc42702565c63672b368fbe94e99ae4c4c595a59fb79dd583b3445f"
+      ],
+      "profile": "ips",
+      "detail": {
+        "sid": 9001200,
+        "flow": 1736741075735464
+      },
+      "status": "PASS"
+    },
+    "nginx": {
+      "tag": "107e7d3639eb42059e90ab10912cfe45",
+      "boots": [
+        "a4e2e087-038a-479d-88dd-beaadb04e763",
+        "98b76bb5-7203-437d-b2b7-b6c7d5443dc6",
+        "bc342748-bbf3-40a8-aa5a-e00521553565"
+      ],
+      "logs": [
+        "57d07f5ced3b0760a96859cc1285de8fbe9d1dc2cada0504f7aaf7437472f528",
+        "7510c41c274d072f02d27b78f9ab60d0e99060fbc84735ed4ace570834fb555c",
+        "74eba7a1bf37ee243e3c275e88cb9d2acfb0c0e0b804fec53640bad8db574b57"
+      ],
+      "profile": "nginx",
+      "detail": {
+        "statuses": {
+          "200": 12,
+          "429": 1,
+          "413": 1
+        }
+      },
+      "status": "PASS"
+    }
+  },
+  "gates": [
+    {
+      "profile": "http",
+      "name": "http responses",
+      "status": "PASS"
+    },
+    {
+      "profile": "http",
+      "name": "IDS flow correlation",
+      "status": "PASS"
+    },
+    {
+      "profile": "http",
+      "name": "XDP attachment and detach",
+      "status": "PASS"
+    },
+    {
+      "profile": "limit",
+      "name": "XDP drop",
+      "status": "PASS"
+    },
+    {
+      "profile": "limit",
+      "name": "source recovery",
+      "status": "PASS"
+    },
+    {
+      "profile": "limit",
+      "name": "control client",
+      "status": "PASS"
+    },
+    {
+      "profile": "ips",
+      "name": "NFQUEUE marker drop",
+      "status": "PASS"
+    },
+    {
+      "profile": "ips",
+      "name": "IPS availability",
+      "status": "PASS"
+    },
+    {
+      "profile": "nginx",
+      "name": "HTTP 429",
+      "status": "PASS"
+    },
+    {
+      "profile": "nginx",
+      "name": "HTTP 413",
+      "status": "PASS"
+    },
+    {
+      "profile": "nginx",
+      "name": "nginx recovery",
+      "status": "PASS"
+    }
+  ],
+  "full_live": "PASS"
+}

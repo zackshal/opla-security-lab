@@ -95,3 +95,14 @@ clean:
 	  rm -f -- release-artifacts/xdp_ddos_protect.o release-artifacts/xdp_ddos_protect.o.opla-owned; \
 	fi
 	-rmdir release-artifacts 2>/dev/null
+
+.PHONY: full-live verify-live
+SUITE_DIR ?= docs/evidence/full-20261222
+export SUITE_DIR
+
+full-live:
+	@test "$$LIVE_ACCEPTANCE" = 1 || { echo "Set LIVE_ACCEPTANCE=1 to start isolated guests" >&2; exit 2; }
+	@python3 deploy/three-vm/suite.py --run
+
+verify-live:
+	@python3 deploy/three-vm/suite.py --verify "$$SUITE_DIR"

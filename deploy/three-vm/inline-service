@@ -1,0 +1,27 @@
+set -eu
+while read -r mod; do insmod "$mod"; done </modules
+httpd -p 192.168.249.1:8080 -h /www
+suricata -V
+suricata -c /sensor.yaml -S /ips.rules -q 0 -l /tmp &
+pid=$!
+sleep 3
+kill -0 "$pid"
+nft -f - <<'RULES'
+table ip opla {
+ chain inbound {
+  type filter hook input priority 0; policy accept;
+  tcp dport 8080 queue num 0
+ }
+ chain outbound {
+  type filter hook output priority 0; policy accept;
+  tcp sport 8080 queue num 0
+ }
+}
+RULES
+echo READY-ips
+sleep 18
+nft delete table ip opla
+kill -INT "$pid"
+wait "$pid"
+cat /tmp/eve.json
+echo CLEAN-ips

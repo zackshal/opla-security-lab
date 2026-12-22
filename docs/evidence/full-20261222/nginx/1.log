@@ -1,0 +1,41 @@
+BOOT 1 6.12.122+deb13-amd64 a4e2e087-038a-479d-88dd-beaadb04e763
+192.168.249.0/29 dev enp5s0 scope link  src 192.168.249.1 
+nginx version: nginx/1.26.3
+nginx: the configuration file /nginx.conf syntax is ok
+nginx: configuration file /nginx.conf test is successful
+2026/12/22 17:52:16 [notice] 150#150: using the "epoll" event method
+2026/12/22 17:52:16 [notice] 150#150: nginx/1.26.3
+2026/12/22 17:52:16 [notice] 150#150: OS: Linux 6.12.122+deb13-amd64
+2026/12/22 17:52:16 [notice] 150#150: getrlimit(RLIMIT_NOFILE): 1024:4096
+2026/12/22 17:52:16 [notice] 150#150: start worker processes
+2026/12/22 17:52:16 [notice] 150#150: start worker process 152
+READY-nginx
+2026/12/22 17:52:21 [notice] 152#152: *13 limiting requests, excess: 10.895 by zone "opla_per_ip", client: 192.168.249.2, server: , request: "GET / HTTP/1.1", host: "192.168.249.1:8080"
+2026/12/22 17:52:24 [error] 152#152: *16 client intended to send too large body: 1049600 bytes, client: 192.168.249.2, server: , request: "POST / HTTP/1.1", host: "192.168.249.1:8080"
+2026/12/22 17:52:39 [notice] 150#150: signal 3 (SIGQUIT) received from 138, shutting down
+2026/12/22 17:52:39 [notice] 152#152: gracefully shutting down
+2026/12/22 17:52:39 [notice] 152#152: exiting
+2026/12/22 17:52:39 [notice] 152#152: exit
+2026/12/22 17:52:39 [notice] 150#150: signal 17 (SIGCHLD) received from 152
+2026/12/22 17:52:39 [notice] 150#150: worker process 152 exited with code 0
+2026/12/22 17:52:39 [notice] 150#150: exit
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/107e7d3639eb42059e90ab10912cfe45","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.3","method":"GET","uri":"/107e7d3639eb42059e90ab10912cfe45","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/index.html","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:21+00:00","src":"192.168.249.2","method":"GET","uri":"/","status":429,"request_time":0.000,"limit_req":"REJECTED"}
+{"time":"2026-12-22T17:52:22+00:00","src":"192.168.249.3","method":"GET","uri":"/107e7d3639eb42059e90ab10912cfe45","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:22+00:00","src":"192.168.249.3","method":"GET","uri":"/107e7d3639eb42059e90ab10912cfe45","status":200,"request_time":0.000,"limit_req":"PASSED"}
+{"time":"2026-12-22T17:52:24+00:00","src":"192.168.249.2","method":"POST","uri":"/","status":413,"request_time":0.007,"limit_req":""}
+{"time":"2026-12-22T17:52:24+00:00","src":"192.168.249.2","method":"GET","uri":"/107e7d3639eb42059e90ab10912cfe45","status":200,"request_time":0.000,"limit_req":"PASSED"}
+CLEAN-nginx
+FINISHED 1
+[   23.831638] reboot: Power down

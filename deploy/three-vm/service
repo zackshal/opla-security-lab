@@ -4,6 +4,7 @@ ip link set enp5s0 up
 ip addr add 192.168.249.1/29 dev enp5s0
 ip route
 test "$(ip route | wc -l)" = 1
+if test -f /extra; then exec /bin/sh /extra; fi
 httpd -p 192.168.249.1:8080 -h /www
 suricata -V
 suricata -c /sensor.yaml -S /marker.rules --af-packet=enp5s0 --runmode=workers -l /tmp &

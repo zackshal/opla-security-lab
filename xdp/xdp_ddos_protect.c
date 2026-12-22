@@ -147,7 +147,7 @@ int xdp_ddos_protect(struct xdp_md *ctx)
     struct scan_policy *policy = bpf_map_lookup_elem(&xdp_policy, &zero);
     if (policy && src != policy->trusted[0] && src != policy->trusted[1])
         scan_mode = policy->mode;
-    __u32 slot_key = src & (MAX_SOURCES - 1);
+    __u32 slot_key = bpf_ntohl(src) & (MAX_SOURCES - 1);
     __u64 now = bpf_ktime_get_ns();
     struct state_slot *slot = bpf_map_lookup_elem(&syn_windows, &slot_key);
     if (!slot) return XDP_DROP;

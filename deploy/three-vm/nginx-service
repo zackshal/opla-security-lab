@@ -1,0 +1,17 @@
+set -eu
+mkdir -p /var/log/nginx
+chmod 1777 /tmp
+echo 'nobody:x:65534:65534:nobody:/:/bin/false' >>/etc/passwd
+echo 'nogroup:x:65534:' >>/etc/group
+nginx -v
+nginx -p / -c /nginx.conf -t
+nginx -p / -c /nginx.conf -g 'daemon off;' &
+pid=$!
+sleep 1
+kill -0 "$pid"
+echo READY-nginx
+sleep 22
+kill -QUIT "$pid"
+wait "$pid"
+cat /var/log/nginx/opla-security.jsonl
+echo CLEAN-nginx

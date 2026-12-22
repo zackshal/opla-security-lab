@@ -1,0 +1,23 @@
+{
+  "tag": "107e7d3639eb42059e90ab10912cfe45",
+  "boots": [
+    "a4e2e087-038a-479d-88dd-beaadb04e763",
+    "98b76bb5-7203-437d-b2b7-b6c7d5443dc6",
+    "bc342748-bbf3-40a8-aa5a-e00521553565"
+  ],
+  "logs": [
+    "57d07f5ced3b0760a96859cc1285de8fbe9d1dc2cada0504f7aaf7437472f528",
+    "7510c41c274d072f02d27b78f9ab60d0e99060fbc84735ed4ace570834fb555c",
+    "74eba7a1bf37ee243e3c275e88cb9d2acfb0c0e0b804fec53640bad8db574b57"
+  ],
+  "profile": "nginx",
+  "detail": {
+    "statuses": {
+      "200": 12,
+      "429": 1,
+      "413": 1
+    }
+  },
+  "status": "PASS",
+  "full_live": "BLOCKED"
+}

@@ -1,0 +1,12 @@
+{
+  "tag": "7c9311b49fbd4e6993539bbba46f7486",
+  "layer": "ips",
+  "http_limit": false,
+  "kernel": "13ded5fca1b02fa7d147024193ada49840330bbd75383be2559ad0d68a49a04b",
+  "images": [
+    "9c0b6c5b9320a328d6b767681f43c660340dc4c8f3525f62ae2a7e52e9bee360",
+    "54b997a7b52975d2a0c9fcb1ceedfe27864c140ebed2fb1247c8d2fc4a1b66e4",
+    "f2e6cc8b17382a32e0add3c0ad87b59f92a403c9c42ba1bf428bea4094b4e955"
+  ],
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+}

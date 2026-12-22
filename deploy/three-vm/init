@@ -22,16 +22,31 @@ else
   test "$(ip route | wc -l)" = 1
   sleep 2
   set +x
+  if test -f /client; then
+    r="$r" /bin/sh /client
+  else
   for i in 1 2 3 4 5; do
     path=/
     if test "$r" = 2; then
-      test "$i" = 1 || path="/__opla_block_test__?run=$(cat /tag)"
+      test "$i" != 2 || path="/__opla_block_test__?run=$(cat /tag)"
     fi
     timeout 4 wget -q -O /reply "http://192.168.249.1:8080$path"
     test "$(cat /reply)" = OPLA_OK
     echo REPLY "$r" "$i" "$path" "$(cut -d' ' -f1 /proc/uptime)"
+    if test -f /limited && test "$r" = 2; then
+      case "$i" in
+        1) continue ;;
+        2)
+          if wget -T 1 -q -O /probe http://192.168.249.1:8080/; then exit 1; fi
+          echo "LIMIT_DENIED $(cut -d' ' -f1 /proc/uptime)"
+          sleep 3
+          continue ;;
+        3) break ;;
+      esac
+    fi
     if test "$r" = 2 && test "$i" = 2; then break; fi
-    sleep 1
+    if test -f /limited; then sleep 2; else sleep 1; fi
   done
+  fi
 fi
 echo FINISHED "$r"

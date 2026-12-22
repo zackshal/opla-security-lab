@@ -1,0 +1,10 @@
+BOOT 2 6.12.122+deb13-amd64 98b76bb5-7203-437d-b2b7-b6c7d5443dc6
+192.168.249.0/29 dev eth0 scope link  src 192.168.249.2 
+OK 2 before
+DENIED-429
+Connecting to 192.168.249.1:8080 (192.168.249.1:8080)
+wget: server returned error: HTTP/1.1 413 Request Entity Too Large
+DENIED-413
+OK 2 after
+FINISHED 2
+[    6.657713] reboot: Power down

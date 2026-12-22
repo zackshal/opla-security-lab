@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#101419"/><g font-family="DejaVu Sans" fill="#eef1f4">
+<text x="60" y="85" fill="#83d5ac" font-size="54">OPLA</text>
+<text x="245" y="85" fill="#eef1f4" font-size="54">Приёмка стенда</text>
+<text x="1260" y="78" fill="#a1afbe" font-size="23">22.12.2026   /   LIVE</text>
+<rect x="60" y="122" width="1480" height="2" fill="#29323d"/>
+<rect x="799" y="165" width="2" height="570" fill="#29323d"/>
+
+<text x="60" y="190" fill="#a1afbe" font-size="29">Профиль v2   /   QEMU + KVM</text>
+<text x="60" y="300" fill="#83d5ac" font-size="92">11 / 11</text>
+<text x="60" y="360" font-size="32">Все проверки пройдены</text>
+<text x="60" y="417" font-size="26" fill="#a1afbe">4 запуска   ·   3 временные ВМ в каждом</text>
+<text x="60" y="535" font-size="28">ВМ 2   →   запросы к сервису</text>
+<text x="60" y="600" font-size="28">ВМ 3   →   контроль доступности</text>
+<text x="60" y="665" font-size="28">ВМ 1   →   обработка и журнал</text>
+<text x="60" y="728" font-size="24" fill="#a1afbe">Изолированная сеть 192.168.249.0/29</text>
+<text x="860" y="190" font-size="30">HTTP и Suricata IDS</text><text x="1540" y="190" text-anchor="end" fill="#83d5ac" font-size="26">PASS</text>
+<text x="860" y="244" font-size="25" fill="#a1afbe">7 ответов   ·   SID 9001100</text>
+<text x="860" y="347" font-size="30">XDP   /   2 SYN за 3 с</text><text x="1540" y="347" text-anchor="end" fill="#83d5ac" font-size="26">PASS</text>
+<text x="860" y="401" font-size="25" fill="#a1afbe">8 пропущено   ·   1 отказ   ·   доступ вернулся</text>
+<text x="860" y="504" font-size="30">Suricata IPS   /   NFQUEUE</text><text x="1540" y="504" text-anchor="end" fill="#83d5ac" font-size="26">PASS</text>
+<text x="860" y="558" font-size="25" fill="#a1afbe">SID 9001200   ·   маркер заблокирован</text>
+<text x="860" y="661" font-size="30">nginx   /   1.26.3</text><text x="1540" y="661" text-anchor="end" fill="#83d5ac" font-size="26">PASS</text>
+<text x="860" y="715" font-size="25" fill="#a1afbe">429   ·   лимит запросов       413   ·   размер тела</text>
+<rect x="60" y="792" width="1480" height="2" fill="#29323d"/>
+<text x="60" y="855" font-size="28">$ make full-live LIVE_ACCEPTANCE=1</text>
+<text x="1540" y="855" text-anchor="end" font-size="28" fill="#83d5ac">full_live   PASS</text>
+</g></svg>

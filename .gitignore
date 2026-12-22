@@ -1,3 +1,7 @@
 /release-artifacts/xdp_ddos_protect.o
 /release-artifacts/xdp_ddos_protect.o.opla-owned
 /release-artifacts/three-*/
+
+__pycache__/
+/release-artifacts/full-*/
+/release-artifacts/debs/

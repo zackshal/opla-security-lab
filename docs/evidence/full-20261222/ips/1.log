@@ -1,0 +1,29 @@
+BOOT 1 6.12.122+deb13-amd64 03c86a11-e8a4-440c-8783-56f90e54e153
+192.168.249.0/29 dev enp5s0 scope link  src 192.168.249.1 
+This is Suricata version 7.0.10 RELEASE
+[1;33mNotice[0m: [32msuricata[0m: [33mThis is Suricata version 7.0.10 RELEASE running in SYSTEM mode[0m
+[33mInfo[0m: [32mcpu[0m: CPUs/cores online: 1[0m
+[33mInfo[0m: [32mnfq[0m: NFQ running in standard ACCEPT/DROP mode[0m
+[33mInfo[0m: [32msuricata[0m: No 'host-mode': suricata is in IPS mode, using default setting 'router'[0m
+[33mInfo[0m: [32mlogopenfile[0m: eve-log output device (regular) initialized: eve.json[0m
+[33mInfo[0m: [32mdetect[0m: 1 rule files processed. 3 rules successfully loaded, 0 rules failed, 0[0m
+[33mInfo[0m: [32mthreshold-config[0m: Threshold config parsed: 0 rule(s) found[0m
+[33mInfo[0m: [32mdetect[0m: 3 signatures processed. 0 are IP-only rules, 0 are inspecting packet payload, 3 inspect application layer, 0 are decoder event only[0m
+[33mInfo[0m: [32mnfq[0m: binding this thread 0 to queue '0'[0m
+[33mInfo[0m: [32mnfq[0m: setting queue length to 4096[0m
+[33mInfo[0m: [32mnfq[0m: setting nfnl bufsize to 6144000[0m
+[1;33mNotice[0m: [32mthreads[0m: [33mThreads created -> RX: 1 W: 1 TX: 1 FM: 1 FR: 1   Engine started.[0m
+READY-ips
+[1;33mNotice[0m: [32msuricata[0m: [33mSignal Received.  Stopping engine.[0m
+[33mInfo[0m: [32msuricata[0m: time elapsed 21.749s[0m
+[1;33mNotice[0m: [32mnfq[0m: [33m(RX-NFQ#0) Treated: Pkts 56, Bytes 4762, Errors 0[0m
+[1;33mNotice[0m: [32mnfq[0m: [33m(RX-NFQ#0) Verdict: Accepted 53, Dropped 3, Replaced 0[0m
+{"timestamp":"2026-12-22T17:51:58.726774+0000","flow_id":1703142896046248,"event_type":"http","src_ip":"192.168.249.2","src_port":35724,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T17:51:58.733008+0000","flow_id":1736741075735464,"event_type":"alert","src_ip":"192.168.249.2","src_port":35730,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"alert":{"action":"blocked","gid":1,"signature_id":9001200,"rev":1,"signature":"OPLA harmless IPS acceptance marker","category":"","severity":3},"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/__opla_block_test__?run=7c9311b49fbd4e6993539bbba46f7486","http_user_agent":"Wget","http_method":"GET","protocol":"HTTP/1.1","length":0},"app_proto":"http","direction":"to_server","flow":{"pkts_toserver":3,"pkts_toclient":1,"bytes_toserver":301,"bytes_toclient":60,"start":"2026-12-22T17:51:58.732046+0000","src_ip":"192.168.249.2","dest_ip":"192.168.249.1","src_port":35730,"dest_port":8080}}
+{"timestamp":"2026-12-22T17:51:58.733010+0000","flow_id":1733491731842517,"event_type":"http","src_ip":"192.168.249.3","src_port":44820,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T17:51:59.742218+0000","flow_id":2047637654155506,"event_type":"http","src_ip":"192.168.249.3","src_port":44824,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T17:51:59.747521+0000","flow_id":2076767387217511,"event_type":"http","src_ip":"192.168.249.3","src_port":44834,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+{"timestamp":"2026-12-22T17:52:00.741863+0000","flow_id":85598365023550,"event_type":"http","src_ip":"192.168.249.2","src_port":35732,"dest_ip":"192.168.249.1","dest_port":8080,"proto":"TCP","pkt_src":"wire/pcap","tx_id":0,"http":{"hostname":"192.168.249.1","http_port":8080,"url":"/","http_user_agent":"Wget","http_content_type":"text/html"}}
+CLEAN-ips
+FINISHED 1
+[   23.613920] reboot: Power down

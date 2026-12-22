@@ -1,0 +1,28 @@
+set -eu
+url=http://192.168.249.1:8080
+ok() {
+    wget -T 3 -q -O /reply "$url/$(cat /tag)"
+    test "$(cat /reply)" = OPLA_OK
+    echo "OK $r $1"
+}
+ok before
+if test "$r" = 2; then
+    for i in $(seq 1 16); do
+        if ! wget -T 2 -O /dev/null "$url/" 2>/err; then
+            grep -q '429' /err
+            echo DENIED-429
+            break
+        fi
+    done
+    sleep 3
+    dd if=/dev/zero bs=1024 count=1025 2>/dev/null | tr "\000" a >/body
+    test "$(wc -c </body)" -eq 1049600
+    if wget -T 3 -O /dev/null --post-file /body "$url/" 2>/err; then exit 1; fi
+    cat /err
+    grep -q '413' /err
+    echo DENIED-413
+else
+    sleep 1
+    ok control
+fi
+ok after
