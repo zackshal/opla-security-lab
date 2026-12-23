@@ -1,12 +1,26 @@
 # OPLA Security Lab
 
-[![GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml) · [Руководство](docs/GUIDE.md) · [Справочник](docs/REFERENCE.md) · [Протоколы](docs/evidence/) · [Лицензия](LICENSE)
+[![GitHub Actions](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/zackshal/opla-security-lab/actions/workflows/check.yml)
+[![Linux](https://img.shields.io/badge/Linux-x86__64-344553?logo=linux&logoColor=white)](#быстрый-старт)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-345973?logo=python&logoColor=white)](deploy/three-vm/suite.py)
+[![eBPF](https://img.shields.io/badge/eBPF-XDP-24614e)](xdp/xdp_ddos_protect.c)
+[![KVM](https://img.shields.io/badge/QEMU-KVM-345973)](deploy/vms.example.toml)
+[![Лицензия](https://img.shields.io/badge/License-MIT-344553)](LICENSE)
+[![XDP](https://img.shields.io/badge/XDP-GPL--2.0-344553)](LICENSES/GPL-2.0.txt)
 
-**Где остановился запрос и остался ли сервис доступен другим клиентам?** OPLA — учебный стенд Linux, на котором это можно проверить по счётчикам eBPF/XDP, журналу Suricata и ответам nginx. Один клиент выполняет тестовый запрос, второй в это же время проверяет доступность сервиса.
+**OPLA — учебная лаборатория сетевой защиты Linux.** На трёх виртуальных машинах можно проследить, как сервер обрабатывает запрос, где возникает блокировка и сохраняется ли доступ у другого клиента. Для этого сопоставляются счётчики eBPF/XDP, события Suricata и ответы nginx.
 
-Здесь собраны [код XDP](xdp/xdp_ddos_protect.c), тесты обработки пакетов и сценарии KVM. Для развёртывания постоянного стенда с Ansible и Zabbix откройте [версию GitLab](https://gitlab.com/k3rnel_co0n/opla-security-lab).
+[Быстрый старт](#быстрый-старт) · [Карта репозитория](#карта-репозитория) · [Схема стенда](#устройство-стенда) · [Результаты](#результаты) · [Постоянные ВМ](#постоянные-вм-и-доступ) · [Zabbix](#мониторинг-через-compose) · [Новый эксперимент](#новый-эксперимент) · [Диагностика](#диагностика)
 
-[Быстрый старт](#быстрый-старт) · [Устройство стенда](#устройство-стенда) · [Результаты](#результаты) · [Новый эксперимент](#новый-эксперимент) · [Диагностика](#диагностика)
+| Что вы хотите сделать | С чего начать | Что потребуется |
+|---|---|---|
+| Проверить работу по журналам | [Быстрый старт](#быстрый-старт) | Linux и Python, без паролей |
+| Изучить обработку пакетов | [Схема XDP](#где-искать-реализацию) и `make check` | Компилятор C и заголовки Linux |
+| Повторить измерения на новых ВМ | [Одноразовый стенд](#новый-эксперимент) | Выделенный хост с KVM |
+| Сохранить гостевые системы между занятиями | [Профиль ВМ и SSH](#постоянные-вм-и-доступ) | Образ Debian и своя пара ключей |
+| Настроить наблюдение за службами | [Compose и Zabbix](#мониторинг-через-compose) | Docker Compose v2 и локальный пароль БД |
+
+Здесь опубликованы код XDP, тесты, сценарии виртуализации и материалы экспериментов. [Расширенная версия GitLab](https://gitlab.com/k3rnel_co0n/opla-security-lab) содержит автоматизацию развёртывания, сборщик телеметрии и эксплуатационные процедуры.
 
 ## Быстрый старт
 
@@ -32,6 +46,22 @@ PASS kernel XDP: duplicate, eighth port, blocked source, control, recovery
 | Проверить обработку пакетов в пользовательском пространстве | `make check` | [Тесты на C](tests/packet_harness.c) · нужны компилятор C и заголовки Linux |
 | Проверить сценарии управления ВМ без запуска гостей | `make vm-check` | [Тесты](tests/) |
 | Собрать объект BPF | `make bpf` | [Makefile](Makefile) · нужны Clang с поддержкой BPF и заголовки libbpf |
+
+## Карта репозитория
+
+| Каталог | Назначение | Точка входа |
+|---|---|---|
+| [xdp/](xdp/) · [tests/](tests/) | Фильтр пакетов и тесты без загрузки в ядро | [Обработчик](xdp/xdp_ddos_protect.c) → [проверки на C](tests/packet_harness.c) |
+| [deploy/three-vm/](deploy/three-vm/) | Запуск одноразовых гостей и сверка результатов | [Один опыт](deploy/three-vm/run.py) → [серия](deploy/three-vm/suite.py) |
+| [deploy/extended/](deploy/extended/) | Дополнительные сценарии IPS, nginx и XDP | [Описание серии](deploy/extended/README.md) |
+| [deploy/](deploy/) · [ansible/](ansible/) | Постоянные диски, SSH, инвентарь и настройка гостей | [Менеджер ВМ](deploy/vms.py) → [плейбук](ansible/site.yml) |
+| [cloud-init/](cloud-init/) · [scenarios/](scenarios/) · [engineering/](engineering/) | Примеры ролей, сценариев и входных данных | [Роли](engineering/roles.json). Для постоянных ВМ cloud-init формирует менеджер |
+| [security/](security/) | Правила Suricata и примеры конфигурации nginx | [IDS](security/suricata/opla.rules) · [IPS](security/suricata/ips.rules) · [nginx](security/nginx/opla-l7.conf) |
+| [monitoring/](monitoring/) · [tools/](tools/) | PostgreSQL, Zabbix, SQL и обслуживание | [Сервисы](monitoring/compose.yaml) · [панель](monitoring/dashboard-opla-security-lab.json) |
+| [.github/workflows/](.github/workflows/) · [ci/](ci/) | Автоматические проверки и скрипты сборки | [GitHub Actions](.github/workflows/check.yml) · [Makefile](Makefile) |
+| [docs/](docs/) · [assets/](assets/) | Методика, журналы и иллюстрации | [Учебные материалы](docs/COURSE.md) · [результаты](docs/evidence/) |
+
+Каталоги `images/` и `dumps/` в чистой копии пусты. Образы и резервные копии не поставляются. Сценарии записывают новые измерения в `release-artifacts/`, отдельно от опубликованных протоколов.
 
 ## Устройство стенда
 
@@ -83,6 +113,183 @@ Suricata обнаружила маркер на `enp5s0`. Сборщик про�
 
 Начните с [обработчика XDP](xdp/xdp_ddos_protect.c) и [тестов граничных условий](tests/packet_harness.c). Далее изучите [запуск трёх ВМ](deploy/three-vm/run.py) и [проверку журналов](deploy/three-vm/verify.py). Сборка объекта сама по себе не подтверждает загрузку программы в ядро.
 
+## Постоянные ВМ и доступ
+
+**Общего пароля для входа в лабораторию нет.** Для проверки результатов достаточно репозитория. Для собственного стенда создайте локальный профиль.
+
+| Задача | Где хранятся настройки | Кто предоставляет доступ |
+|---|---|---|
+| Повторный разбор журналов | `docs/evidence/` | Всё необходимое в репозитории |
+| Одноразовые ВМ | `deploy/three-vm/` | Владелец учебного хоста предоставляет доступ к KVM. Вход по SSH в эти гости не требуется |
+| Постоянные ВМ | `~/.config/opla-security-lab/vms.toml` | Владелец создаёт собственную пару SSH-ключей |
+| PostgreSQL в Compose | Локальный `monitoring/.env` | Администратор задаёт уникальный пароль при первом запуске |
+| Веб-интерфейс Zabbix | Учётная запись внутри Zabbix | Администратор конкретного экземпляра. Пароль базы данных здесь не подходит |
+
+### Как устроен профиль
+
+Постоянство означает сохранение дисков на вашем хосте. Клонирование репозитория не копирует ВМ и не даёт доступа к уже работающей установке. Профиль QEMU управляется через [deploy/vms.py](deploy/vms.py). Адреса и имена из протоколов прошлых испытаний относятся к тем запускам.
+
+### 1. Подготовьте профиль
+
+На отдельном учебном Linux-хосте с KVM проверьте доступ к `/dev/kvm` на чтение и запись. На Debian для этого режима используются пакеты `qemu-system-x86`, `qemu-utils`, `cloud-image-utils`, `openssh-client`, `make` и `python3`. Понадобятся QEMU, qemu-img, cloud-localds, клиент OpenSSH и облачный образ Debian 13 amd64 в формате qcow2. Получите образ и проверенную контрольную сумму из [официального каталога Debian](https://cloud.debian.org/images/cloud/trixie/).
+
+```sh
+make vm-check
+make vm-init
+```
+
+Первая команда выполняет модульные тесты. Вторая создаёт локальную копию [профиля](deploy/vms.example.toml) и маркер владения. Если профиль уже существует, редактируйте его. Для другого профиля передавайте один и тот же `VM_CONFIG=/абсолютный/путь/vms.toml` во все команды.
+
+### 2. Настройте ключ и образ
+
+Если отдельного ключа для лаборатории ещё нет, создайте его с парольной фразой. Не перезаписывайте существующий ключ.
+
+```sh
+mkdir -p ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/opla_lab -C opla-lab
+```
+
+В существующем сеансе ssh-agent выполните `ssh-add ~/.ssh/opla_lab`. Если агент недоступен, сначала запустите `eval "$(ssh-agent -s)"`. Менеджер проверяет готовность SSH в пакетном режиме, поэтому зашифрованный ключ должен быть разблокирован до запуска ВМ.
+
+Измените поля в начале локального TOML. Сохраните остальные поля и секции `[[vm]]`.
+
+```toml
+base_image = "/absolute/path/debian-13-generic-amd64.qcow2"
+base_image_sha256 = "REPLACE_WITH_VERIFIED_SHA256"
+ssh_user = "operator"
+ssh_public_key = "~/.ssh/opla_lab.pub"
+ssh_private_key = "~/.ssh/opla_lab"
+internet_access = false
+```
+
+Сверьте результат `sha256sum /путь/к/образу.qcow2` с доверенной суммой Debian. В профиль вносится 64-значное значение SHA-256. Указывайте только пути к ключам. В гостевую систему через cloud-init передаётся открытый ключ. Вход по паролю и прямой вход root отключены. У пользователя есть sudo без дополнительного пароля внутри гостя. Защищайте закрытый ключ как административный доступ.
+
+<details>
+<summary>Полный стандартный профиль vms.toml</summary>
+
+```toml
+# Copy with `make vm-init`, then edit the copy under ~/.config.
+lab_name = "opla-course"
+state_dir = "~/.local/share/opla-security-lab/vms"
+base_image = "/path/to/debian-13-generic-amd64.qcow2"
+base_image_sha256 = "REPLACE_WITH_IMAGE_SHA256"
+ssh_user = "operator"
+ssh_public_key = "~/.ssh/id_ed25519.pub"
+ssh_private_key = "~/.ssh/id_ed25519"
+data_multicast = "auto"
+internet_access = false
+
+[[vm]]
+name = "sensor"
+hostname = "opla-sensor"
+role = "sensor"
+address = "192.168.249.1/29"
+ssh_port = 2221
+vcpus = 2
+memory_mib = 2048
+disk_gib = 20
+management_mac = "52:54:00:24:00:01"
+data_mac = "52:54:00:25:00:01"
+
+[[vm]]
+name = "client-a"
+hostname = "opla-client-a"
+role = "client"
+address = "192.168.249.2/29"
+ssh_port = 2222
+vcpus = 1
+memory_mib = 1024
+disk_gib = 12
+management_mac = "52:54:00:24:00:02"
+data_mac = "52:54:00:25:00:02"
+
+[[vm]]
+name = "client-b"
+hostname = "opla-client-b"
+role = "client"
+address = "192.168.249.3/29"
+ssh_port = 2223
+vcpus = 1
+memory_mib = 1024
+disk_gib = 12
+management_mac = "52:54:00:24:00:03"
+data_mac = "52:54:00:25:00:03"
+```
+
+</details>
+
+### 3. Запустите и проверьте
+
+```sh
+make vm-up
+make vm-status
+make vm-ssh VM=sensor
+```
+
+В гостевой системе выполните `hostname` и `ip -br address`. Вернитесь на хост командой `exit`. Для профиля по умолчанию ожидаются следующие параметры.
+
+| Имя для VM= | Роль | SSH на хосте | Адрес в сети данных |
+|---|---|---|---|
+| sensor | Сервер | 127.0.0.1:2221 | 192.168.249.1/29 |
+| client-a | Тестовый клиент | 127.0.0.1:2222 | 192.168.249.2/29 |
+| client-b | Контрольный клиент | 127.0.0.1:2223 | 192.168.249.3/29 |
+
+Порты SSH слушают только loopback хоста. Первый ключ хоста сохраняется в отдельном known_hosts лаборатории. При смене отпечатка сначала проверьте, какой гость запущен. Для управления через Ansible выполните `make vm-inventory`. Запуск ВМ сам по себе не разворачивает Suricata, XDP и Zabbix.
+
+### 4. Сохраните состояние
+
+`make vm-stop` останавливает гостей с сохранением дисков. Для повторного запуска используйте `make vm-up`. После перезагрузки хоста запуск выполняется вручную. Состояние по умолчанию находится в `~/.local/share/opla-security-lab/vms/opla-course/`. Изменение ключа в шаблоне не обновляет уже созданные учётные записи.
+
+**Удаление дисков необратимо.** Для обычного завершения работы достаточно остановки. Команда `make vm-destroy` требует подтверждения `DELETE OPLA LAB <lab_name>` и уничтожает диски гостей, включая пользовательские файлы. Сначала сохраните нужные данные. Для удаления самого профиля после удаления дисков есть отдельная команда `make vm-profile-remove` с подтверждением `DELETE OPLA PROFILE <lab_name>`. Она проверяет маркер владения и отказывается удалять профиль, пока остаются данные ВМ.
+
+### Ansible и постоянные гости
+
+Когда SSH готов, проверьте доступность гостей с хоста с установленным Ansible Core.
+
+```sh
+ansible -i "$(make -s vm-inventory)" all_opla_vms -m ansible.builtin.ping
+```
+
+Ожидается ответ `pong` от каждого гостя. Для установки базовых пакетов используйте `make vm-configure APPLY=1` только после проверки [плейбука](ansible/site.yml) и источника пакетов. По умолчанию выход в интернет отключён. Без доступного локального репозитория установка пакетов потребует отдельной настройки сети. Для снятия базовой конфигурации есть `make vm-unconfigure APPLY=1` с проверкой квитанции установки.
+
+## Мониторинг через Compose
+
+Этот раздел относится к отдельному [набору сервисов](monitoring/compose.yaml). Менеджер ВМ не читает файл .env. Для проверки конфигурации нужен Docker Compose v2.
+
+Из корня репозитория создайте локальный файл, если его ещё нет.
+
+```sh
+(umask 077; cp -n monitoring/.env.example monitoring/.env)
+git check-ignore monitoring/.env
+```
+
+Шаблон не содержит действующих паролей.
+
+```dotenv
+DB_PASSWORD=
+# POSTGRES_TAG=16.10-alpine
+# ZABBIX_TAG=alpine-7.0.19
+```
+
+Откройте `monitoring/.env` локальным редактором и задайте `DB_PASSWORD` из менеджера паролей. Используйте длинное случайное значение, например 32 случайных байта в шестнадцатеричном представлении. Переменная из окружения оболочки имеет приоритет над файлом. Следующая команда проверяет конфигурацию без печати значений и запуска контейнеров.
+
+```sh
+docker compose --env-file monitoring/.env -f monitoring/compose.yaml config --quiet
+```
+
+Для отдельного тестового экземпляра на выбранном хосте после проверки конфигурации:
+
+```sh
+docker compose --env-file monitoring/.env -f monitoring/compose.yaml up -d
+docker compose --env-file monitoring/.env -f monitoring/compose.yaml ps
+```
+
+На этом же хосте веб-интерфейс доступен по адресу `http://127.0.0.1:8080`, приём данных Zabbix — на `127.0.0.1:10051`. Для первой настройки используйте [документацию Zabbix 7.0](https://www.zabbix.com/documentation/7.0/en/manual/quickstart/login) и сразу смените начальный пароль администратора. Для остановки используйте ту же команду Compose с `stop` вместо `up -d`.
+
+Данные PostgreSQL сохраняются в томе `db-data`. Смена строки в .env не меняет пароль в уже созданной базе. Уточните действующие настройки у администратора перед подключением к существующему экземпляру.
+
+Не прикладывайте к отчёту .env, приватные ключи, токены, дампы базы и диски. Для демонстрации достаточно опубликованных журналов или отдельной учётной записи с доступом только на чтение.
+
 ## Новый эксперимент
 
 Используйте выделенный учебный хост и изолированную сеть. Перед подключением XDP проверьте интерфейс управления. Не включайте в репозиторий ключи, токены и необработанные журналы с персональными данными.
@@ -118,6 +325,9 @@ make full-live LIVE_ACCEPTANCE=1
 |---|---|
 | `verify-live` не находит протокол | Запускайте команду из корня репозитория. Проверьте `SUITE_DIR` и наличие [базового протокола](docs/evidence/full-20261222/acceptance.json) |
 | В отдельном журнале указан `BLOCKED` | Сверьте итоговый `acceptance.json` всей серии. Один сценарий не подтверждает остальные |
+| SSH сообщает `Permission denied (publickey)` | Проверьте `ssh-add -l`, пути к паре ключей и имя `ssh_user`. Смена ключа в TOML не переносит его в существующий образ |
+| Занят порт 2221, 2222 или 2223 | Сверьте `make vm-status` и занятые порты на хосте. Для нового профиля выберите свободные уникальные значения |
+| Compose требует `DB_PASSWORD` | Заполните локальный `monitoring/.env` и передайте его через `--env-file`. Не публикуйте значение |
 | В EVE нет события | Сопоставьте имя интерфейса с конфигурацией Suricata, путь к EVE и метку конкретного запроса |
 | Задание CI падает на получении исходников | Проверьте DNS и доступ к репозиторию из сети исполнителя. На этом этапе тесты проекта ещё не запущены |
 
@@ -134,6 +344,6 @@ make full-live LIVE_ACCEPTANCE=1
 
 </details>
 
-## Документация
+## Лицензии
 
-[Руководство](docs/GUIDE.md) · [Технический справочник](docs/REFERENCE.md) · [Учебные материалы](docs/COURSE.md) · [Лицензия](LICENSE)
+Основные материалы распространяются по [MIT](LICENSE). Для [программы XDP](xdp/xdp_ddos_protect.c) действует [GPL-2.0](LICENSES/GPL-2.0.txt).

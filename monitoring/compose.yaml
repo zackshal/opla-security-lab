@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_USER: zabbix
       POSTGRES_DB: zabbix
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run make monitoring-up}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in monitoring/.env}
     volumes: [db-data:/var/lib/postgresql/data]
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -U zabbix -d zabbix']
