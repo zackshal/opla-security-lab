@@ -1,0 +1,7 @@
+BOOT 3 6.12.122+deb13-amd64 80ab9c3e-ae1e-46bb-a39f-ed2099239701
+192.168.249.0/29 dev eth0 scope link  src 192.168.249.3 
+OK 3 before
+OK 3 control
+OK 3 after
+FINISHED 3
+[    4.700344] reboot: Power down

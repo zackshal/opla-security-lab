@@ -1,0 +1,9 @@
+BOOT 2 6.12.122+deb13-amd64 e71ef613-1046-476f-9fec-e230ea23d588
+192.168.249.0/29 dev eth0 scope link  src 192.168.249.2 
+REPLY 2 1 / 3.61
+REPLY 2 2 /__opla_block_test__?run=aba7896ab38241e0aee594dcb9eeb3e8 3.62
+wget: download timed out
+LIMIT_DENIED 4.63
+REPLY 2 3 / 7.64
+FINISHED 2
+[    7.694062] reboot: Power down

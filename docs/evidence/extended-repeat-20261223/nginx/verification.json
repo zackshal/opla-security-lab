@@ -1,0 +1,29 @@
+{
+  "tag": "95aa20566d5e48c58945f790dc40165d",
+  "boots": [
+    "401a3b1a-cd6d-42c5-ad52-f85ece02a0f9",
+    "c10e06f0-e4ba-4af8-9775-f28061d41aa0",
+    "115a9e6a-6d38-41c0-84ed-7abcf38cb18f"
+  ],
+  "logs": [
+    "a857604b9d149c6c91e826f38ba76724201f2704208ba03c7cf7a2ba393c6a20",
+    "cbe905cd38c18ef74765028cd89dad4acf4ca1512ffdf78e31a0b9a5371bd5dc",
+    "d3e5bf18e44fa6edd776d4a1d41ebf4117fb788f8b8ec54ca068c34fc7e937a3"
+  ],
+  "profile": "nginx",
+  "detail": {
+    "statuses": {
+      "200": 13,
+      "429": 1,
+      "413": 1,
+      "408": 2
+    },
+    "timeouts": {
+      "/header": 10.009,
+      "/body": 10.009,
+      "/large": 10.009
+    }
+  },
+  "status": "PASS",
+  "full_live": "BLOCKED"
+}

@@ -1,0 +1,20 @@
+{
+  "deploy/measure/xdp-window.c": "28da6e0b9d9264f0310e348e6a4d1c72a943724ce52c10ed8e99b79d3ff1b28d",
+  "deploy/three-vm/baseline.py": "78846447354f46e563b8d8508bd479562cf6379746c4ea9c20562f2e88ac4e12",
+  "deploy/three-vm/init": "224fcc4191567ba6a43f4fe598af14357477abdb82be76ae01030a5e8c3e8ecd",
+  "deploy/three-vm/inline-client": "f7b87db946b815247ff8a78e3904121c4b879be30be932f96996d62e2fe08479",
+  "deploy/three-vm/inline-service": "c290996220561309d7a883ca319e7a071c1025557b67a6ee213ef0c17a598db9",
+  "deploy/three-vm/layers.py": "3af376fc6d0dd6f01a2804fea204315cb213a76350e62fa3f4bfd349c3318261",
+  "deploy/three-vm/nginx-client": "e65519f5ad329bb4942d47ad3518eda3a7541324b61bddb0be2d95b64e55b711",
+  "deploy/three-vm/nginx-service": "e54d46ed2a3c96711c766944894c9b5759674ad7e6625d7ccb57953f9814c823",
+  "deploy/three-vm/nginx.conf": "df3ba200946990225462caf2de52ffaa485449d68733819414e94f2111ccf8da",
+  "deploy/three-vm/run.py": "dada6cb5639df6213511aa1297686e7948ac7ab8d6941861a8ddce3b97ab5615",
+  "deploy/three-vm/sensor.yaml": "0c355c32c53d90e1c80b7f1e90fe30b2ab039b456b533a1cd32945ca02b35a8c",
+  "deploy/three-vm/service": "8945fb41f7f3d2cdb6212ce9a9bf75aa01a66b5783a441ff5fbf016c93d0ad54",
+  "deploy/three-vm/suite.py": "4cd45e17e7e39f1eaaf2aa91539d26bc809984b0db414b20da7b44dfc10d24e9",
+  "deploy/three-vm/verify.py": "5956e7d5448ec619a6acc773ddc2eaacd860c108d7508224f652c13c64233d60",
+  "security/nginx/opla-l7.conf": "b872f595627856f969d65051fd2786e5d230219789cded5e98459d04fa667d2c",
+  "security/suricata/ips.rules": "9f676bd4ac2340633f2043b36f209942f8e97fb6d260f2f385015e1ec1a63cc4",
+  "security/suricata/opla.rules": "b5fc2d14dd80995c20996645e8f5e6801b8dcbab25065d6a23794db0520cc581",
+  "xdp/xdp_ddos_protect.c": "495e50dcc6c39f0c40cc3ce34778e1daebc432bf4f0bfe2497afc16e66f62d52"
+}

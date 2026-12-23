@@ -1,0 +1,8 @@
+if test "$r" = 2; then
+    for request in 'GET /opla/../index.html' 'CONNECT 192.168.249.1:8080'; do
+        printf '%s HTTP/1.1\r\nHost: 192.168.249.1\r\nConnection: close\r\n\r\n' "$request" |
+            timeout 3 nc -w 2 192.168.249.1 8080 >/reply || true
+        test ! -s /reply
+        echo "NO-REPLY ${request%% *}"
+    done
+fi

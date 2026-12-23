@@ -1,0 +1,16 @@
+if test "$r" = 2; then
+    partial() {
+        { printf '%b' "$1"; sleep 12; } | nc -w 14 192.168.249.1 8080 >/dev/null
+    }
+    partial 'GET /header HTTP/1.1\r\nHost: 192.168.249.1\r\n' &
+    header=$!
+    partial 'POST /body HTTP/1.1\r\nHost: 192.168.249.1\r\nContent-Length: 4\r\n\r\na' &
+    body=$!
+    # Keep the read side open without draining the response.
+    { printf 'GET /large HTTP/1.1\r\nHost: 192.168.249.1\r\n\r\n'; sleep 13; } |
+        nc -w 14 192.168.249.1 8080 | sleep 13 &
+    slow=$!
+    wait "$header"
+    wait "$body"
+    wait "$slow"
+fi

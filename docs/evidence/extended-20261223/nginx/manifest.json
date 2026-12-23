@@ -1,0 +1,12 @@
+{
+  "tag": "2a96c1ff3f46441ab45aece2a55198b9",
+  "layer": "nginx",
+  "http_limit": false,
+  "kernel": "13ded5fca1b02fa7d147024193ada49840330bbd75383be2559ad0d68a49a04b",
+  "images": [
+    "9631e9c668987c252d0fca91aa80d442572a4877e6e54aa3fc5c3c3a27c7e738",
+    "d7c35a6870db6a920e0f9f44888dc9b0d71c54d014063ae1e23d86528544afd9",
+    "661c593211e92e825cbe44fd87f92839492e5881d5b2621d28c89f35ddde20da"
+  ],
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+}
