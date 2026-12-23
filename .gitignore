@@ -5,3 +5,15 @@
 __pycache__/
 /release-artifacts/full-*/
 /release-artifacts/debs/
+
+# Local configuration and private material
+.env
+.env.*
+!.env.example
+vms.toml
+vms.toml.opla-owned
+*.qcow2
+*.pem
+*.key
+id_ed25519
+id_rsa

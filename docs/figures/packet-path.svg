@@ -1,10 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
-<title id="title">OPLA packet decision path</title><desc id="desc">An IPv4 TCP SYN is classified, checked against a source window and passed or dropped.</desc>
-<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#161a29"/></pattern><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#4ad9d0"/></marker></defs>
-<rect width="1000" height="360" rx="20" fill="#090a10"/><rect width="1000" height="360" rx="20" fill="url(#grid)"/><rect width="1000" height="7" rx="3" fill="#4ad9d0"/>
-<g font-family="monospace"><text x="42" y="48" font-size="16" fill="#4ad9d0">OPLA // PACKET PATH / 03</text><text x="760" y="48" font-size="14" fill="#a7a5bc">XDP / DECISION TRACE</text>
-<g fill="#11131d" stroke="#303653"><rect x="42" y="120" width="194" height="96" rx="14"/><rect x="282" y="120" width="194" height="96" rx="14"/><rect x="522" y="120" width="194" height="96" rx="14"/><rect x="762" y="120" width="196" height="96" rx="14"/></g>
-<g fill="#f3f2ff" text-anchor="middle"><text x="139" y="158" font-size="18" font-weight="700">ETH / IPv4</text><text x="139" y="188" font-size="13" fill="#a7a5bc">frame boundary</text><text x="379" y="158" font-size="18" font-weight="700">TCP SYN</text><text x="379" y="188" font-size="13" fill="#a7a5bc">new flow only</text><text x="619" y="158" font-size="18" font-weight="700">source window</text><text x="619" y="188" font-size="13" fill="#a7a5bc">bounded LRU state</text><text x="860" y="158" font-size="18" font-weight="700">PASS / DROP</text><text x="860" y="188" font-size="13" fill="#a7a5bc">counter + evidence</text></g>
-<path d="M236 168H274M476 168H514M716 168H754" stroke="#4ad9d0" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="42" y="290" font-size="15" fill="#ff5a0a">scope: new IPv4 TCP SYN only · trusted sources bypass scan policy only</text></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660" role="img" aria-labelledby="title desc">
+<title id="title">Решение XDP для нового TCP SYN по IPv4</title>
+<desc id="desc">Программа проверяет число разных портов и частоту SYN для источника. Превышение лимита либо действующая блокировка в режиме 2 приводят к DROP. Доверенный адрес проходит проверку частоты.</desc>
+<rect width="1440" height="660" rx="22" fill="#101419"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#eef1f4">
+<text x="54" y="74" font-size="38" font-weight="bold" fill="#83d5ac">OPLA</text>
+<text x="211" y="74" font-size="38">Как XDP принимает решение</text>
+<text x="1386" y="70" text-anchor="end" font-family="monospace" font-size="23" fill="#a1afbe">xdp_ddos_protect.c</text>
+<path d="M54 109H1386 M54 536H1386" stroke="#313c47" stroke-width="2"/>
+<g fill="#182129" stroke="#384753" stroke-width="2">
+<rect x="54" y="240" width="300" height="164" rx="15"/>
+<rect x="444" y="151" width="500" height="153" rx="15"/>
+<rect x="444" y="340" width="500" height="153" rx="15"/>
+</g>
+<g fill="none" stroke="#8ca7bd" stroke-width="3">
+<path d="M354 322H397V226H435M397 322V416H435M944 226H997V416H944M997 322H1044"/>
+<path d="M425 218l10 8-10 8M425 408l10 8-10 8"/>
+</g>
+<circle cx="397" cy="322" r="6" fill="#8ca7bd"/>
+<path d="M1044 322V226H1090l-10-8m10 8-10 8" stroke="#ffac94" stroke-width="3" fill="none"/>
+<path d="M1044 322V416H1090l-10-8m10 8-10 8" stroke="#83d5ac" stroke-width="3" fill="none"/>
+<circle cx="1044" cy="322" r="9" fill="#eef1f4"/>
+<rect x="1102" y="151" width="284" height="153" rx="15" fill="#2c2020" stroke="#915947"/>
+<rect x="1102" y="340" width="284" height="153" rx="15" fill="#152922" stroke="#40785e"/>
+<g font-size="29" font-weight="bold">
+<text x="82" y="301">TCP SYN</text>
+<text x="471" y="198">Разные порты</text>
+<text x="471" y="387">Частота SYN</text>
+<text x="1129" y="209" fill="#ffac94">XDP_DROP</text>
+<text x="1129" y="398" fill="#83d5ac">XDP_PASS</text>
+</g>
+<g font-size="23" fill="#c5d0da">
+<text x="82" y="343">IPv4 · без ACK</text><text x="82" y="376">Ключ — IP клиента</text>
+<text x="471" y="240">Режим 2 · 8 портов за 60 с</text><text x="471" y="275">Блокировка на 30 с</text>
+<text x="471" y="429">Число SYN в окне времени</text><text x="471" y="464">сравнивается с THRESHOLD</text>
+<text x="1129" y="247">Хотя бы один</text><text x="1129" y="277">запрет</text>
+<text x="1129" y="436">Обе проверки</text><text x="1129" y="466">разрешают пакет</text>
+</g>
+<text x="54" y="585" font-size="24" fill="#83d5ac">Доверенный источник</text>
+<text x="374" y="585" font-size="24">Проверка портов пропускается, лимит частоты сохраняется.</text>
+<text x="54" y="626" fill="#a1afbe" font-size="21">Показан штатный путь при наличии записи состояния. Отказ одного соединения может дать несколько DROP.</text>
+</g></svg>
