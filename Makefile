@@ -1,4 +1,4 @@
-.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy vm-configure vm-unconfigure ansible-check
+.PHONY: check bpf three-vm clean purge deps-install deps-remove uninstall vm-check vm-init vm-profile-remove vm-up vm-status vm-inventory vm-ssh vm-stop vm-destroy vm-configure vm-unconfigure ansible-check
 
 CC ?= cc
 CLANG ?= clang
@@ -38,6 +38,9 @@ vm-check:
 # Persistent SSH-capable VMs are separate from the disposable measurement run.
 vm-init:
 	python3 deploy/vms.py init --config "$(VM_CONFIG)"
+
+vm-profile-remove:
+	python3 deploy/vms.py profile-remove --config "$(VM_CONFIG)"
 
 vm-up:
 	python3 deploy/vms.py up --config "$(VM_CONFIG)"

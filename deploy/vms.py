@@ -19,6 +19,7 @@ from pathlib import Path
 
 MARKER = "opla-persistent-vms-v1"
 RUNTIME_MARKER = "opla-persistent-vms-runtime-v1"
+PROFILE_MARKER = "opla-persistent-vms-profile-v1"
 DEFAULT_CONFIG = Path.home() / ".config/opla-security-lab/vms.toml"
 QEMU = "qemu-system-x86_64"
 
@@ -167,6 +168,44 @@ def load_config(path: Path) -> tuple[dict, str]:
         fail("internet_access must be true or false")
     canonical = json.dumps(cfg, sort_keys=True, separators=(",", ":")).encode()
     return cfg, hashlib.sha256(canonical).hexdigest()
+
+
+def remove_profile(path: Path, answer: str) -> None:
+    marker = path.with_name(path.name + ".opla-owned")
+    for candidate in (path, marker):
+        try:
+            info = candidate.lstat()
+        except OSError as exc:
+            fail(f"profile ownership file is missing or unreadable: {candidate}: {exc}")
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
+            fail(f"refusing unsafe profile ownership file: {candidate}")
+    if marker.read_text().strip() != PROFILE_MARKER:
+        fail(f"profile is not marked as project-owned: {path}")
+    cfg, _ = load_config(path)
+    state_root, lab_dir, runtime_root = paths(cfg)
+    if state_root.exists():
+        if state_root.is_symlink() or not state_root.is_dir() or state_root.stat().st_uid != os.getuid():
+            fail(f"VM state root is unsafe: {state_root}")
+        if any(state_root.iterdir()):
+            fail(f"VM state remains; destroy all project VM labs first: {state_root}")
+    expected = f"DELETE OPLA PROFILE {cfg['lab_name']}"
+    if answer != expected:
+        fail("cancelled; VM profile retained")
+    runtime_lab = runtime_path(lab_dir, runtime_root)
+    if runtime_lab.exists():
+        runtime_marker = runtime_lab / ".opla-owned"
+        if (runtime_lab.is_symlink() or not runtime_lab.is_dir() or
+                runtime_lab.stat().st_uid != os.getuid() or runtime_marker.is_symlink() or
+                not runtime_marker.is_file() or runtime_marker.stat().st_uid != os.getuid() or
+                runtime_marker.stat().st_nlink != 1 or runtime_marker.read_text().strip() != RUNTIME_MARKER):
+            fail(f"QEMU runtime state is unsafe: {runtime_lab}")
+        if any(entry.name != ".opla-owned" for entry in runtime_lab.iterdir()):
+            fail(f"QEMU runtime state remains; stop and destroy its VM lab first: {runtime_lab}")
+        runtime_marker.unlink()
+        runtime_lab.rmdir()
+    path.unlink()
+    marker.unlink()
+    print(f"Owned VM profile removed; parent directory retained: {path.parent}")
 
 
 def paths(cfg: dict) -> tuple[Path, Path, Path]:
@@ -541,7 +580,7 @@ def wait_for_ssh(cfg: dict, vm: dict, lab_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "up", "status", "inventory", "ssh", "stop", "destroy"))
+    parser.add_argument("action", choices=("init", "profile-remove", "up", "status", "inventory", "ssh", "stop", "destroy"))
     parser.add_argument("name", nargs="?", help="VM name required for ssh")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     args = parser.parse_args()
@@ -551,11 +590,31 @@ def main() -> None:
     args.config = args.config.parent.resolve() / args.config.name
     if args.action == "init":
         args.config.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if args.config.exists() or args.config.is_symlink():
+        marker = args.config.with_name(args.config.name + ".opla-owned")
+        if args.config.exists() or args.config.is_symlink() or marker.exists() or marker.is_symlink():
             fail(f"refusing to overwrite existing config: {args.config}")
-        shutil.copyfile(Path(__file__).with_name("vms.example.toml"), args.config)
-        args.config.chmod(0o600)
+        config_created = marker_created = False
+        try:
+            with args.config.open("xb") as output:
+                config_created = True
+                output.write(Path(__file__).with_name("vms.example.toml").read_bytes())
+            args.config.chmod(0o600)
+            with marker.open("x", encoding="utf-8") as output:
+                marker_created = True
+                output.write(PROFILE_MARKER + "\n")
+            marker.chmod(0o600)
+        except OSError as exc:
+            if marker_created:
+                marker.unlink(missing_ok=True)
+            if config_created:
+                args.config.unlink(missing_ok=True)
+            fail(f"could not create owned VM profile: {exc}")
         print(f"Edit {args.config}, then run: make vm-up VM_CONFIG={args.config}")
+        return
+    if args.action == "profile-remove":
+        cfg, _ = load_config(args.config)
+        answer = input(f"Type DELETE OPLA PROFILE {cfg['lab_name']} after removing its VM disks: ")
+        remove_profile(args.config, answer)
         return
     if args.action == "up":
         if os.geteuid() == 0:
